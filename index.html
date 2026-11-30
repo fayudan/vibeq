@@ -506,7 +506,7 @@
     /* Minimal Faders */
     .eq-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(var(--bands, 5), 1fr);
       gap: 0.75rem;
       margin-bottom: 1.15rem;
     }
@@ -757,7 +757,7 @@
       <p>Kullandığın kulaklık, telefon, araç veya hoparlör modelini seç; en çok dinlediğin 5 parçayı ekleyip akustik ayarını oluştur.</p>
     </header>
 
-    <!-- ÜST PANEL: Marka Seçimi + 10 Şarkılık Müzik Profili -->
+    <!-- ÜST PANEL: Marka Seçimi + 5 Şarkılık Müzik Profili -->
     <div class="top-grid">
 
       <!-- 1. Marka & Cihaz Veritabanı -->
@@ -780,7 +780,7 @@
         <div class="device-list" id="deviceList"></div>
       </div>
 
-      <!-- 2. En Çok Dinlenen 10 Şarkı (Canlı Otomatik Tamamlama & Müzik DNA) -->
+      <!-- 2. En Çok Dinlenen 5 Şarkı (Canlı Otomatik Tamamlama & Müzik DNA) -->
       <div class="card">
         <div class="section-head">
           <span class="section-title">2. Favori Şarkılarını Seç <span id="songCountBadge" style="color:#94a3b8;font-weight:600;">(0/5)</span></span>
@@ -797,7 +797,7 @@
         </div>
 
         <div class="dna-actions">
-          <button class="btn-primary" id="analyzeBtn" onclick="updateDNAFromSelected()">Profili Yenile</button>
+          <button class="btn-primary" id="analyzeBtn" onclick="updateDNAFromSelected()">Analizi Yenile</button>
           <button class="btn-ghost" onclick="clearSongs()">Listeyi Temizle</button>
         </div>
 
@@ -812,7 +812,7 @@
       </div>
     </div>
 
-    <!-- ORTA PANEL: Akıllı 5 Bantlı Ekolayzır -->
+    <!-- ORTA PANEL: Akıllı Ekolayzır (platforma göre 5 / 6 / 10 bant) -->
     <div class="card">
       <div class="eq-header">
         <div class="eq-summary">
@@ -827,8 +827,8 @@
 
       <div class="platform-bar">
         <div class="platform-tabs" id="platformTabs">
-          <button class="platform-btn active" data-platform="spotify" onclick="selectPlatform('spotify')">Spotify (5 Bant)</button>
-          <button class="platform-btn" data-platform="ytmusic" onclick="selectPlatform('ytmusic')">YouTube Music (5 Bant)</button>
+          <button class="platform-btn active" data-platform="spotify" onclick="selectPlatform('spotify')">Spotify (6 Bant)</button>
+          <button class="platform-btn" data-platform="ytmusic" onclick="selectPlatform('ytmusic')">YouTube Music / Android EQ (5 Bant)</button>
           <button class="platform-btn" data-platform="apple" onclick="selectPlatform('apple')">Apple Music (Mac 10 Bant / iOS)</button>
         </div>
         <span class="platform-path" id="platformPath">Yol: Spotify &gt; Ayarlar &gt; Çalma &gt; Ekolayzer</span>
@@ -896,7 +896,16 @@
     // ==========================================
     // 1. Kapsamlı Marka & Cihaz Akustik Veritabanı
     // ==========================================
+    // Cihaz/tür/hazır ayar eğrilerinin tanımlandığı 5 referans frekans.
+    // Platform bantlarına (5 / 6 / 10) logaritmik ara değerleme ile dönüştürülür.
     const FREQUENCIES = [60, 230, 910, 3600, 14000];
+
+    // innerHTML'e giden kullanıcı / API metinleri için kaçış
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
 
     const DEVICES_DB = [
       // KULAKLIKLAR
@@ -1087,10 +1096,7 @@
           const data = await searchItunesJSONP(q, 6);
 
           if (!data.results || !data.results.length) {
-            acDropdown.innerHTML = `<div class="ac-item" onclick="addManualSong('${q.replace(/'/g, "\\'")}')">
-              <div class="ac-meta"><strong>"${q}" olarak manuel ekle</strong><span>Katalogda bulunamadı</span></div>
-              <span class="ac-genre">+ Ekle</span>
-            </div>`;
+            renderManualOption(q, `"${q}" olarak manuel ekle`, 'Katalogda bulunamadı');
             return;
           }
 
@@ -1100,10 +1106,10 @@
             const row = document.createElement('div');
             row.className = 'ac-item';
             row.innerHTML = `
-              <img src="${item.artworkUrl60 || item.artworkUrl100}" alt="">
+              <img src="${escapeHtml(item.artworkUrl60 || item.artworkUrl100)}" alt="">
               <div class="ac-meta">
-                <strong>${item.trackName}</strong>
-                <span>${item.artistName}</span>
+                <strong>${escapeHtml(item.trackName)}</strong>
+                <span>${escapeHtml(item.artistName)}</span>
               </div>
               <span class="ac-genre">${GENRE_OFFSETS[gKey].name}</span>
             `;
@@ -1122,13 +1128,23 @@
             acDropdown.appendChild(row);
           });
         } catch (err) {
-          acDropdown.innerHTML = `<div class="ac-item" onclick="addManualSong('${q.replace(/'/g, "\\'")}')">
-            <div class="ac-meta"><strong>"${q}" olarak ekle</strong><span>Çevrimdışı mod</span></div>
-            <span class="ac-genre">+ Ekle</span>
-          </div>`;
+          renderManualOption(q, `"${q}" olarak ekle`, 'Çevrimdışı mod');
         }
       }, 280);
     });
+
+    // Katalogda bulunamayan / çevrimdışı durumda "manuel ekle" satırı.
+    // Metin innerHTML yerine textContent ile yazılır; tırnak içeren adlar da çalışır.
+    function renderManualOption(text, label, sub) {
+      acDropdown.innerHTML = '';
+      const row = document.createElement('div');
+      row.className = 'ac-item';
+      row.innerHTML = '<div class="ac-meta"><strong></strong><span></span></div><span class="ac-genre">+ Ekle</span>';
+      row.querySelector('strong').textContent = label;
+      row.querySelector('.ac-meta span').textContent = sub;
+      row.addEventListener('click', () => addManualSong(text));
+      acDropdown.appendChild(row);
+    }
 
     // Dışarı tıklayınca dropdown'ı kapat
     document.addEventListener('click', (e) => {
@@ -1179,12 +1195,12 @@
       selectedSongs.forEach((s, idx) => {
         const chip = document.createElement('div');
         chip.className = 'selected-song-chip';
-        const imgHtml = s.artwork ? `<img src="${s.artwork}" alt="">` : `<div style="width:30px;height:30px;border-radius:5px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-family:IBM Plex Mono,monospace;">#</div>`;
+        const imgHtml = s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="">` : `<div style="width:30px;height:30px;border-radius:5px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-family:IBM Plex Mono,monospace;">#</div>`;
         chip.innerHTML = `
           ${imgHtml}
           <div class="selected-song-info">
-            <strong>${idx + 1}. ${s.title}</strong>
-            <span>${s.artist} • ${s.genreName}</span>
+            <strong>${idx + 1}. ${escapeHtml(s.title)}</strong>
+            <span>${escapeHtml(s.artist)} • ${escapeHtml(s.genreName)}</span>
           </div>
           <button class="remove-song-btn" onclick="removeSong(${idx})" title="Listeden çıkar">×</button>
         `;
@@ -1274,22 +1290,25 @@
       spotify: {
         name: 'Spotify',
         path: 'Yol: Spotify > Ayarlar > Çalma > Ekolayzer',
+        // Spotify'ın yerleşik ekolayzırı 6 sabit banttır.
         bands: [
           { freq: 60, label: '60 Hz', desc: 'Sub Bas' },
-          { freq: 230, label: '230 Hz', desc: 'Alt Mid' },
-          { freq: 910, label: '910 Hz', desc: 'Orta / Vokal' },
-          { freq: 3600, label: '3.6 kHz', desc: 'Netlik' },
-          { freq: 14000, label: '14 kHz', desc: 'Hava / Tiz' }
+          { freq: 150, label: '150 Hz', desc: 'Bas Vuruşu' },
+          { freq: 400, label: '400 Hz', desc: 'Alt Mid' },
+          { freq: 1000, label: '1 kHz', desc: 'Orta / Vokal' },
+          { freq: 2400, label: '2.4 kHz', desc: 'Netlik' },
+          { freq: 15000, label: '15 kHz', desc: 'Hava / Tiz' }
         ]
       },
       ytmusic: {
-        name: 'YouTube Music',
-        path: 'Yol: YouTube Music > Ayarlar > Çalma > Ekolayzer',
+        name: 'YouTube Music / Android',
+        // YouTube Music'in kendi EQ'su yok; Android'de telefonun sistem ekolayzırını açar.
+        path: 'Yol: YouTube Music > Ayarlar > Çalma > Ekolayzer (Android sistem EQ\'sunu açar; iOS\'ta EQ yok)',
         bands: [
           { freq: 60, label: '60 Hz', desc: 'Sub Bas' },
           { freq: 230, label: '230 Hz', desc: 'Gövde' },
           { freq: 910, label: '910 Hz', desc: 'Vokal' },
-          { freq: 4000, label: '4 kHz', desc: 'Parlaklık' },
+          { freq: 3600, label: '3.6 kHz', desc: 'Parlaklık' },
           { freq: 14000, label: '14 kHz', desc: 'Üst Tiz' }
         ]
       },
@@ -1318,6 +1337,7 @@
     let sourceNode = null;
     let eqFilters = [];
     let masterGain = null;
+    let preampGain = null;
     let analyser = null;
     let isPlaying = false;
     let masterVolume = 0.8;
@@ -1341,7 +1361,16 @@
 
       let prev = sourceNode;
       eqFilters.forEach(f => { prev.connect(f); prev = f; });
-      prev.connect(masterGain);
+      prev.connect(preampGain);
+      updatePreamp();
+    }
+
+    // Ön kazanç (preamp): en yüksek artı bant kadar sesi kısar, böylece
+    // EQ yükseltmeleri canlı testte bozulmaya (clipping) yol açmaz.
+    function updatePreamp() {
+      if (!preampGain) return;
+      const maxBoost = isBypassed ? 0 : Math.max(0, ...currentGains);
+      preampGain.gain.value = Math.pow(10, -maxBoost / 20);
     }
 
     function initAudio() {
@@ -1351,6 +1380,9 @@
 
       masterGain = audioCtx.createGain();
       masterGain.gain.value = isMutedMaster ? 0 : masterVolume;
+
+      preampGain = audioCtx.createGain();
+      preampGain.connect(masterGain);
 
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 128;
@@ -1394,6 +1426,7 @@
       eqFilters.forEach((f, idx) => {
         f.gain.value = isBypassed ? 0 : currentGains[idx];
       });
+      updatePreamp();
     }
 
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
@@ -1412,22 +1445,23 @@
 
     let activePresetKey = 'auto';
 
-    function expandTo10Bands(g5) {
-      // [60, 230, 910, 3.6k, 14k] -> [32, 64, 125, 250, 500, 1k, 2k, 4k, 8k, 16k]
-      const [b0, b1, b2, b3, b4] = g5;
-      const raw = [
-        b0 * 0.9,
-        b0,
-        (b0 + b1) / 2,
-        b1,
-        (b1 + b2) / 2,
-        b2,
-        (b2 + b3) / 2,
-        b3,
-        (b3 + b4) / 2,
-        b4
-      ];
-      return raw.map(v => clamp(Math.round(v * 2) / 2, -12, 12));
+    // 5 referans frekanstaki eğriyi platformun bantlarına taşır
+    // (logaritmik frekans ekseninde doğrusal ara değerleme; uçlarda sabit).
+    function curveToBands(g5, bands) {
+      const logF = FREQUENCIES.map(f => Math.log(f));
+      return bands.map(b => {
+        const x = Math.log(b.freq);
+        let v;
+        if (x <= logF[0]) v = g5[0];
+        else if (x >= logF[logF.length - 1]) v = g5[g5.length - 1];
+        else {
+          let i = 0;
+          while (x > logF[i + 1]) i++;
+          const t = (x - logF[i]) / (logF[i + 1] - logF[i]);
+          v = g5[i] + (g5[i + 1] - g5[i]) * t;
+        }
+        return clamp(Math.round(v * 2) / 2, -12, 12);
+      });
     }
 
     function getIosApplePresetRecommendation(gains5) {
@@ -1448,6 +1482,7 @@
       const grid = document.getElementById('eqGrid');
       const bands = PLATFORMS[currentPlatform].bands;
       grid.classList.toggle('ten-bands', bands.length === 10);
+      grid.style.setProperty('--bands', bands.length);
       grid.innerHTML = '';
 
       bands.forEach((b, i) => {
@@ -1507,11 +1542,8 @@
       document.getElementById('profileTitle').textContent = `${selectedDevice.brand} ${selectedDevice.model} — ${p.label}`;
       document.getElementById('profileNote').textContent = p.note;
 
-      let base5 = [...p.gains];
-      if (currentPlatform === 'ytmusic') {
-        base5[3] = clamp(Math.round((base5[3] + 0.5) * 2) / 2, -12, 12);
-      }
-      currentGains = currentPlatform === 'apple' ? expandTo10Bands(base5) : base5;
+      const base5 = [...p.gains];
+      currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
       updateSlidersUI(base5);
       syncAudioFilters();
     };
@@ -1521,17 +1553,22 @@
       setActivePresetBtn('auto');
       document.getElementById('profileTitle').textContent =
         `${selectedDevice.brand} ${selectedDevice.model} + ${userDnaLabel}`;
-      document.getElementById('profileNote').textContent =
-        `Cihaz karakteri (${selectedDevice.char}) ve dinleme profilin birleştirildi.`;
+      const raw5 = FREQUENCIES.map((_, i) => selectedDevice.offsets[i] + userDnaOffsets[i]);
 
-      const base5 = FREQUENCIES.map((_, i) => {
-        let sum = selectedDevice.offsets[i] + userDnaOffsets[i];
-        if (currentPlatform === 'ytmusic' && i === 3) sum += 0.5;
-        return clamp(Math.round(sum * 2) / 2, -12, 12);
-      });
+      // Cihaz ve tür ofsetleri çoğunlukla artı olduğu için toplam eğri yukarı kayar
+      // (ör. +10 dB) ve ses bozulur. Eğrinin ortalaması artıdaysa o kadar aşağı
+      // kaydırılır: biçim aynı kalır, genel ses seviyesi yükselmez.
+      const mean = raw5.reduce((a, b) => a + b, 0) / raw5.length;
+      const shift = Math.max(0, mean);
+      const base5 = raw5.map(v => clamp(Math.round((v - shift) * 2) / 2, -12, 12));
 
-      currentGains = currentPlatform === 'apple' ? expandTo10Bands(base5) : base5;
-      updateSlidersUI(base5);
+      let note = `Cihaz karakteri (${selectedDevice.char}) ve dinleme profilin birleştirildi.`;
+      if (shift >= 0.5) note += ` Bozulmayı önlemek için eğri ${Math.round(shift * 2) / 2} dB aşağı kaydırıldı.`;
+      document.getElementById('profileNote').textContent = note;
+
+      currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
+      // iOS hazır ayar önerisi eğrinin biçimine bakar; kaydırılmamış değerle hesaplanır
+      updateSlidersUI(raw5);
       syncAudioFilters();
     };
 
@@ -1612,7 +1649,7 @@
           if (!item.previewUrl) return;
           const div = document.createElement('div');
           div.className = 'search-item';
-          div.innerHTML = `<img src="${item.artworkUrl100}" alt=""><div class="search-meta"><strong>${item.trackName}</strong><span>${item.artistName}</span></div>`;
+          div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
           div.addEventListener('click', () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName} (30sn Önizleme)`));
           searchResults.appendChild(div);
         });
@@ -1621,9 +1658,13 @@
       }
     };
 
+    let currentObjectUrl = null;
     function loadTrackUrl(url, title) {
       stopDemoBeat();
       initAudio();
+      // Önceki yerel dosyanın blob URL'sini bırak (bellek sızıntısı olmasın)
+      if (currentObjectUrl && currentObjectUrl !== url) URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = url.startsWith('blob:') ? url : null;
       audioEl.src = url;
       trackTitle.textContent = title;
       trackStatus.textContent = 'Yükleniyor...';
@@ -1655,7 +1696,7 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       audioEl.play().then(() => {
         isPlaying = true;
-        playBtn.textContent = '';
+        playBtn.textContent = '❚❚';
         trackStatus.textContent = 'Çalıyor — EQ aktif';
       }).catch(() => { trackStatus.textContent = 'Oynatılamadı'; });
     }
@@ -1727,16 +1768,18 @@
       if (!analyser) return;
       const len = analyser.frequencyBinCount, data = new Uint8Array(len);
       analyser.getByteFrequencyData(data);
-      canvas.width = canvas.clientWidth * window.devicePixelRatio;
-      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+      // Boyut yalnızca değiştiğinde ayarlanır (her karede ayarlamak tuvali sıfırlar ve yavaştır)
+      const w = Math.round(canvas.clientWidth * window.devicePixelRatio);
+      const hgt = Math.round(canvas.clientHeight * window.devicePixelRatio);
+      if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; }
       canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
       const barW = (canvas.width / len) * 1.8;
+      const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
+      grad.addColorStop(0, '#3F4451'); grad.addColorStop(0.75, '#D97736'); grad.addColorStop(1, '#F3F4F6');
+      canvasCtx.fillStyle = grad;
       let x = 0;
       for (let i = 0; i < len; i++) {
         const h = (data[i] / 255) * canvas.height;
-        const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
-        grad.addColorStop(0, '#3F4451'); grad.addColorStop(0.75, '#D97736'); grad.addColorStop(1, '#F3F4F6');
-        canvasCtx.fillStyle = grad;
         canvasCtx.fillRect(x, canvas.height - h, Math.max(2, barW - 2), h);
         x += barW;
       }
