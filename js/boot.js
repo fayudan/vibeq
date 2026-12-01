@@ -1,4 +1,4 @@
-// VibeEQ — başlatma. Tüm betikler yüklendikten sonra çalışır.
+// VibEQ — başlatma. Tüm betikler yüklendikten sonra çalışır.
 (function boot() {
   loadCustomDevices();
   initApp();

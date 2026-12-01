@@ -1,10 +1,10 @@
-// VibeEQ — çeviri sistemi (TR / EN)
+// VibEQ — çeviri sistemi (TR / EN)
 // Kullanım: t('anahtar', { n: 3 })   |   HTML'de: data-i18n="anahtar"
 // Yeni bir dil eklemek için I18N içine yeni bir nesne eklemen yeterli.
 (function () {
   const I18N = {
     tr: {
-      'meta.title': 'VibeEQ — Müzik DNA & Cihaza Özel Ekolayzır',
+      'meta.title': 'VibEQ — Müzik DNA & Cihaza Özel Ekolayzır',
       'meta.desc': 'Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.',
       'h1': 'Cihazın + 5 şarkın = senin sesin.',
       'lead': 'Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.',
@@ -102,7 +102,7 @@
       'act.linkCopied': 'Paylaşım linki kopyalandı!',
       'act.cardMaking': 'Kart hazırlanıyor...',
       'act.cardDone': 'Kart hazır!',
-      'act.shareText': 'VibeEQ ile {dev} için ekolayzır ayarımı buldum!',
+      'act.shareText': 'VibEQ ile {dev} için ekolayzır ayarımı buldum!',
 
       'prof.title': 'Profillerim',
       'prof.sub': 'Bu tarayıcıda saklanır, hesap gerekmez.',
@@ -139,7 +139,7 @@
       'test.paused': 'Duraklatıldı',
       'test.ended': 'Tamamlandı',
       'test.failed': 'Oynatılamadı',
-      'test.demoTitle': 'VibeEQ Referans Demo Ritim',
+      'test.demoTitle': 'VibEQ Referans Demo Ritim',
       'test.demoStatus': 'Canlı çalıyor — EQ: AÇIK / KAPALI ile farkı dinle!',
       'test.vol': 'SES', 'test.mute': 'MUTE', 'test.muteTitle': 'Sesi Kapat / Aç',
 
@@ -175,7 +175,7 @@
 
       'foot.privacy': 'Gizlilik: Seçimlerin ve profillerin yalnızca bu tarayıcıda saklanır. Hesap, çerez ya da takip yoktur.',
       'foot.accuracy': 'Cihaz profilleri yaklaşık değerlerdir; ölçüme dayananlar işaretlidir. Sonuçlar sana göre değişebilir, kulağına göre ince ayar yap.',
-      'foot.notAffiliated': 'Marka ve model adları yalnızca cihaz tanımlamak için kullanılmıştır; VibeEQ bu markalarla bağlantılı değildir.',
+      'foot.notAffiliated': 'Marka ve model adları yalnızca cihaz tanımlamak için kullanılmıştır; VibEQ bu markalarla bağlantılı değildir.',
       'foot.source': 'Açık kaynak — GitHub',
       'foot.autoeq': 'Ölçüm rozetli cihazlar, AutoEq projesinin (MIT) oratory1990, crinacle, HypetheSonics ve Rtings ölçümlerinden türetilmiş, yumuşatılmış düzeltmelere dayanır.',
 
@@ -187,13 +187,13 @@
       'card.download': 'Kartı indir',
       'card.tagline': 'Cihazın + 5 şarkın = senin sesin',
 
-      'age.title': 'VibeEQ 16 yaş ve üzeri içindir.',
+      'age.title': 'VibEQ 16 yaş ve üzeri içindir.',
       'age.body': 'Devam etmek için 16 yaşında ya da daha büyük olduğunu onayla. Cevabın yalnızca bu tarayıcıda saklanır.',
       'age.yes': '16 yaşında ya da büyüğüm',
       'age.no': '16 yaşından küçüğüm',
-      'age.blocked': 'VibeEQ\'yu kullanmak için en az 16 yaşında olmalısın. Anlayışın için teşekkürler.',
+      'age.blocked': 'VibEQ\'yu kullanmak için en az 16 yaşında olmalısın. Anlayışın için teşekkürler.',
       'age.back': 'Geri dön',
-      'foot.age': 'VibeEQ 16 yaş ve üzeri kullanıcılar içindir.',
+      'foot.age': 'VibEQ 16 yaş ve üzeri kullanıcılar içindir.',
       'match.invite': 'Arkadaşınla eşleş',
       'match.dlgTitle': 'Vibe eşleşme linki',
       'match.dlgBody': 'Linki arkadaşına gönder. O kendi cihazını ve şarkılarını seçtikçe uyum skorunuz canlı hesaplanır. Linkte yalnızca takma adın, cihaz adın ve şarkıların bulunur.',
@@ -226,7 +226,7 @@
       'match.edit': 'Şarkılarımı düzenle',
       'match.close': 'Kapat',
       'match.bad': 'Eşleşme linki okunamadı.',
-      'match.shareText': '{a} × {b}: {p} vibe uyumu! VibeEQ ile sen de dene.',
+      'match.shareText': '{a} × {b}: {p} vibe uyumu! VibEQ ile sen de dene.',
       'story.open': 'Hikâye kartları',
       'story.close': 'Kapat',
       'story.prev': 'Önceki kart',
@@ -236,7 +236,7 @@
       'story.shareAll': 'Hepsini paylaş',
       'story.making': 'Kartlar hazırlanıyor...',
       'story.allDone': '{n} kart indirildi.',
-      'story.shareText': 'VibeEQ ile sesimi buldum.',
+      'story.shareText': 'VibEQ ile sesimi buldum.',
       'story.introPre': '{dev} ile',
       'story.introTitle': 'Senin sesin.',
       'story.introPill': '{s} şarkı · {g} tür · 1 eğri',
@@ -270,7 +270,7 @@
     },
 
     en: {
-      'meta.title': 'VibeEQ — Music DNA & Device-Aware Equalizer',
+      'meta.title': 'VibEQ — Music DNA & Device-Aware Equalizer',
       'meta.desc': 'Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.',
       'h1': 'Your device + 5 songs = your sound.',
       'lead': 'Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.',
@@ -368,7 +368,7 @@
       'act.linkCopied': 'Share link copied!',
       'act.cardMaking': 'Preparing card...',
       'act.cardDone': 'Card ready!',
-      'act.shareText': 'I found my EQ setting for {dev} with VibeEQ!',
+      'act.shareText': 'I found my EQ setting for {dev} with VibEQ!',
 
       'prof.title': 'My Profiles',
       'prof.sub': 'Stored in this browser, no account needed.',
@@ -405,7 +405,7 @@
       'test.paused': 'Paused',
       'test.ended': 'Finished',
       'test.failed': 'Could not play',
-      'test.demoTitle': 'VibeEQ Reference Demo Beat',
+      'test.demoTitle': 'VibEQ Reference Demo Beat',
       'test.demoStatus': 'Playing live — toggle EQ ON / OFF to hear the difference!',
       'test.vol': 'VOL', 'test.mute': 'MUTE', 'test.muteTitle': 'Mute / Unmute',
 
@@ -441,7 +441,7 @@
 
       'foot.privacy': 'Privacy: your choices and profiles are stored only in this browser. No accounts, cookies or tracking.',
       'foot.accuracy': 'Device profiles are approximations; measurement-based ones are marked. Results vary from person to person, so fine-tune by ear.',
-      'foot.notAffiliated': 'Brand and model names are used only to identify devices; VibeEQ is not affiliated with these brands.',
+      'foot.notAffiliated': 'Brand and model names are used only to identify devices; VibEQ is not affiliated with these brands.',
       'foot.source': 'Open source — GitHub',
       'foot.autoeq': 'Devices marked Measured use smoothed corrections derived from the AutoEq project (MIT), based on oratory1990, crinacle, HypetheSonics and Rtings measurements.',
 
@@ -453,13 +453,13 @@
       'card.download': 'Download card',
       'card.tagline': 'Your device + 5 songs = your sound',
 
-      'age.title': 'VibeEQ is for ages 16 and up.',
+      'age.title': 'VibEQ is for ages 16 and up.',
       'age.body': 'Confirm that you are 16 or older to continue. Your answer is stored only in this browser.',
       'age.yes': "I'm 16 or older",
       'age.no': "I'm under 16",
-      'age.blocked': 'You need to be at least 16 to use VibeEQ. Thanks for understanding.',
+      'age.blocked': 'You need to be at least 16 to use VibEQ. Thanks for understanding.',
       'age.back': 'Go back',
-      'foot.age': 'VibeEQ is intended for users aged 16 and over.',
+      'foot.age': 'VibEQ is intended for users aged 16 and over.',
       'match.invite': 'Match with a friend',
       'match.dlgTitle': 'Vibe match link',
       'match.dlgBody': 'Send the link to a friend. As they pick their device and songs, your match score is calculated live. The link only carries your nickname, device name and songs.',
@@ -492,7 +492,7 @@
       'match.edit': 'Edit my songs',
       'match.close': 'Close',
       'match.bad': 'Could not read the match link.',
-      'match.shareText': '{a} × {b}: {p} vibe match! Try yours on VibeEQ.',
+      'match.shareText': '{a} × {b}: {p} vibe match! Try yours on VibEQ.',
       'story.open': 'Story cards',
       'story.close': 'Close',
       'story.prev': 'Previous card',
@@ -502,7 +502,7 @@
       'story.shareAll': 'Share all',
       'story.making': 'Preparing cards...',
       'story.allDone': '{n} cards downloaded.',
-      'story.shareText': 'Found my sound with VibeEQ.',
+      'story.shareText': 'Found my sound with VibEQ.',
       'story.introPre': 'With {dev}',
       'story.introTitle': 'Your sound.',
       'story.introPill': '{s} songs · {g} genres · 1 curve',

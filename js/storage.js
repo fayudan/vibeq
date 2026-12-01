@@ -1,4 +1,4 @@
-// VibeEQ — tarayıcıda saklama: profiller, özel cihazlar, son durum.
+// VibEQ — tarayıcıda saklama: profiller, özel cihazlar, son durum.
 // Her şey yalnızca bu tarayıcının localStorage'ında durur; sunucuya hiçbir şey gitmez.
 
 const LS = {

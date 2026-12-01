@@ -1,4 +1,4 @@
-// VibeEQ — paylaşım: link (URL hash) ve görsel kart (canvas → PNG).
+// VibEQ — paylaşım: link (URL hash) ve görsel kart (canvas → PNG).
 
 // ---------- Link ----------
 function b64urlEncode(str) {
@@ -80,7 +80,7 @@ const CARD = {
 };
 
 function drawLogo(ctx, x, y, s) {
-  // 4 çubuklu VibeEQ logosu (favicon.svg ile aynı oranlar), (x, y) sol üst
+  // 4 çubuklu VibEQ logosu (favicon.svg ile aynı oranlar), (x, y) sol üst
   const k = s / 30;
   [[2, 12, 5, 14, CARD.lemon], [10, 4, 5, 22, CARD.pink], [18, 9, 5, 17, CARD.tangerine], [26, 15, 3, 11, CARD.ice]]
     .forEach(([bx, by, bw, bh, col]) => {
@@ -112,7 +112,7 @@ async function renderShareCard() {
   // Üst: logo
   drawLogo(ctx, 72, 66, 52);
   ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
-  ctx.fillText('vibeeq', 140, 112);
+  ctx.fillText('vibeq', 140, 112);
 
   // Eğik mürekkep kart + pembe gölge
   const CX = 96, CY = 176, CW = W - 192, CH = 1000, R = 48, P = 56;
@@ -257,7 +257,7 @@ async function shareCard() {
   toast(t('act.cardMaking'));
   try {
     const canvas = await renderShareCard();
-    await deliverCanvas(canvas, 'vibeeq-' + selectedDevice.id + '.png',
+    await deliverCanvas(canvas, 'vibeq-' + selectedDevice.id + '.png',
       t('act.shareText', { dev: deviceName(selectedDevice) }), buildShareUrl());
   } finally {
     btn.disabled = false;

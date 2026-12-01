@@ -19,7 +19,7 @@ Nasıl çalışır:
      göre hesaplanmış) okur.
   3. Ölçüm ayrıntılarına aşırı uymamak için YUMUŞATIR (komşu bantlarla ağırlıklı ortalama),
      10 kHz üstünü (kulaklık ölçümlerinin güvenilmediği bölge) yarıya indirir, genel olarak
-     0.7 ile ölçekler ve ±6 dB'ye sınırlar. Sonuç VibeEQ'nun 5 referans frekansına
+     0.7 ile ölçekler ve ±6 dB'ye sınırlar. Sonuç VibEQ'nun 5 referans frekansına
      (60 / 230 / 910 / 3600 / 14000 Hz) log-frekansta ara değerlenir.
 
 AutoEq MIT lisanslıdır: https://github.com/jaakkopasanen/AutoEq

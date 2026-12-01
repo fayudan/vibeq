@@ -1,4 +1,4 @@
-// VibeEQ — çekirdek: cihaz listesi, Müzik DNA, EQ motoru, canlı test, A/B.
+// VibEQ — çekirdek: cihaz listesi, Müzik DNA, EQ motoru, canlı test, A/B.
 // Kaydetme (storage.js), paylaşma (share.js) ve içe aktarma (import.js) bu dosyadaki
 // captureState() / restoreState() ve yardımcıları kullanır.
 
@@ -791,7 +791,7 @@ function bindEqCurve() {
 
 // Paylaşım kartı ve canlı kart için alt bilgi adresi
 function shareHost() {
-  return location.protocol === 'file:' ? 'VibeEQ' : (location.host + location.pathname).replace(/\/$/, '');
+  return location.protocol === 'file:' ? 'VibEQ' : (location.host + location.pathname).replace(/\/$/, '');
 }
 
 // Sağdaki canlı kart: mevcut durumun küçük bir kopyası
