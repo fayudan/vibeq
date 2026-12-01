@@ -3,1792 +3,280 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VibeEQ Pro — Müzik DNA & Marka Bazlı Akıllı Ekolayzır</title>
+  <title>VibeEQ — Müzik DNA & Cihaza Özel Ekolayzır</title>
+  <meta name="description" content="Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.">
+  <meta name="theme-color" content="#0C0D10">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VibeEQ — Music DNA & Device-Aware Equalizer">
+  <meta property="og:description" content="Your device + your 5 favorite songs = your EQ. Free, no account. / Cihazın + 5 şarkın = sana özel ekolayzır.">
+  <meta property="og:image" content="https://fayudan.github.io/vibeqq/og-image.png">
+  <meta property="og:url" content="https://fayudan.github.io/vibeqq/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0C0D10;
-      --surface: #14161A;
-      --surface-2: #1C1F26;
-      --border: #262A33;
-      --border-strong: #373C47;
-      --ink: #F3F4F6;
-      --muted: #8E94A0;
-      --accent: #E2E5EB;
-      --accent-warm: #D97736;
-      --positive: #34D399;
-      --negative: #F87171;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      padding: 2.5rem 1.25rem 4rem;
-      display: flex;
-      justify-content: center;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1020px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    /* Minimal Dark Header */
-    header {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      align-self: flex-start;
-      padding: 0.22rem 0.6rem;
-      border-radius: 4px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    h1 {
-      font-size: clamp(1.7rem, 3.5vw, 2.25rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-      margin-top: 0.2rem;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.94rem;
-      max-width: 660px;
-    }
-
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.4rem;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-      padding-bottom: 0.7rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--ink);
-    }
-
-    .section-sub {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .top-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 1.25rem;
-    }
-
-    /* Device Explorer */
-    .cat-tabs {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.85rem;
-    }
-
-    .cat-tab {
-      padding: 0.4rem 0.82rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .cat-tab:hover { color: var(--ink); border-color: var(--border-strong); }
-
-    .cat-tab.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-      font-weight: 600;
-    }
-
-    .brand-search, .song-search-input, .text-input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.65rem 0.85rem;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.86rem;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .brand-search { margin-bottom: 0.85rem; }
-    .brand-search:focus, .song-search-input:focus, .text-input:focus {
-      border-color: var(--border-strong);
-    }
-    .brand-search::placeholder, .song-search-input::placeholder, .text-input::placeholder {
-      color: #5C626E;
-    }
-
-    .device-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 0.55rem;
-      max-height: 280px;
-      overflow-y: auto;
-      padding-right: 0.25rem;
-    }
-
-    .device-list::-webkit-scrollbar, .selected-songs-list::-webkit-scrollbar { width: 5px; }
-    .device-list::-webkit-scrollbar-thumb, .selected-songs-list::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 4px;
-    }
-
-    .device-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.65rem 0.75rem;
-      cursor: pointer;
-      text-align: left;
-      color: var(--ink);
-      font-family: inherit;
-      transition: border-color 0.15s, background 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .device-item:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-2);
-    }
-
-    .device-item.active {
-      background: var(--surface-2);
-      border-color: var(--ink);
-      box-shadow: inset 2px 0 0 var(--accent-warm);
-    }
-
-    .device-brand {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.67rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent-warm);
-    }
-
-    .device-model { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
-    .device-char { font-size: 0.72rem; color: var(--muted); }
-
-    /* Live Autocomplete Song Picker */
-    .autocomplete-wrap { position: relative; margin-bottom: 0.85rem; }
-
-    .autocomplete-dropdown {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-      z-index: 50;
-      max-height: 250px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    .autocomplete-dropdown.open { display: block; }
-
-    .ac-item {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.55rem 0.75rem;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ac-item:last-child { border-bottom: none; }
-    .ac-item:hover { background: #262A34; }
-    .ac-item img { width: 36px; height: 36px; border-radius: 4px; object-fit: cover; }
-
-    .ac-meta { flex: 1; min-width: 0; }
-    .ac-meta strong { display: block; font-size: 0.83rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ac-meta span { display: block; font-size: 0.73rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .ac-genre {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.68rem;
-      font-weight: 500;
-      padding: 0.16rem 0.45rem;
-      border-radius: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .selected-songs-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      max-height: 200px;
-      overflow-y: auto;
-      margin-bottom: 0.85rem;
-    }
-
-    .selected-song-chip {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.42rem 0.65rem;
-    }
-
-    .selected-song-chip img { width: 30px; height: 30px; border-radius: 4px; object-fit: cover; }
-    .selected-song-info { flex: 1; min-width: 0; }
-    .selected-song-info strong { display: block; font-size: 0.81rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .selected-song-info span { display: block; font-size: 0.71rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .remove-song-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .remove-song-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--border-strong); }
-
-    .empty-songs-hint {
-      text-align: center;
-      padding: 1.25rem 0.85rem;
-      color: var(--muted);
-      font-size: 0.82rem;
-      border: 1px dashed var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-    }
-
-    .dna-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
-
-    .btn-primary {
-      flex: 1;
-      padding: 0.65rem 1.05rem;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--bg);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    .btn-primary:hover { opacity: 0.88; }
-
-    .btn-ghost {
-      padding: 0.58rem 0.85rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .btn-ghost:hover { border-color: var(--border-strong); background: #232730; }
-
-    .dna-result {
-      margin-top: 0.95rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.85rem 0.95rem;
-      display: none;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-    .dna-result.visible { display: flex; }
-
-    .dna-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--ink);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .dna-bars {
-      display: flex;
-      height: 6px;
-      border-radius: 3px;
-      overflow: hidden;
-      background: var(--surface-2);
-    }
-
-    .dna-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .dna-tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.71rem;
-      font-weight: 500;
-      padding: 0.18rem 0.5rem;
-      border-radius: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted) !important;
-    }
-
-    /* EQ Console */
-    .eq-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .eq-summary h2 { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 0.2rem; letter-spacing: -0.01em; }
-    .eq-summary p { font-size: 0.85rem; color: var(--muted); }
-
-    .btn-toggle {
-      padding: 0.52rem 0.9rem;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--ink);
-      color: var(--bg);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-toggle.bypassed {
-      border-color: var(--border);
-      background: transparent;
-      color: var(--muted);
-    }
-
-    .platform-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding: 0.75rem 0.9rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 1rem;
-    }
-
-    .platform-tabs {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .platform-btn {
-      padding: 0.42rem 0.85rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .platform-btn:hover { color: var(--ink); border-color: var(--border-strong); }
-
-    .platform-btn.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
-
-    .platform-path {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-
-    .eq-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .eq-preset-btn {
-      padding: 0.42rem 0.85rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.79rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .eq-preset-btn:hover { color: var(--ink); border-color: var(--border-strong); }
-    .eq-preset-btn.active {
-      background: var(--surface-2);
-      border-color: var(--ink);
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* Minimal Faders */
-    .eq-grid {
-      display: grid;
-      grid-template-columns: repeat(var(--bands, 5), 1fr);
-      gap: 0.75rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .eq-grid.ten-bands {
-      grid-template-columns: repeat(10, 1fr);
-      gap: 0.45rem;
-    }
-
-    .eq-grid.ten-bands .eq-band {
-      padding: 0.85rem 0.25rem;
-    }
-
-    .eq-grid.ten-bands .eq-db {
-      font-size: 0.72rem;
-      min-width: 48px;
-      padding: 0.16rem 0.25rem;
-    }
-
-    .eq-grid.ten-bands .eq-freq strong { font-size: 0.73rem; }
-    .eq-grid.ten-bands .eq-freq span { display: none; }
-
-    @media (max-width: 920px) {
-      .eq-grid.ten-bands { grid-template-columns: repeat(5, 1fr); }
-    }
-
-    .eq-band {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1rem 0.5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.8rem;
-    }
-
-    .eq-db {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--positive);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      min-width: 64px;
-      text-align: center;
-    }
-
-    .eq-db.neg { color: var(--negative); }
-    .eq-db.zero { color: var(--muted); }
-
-    .slider-box { height: 150px; display: flex; align-items: center; justify-content: center; }
-
-    .slider-box input[type="range"] {
-      -webkit-appearance: none;
-      width: 136px;
-      height: 4px;
-      border-radius: 2px;
-      background: var(--border-strong);
-      transform: rotate(-90deg);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .slider-box input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 26px;
-      border-radius: 3px;
-      background: var(--ink);
-      border: 1px solid var(--bg);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-      cursor: grab;
-    }
-    .slider-box input[type="range"]::-webkit-slider-thumb:active {
-      background: var(--accent-warm);
-      cursor: grabbing;
-    }
-
-    .eq-freq { text-align: center; }
-    .eq-freq strong { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; color: var(--ink); }
-    .eq-freq span { font-size: 0.71rem; color: var(--muted); }
-
-    .recipe-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent-warm);
-      border-radius: 6px;
-      padding: 0.9rem 1.1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.9rem;
-    }
-
-    .recipe-info strong { font-size: 0.84rem; font-weight: 600; color: var(--ink); display: block; margin-bottom: 0.2rem; }
-    .recipe-values { font-family: 'IBM Plex Mono', monospace; font-size: 0.79rem; color: var(--muted); }
-
-    /* Audio Test Deck */
-    .test-sources {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.85rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .search-box { display: flex; gap: 0.5rem; }
-
-    .btn-accent {
-      padding: 0.65rem 1.05rem;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--bg);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .btn-accent:hover { opacity: 0.88; }
-
-    .dropzone-mini {
-      border: 1px dashed var(--border-strong);
-      border-radius: 6px;
-      padding: 0.65rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.83rem;
-      color: var(--muted);
-      background: var(--bg);
-    }
-    .dropzone-mini:hover { border-color: var(--ink); color: var(--ink); }
-
-    .search-results {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 0.6rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .search-item {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem;
-      cursor: pointer;
-    }
-    .search-item:hover { border-color: var(--border-strong); background: var(--surface-2); }
-    .search-item img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
-    .search-meta { overflow: hidden; }
-    .search-meta strong { display: block; font-size: 0.8rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .search-meta span { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .player-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.9rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.8rem 1rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .btn-play {
-      width: 38px; height: 38px; border-radius: 6px; border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--ink); font-size: 0.9rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .btn-play:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
-    .btn-play:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .player-meta { flex: 1; min-width: 0; }
-    .player-title { font-size: 0.86rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-sub { font-size: 0.72rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
-
-    .volume-control {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.32rem 0.65rem;
-      flex-shrink: 0;
-    }
-
-    .vol-icon-btn {
-      background: none; border: none; color: var(--muted);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem; font-weight: 700;
-      cursor: pointer; padding: 0;
-      text-transform: uppercase;
-    }
-    .vol-icon-btn:hover { color: var(--ink); }
-
-    .volume-control input[type="range"] {
-      -webkit-appearance: none;
-      width: 82px; height: 4px; border-radius: 2px;
-      background: var(--border-strong); outline: none; cursor: pointer;
-    }
-
-    .volume-control input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px; height: 16px; border-radius: 2px;
-      background: var(--ink); cursor: pointer;
-    }
-
-    .vol-pct {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.72rem; color: var(--muted); min-width: 34px; text-align: right;
-    }
-
-    .visualizer-mini {
-      width: 100%; height: 54px; border-radius: 6px;
-      background: var(--bg); border: 1px solid var(--border); overflow: hidden;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-
-    @media (max-width: 860px) {
-      .top-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 680px) {
-      .eq-grid { grid-template-columns: 1fr; }
-      .slider-box { height: 44px; width: 100%; }
-      .slider-box input[type="range"] { transform: rotate(0deg); width: 100%; }
-      .test-sources { grid-template-columns: 1fr; }
-      .player-bar { flex-wrap: wrap; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <div class="container">
     <header>
-      <div class="badge">VibeEQ / Acoustic Lab</div>
-      <h1>Cihaz & Dinleme Profili Ekolayzırı</h1>
-      <p>Kullandığın kulaklık, telefon, araç veya hoparlör modelini seç; en çok dinlediğin 5 parçayı ekleyip akustik ayarını oluştur.</p>
+      <div class="header-top">
+        <div class="badge">VibeEQ / Acoustic Lab</div>
+        <button class="lang-btn" id="langBtn" type="button" data-i18n="lang.switch" aria-label="Language">English</button>
+      </div>
+      <h1 data-i18n="h1">Cihaz & Dinleme Profili Ekolayzırı</h1>
+      <p data-i18n="lead">Kullandığın kulaklık, telefon, araç veya hoparlör modelini seç; en çok dinlediğin 5 parçayı ekleyip akustik ayarını oluştur.</p>
     </header>
 
-    <!-- ÜST PANEL: Marka Seçimi + 5 Şarkılık Müzik Profili -->
+    <!-- ÜST PANEL: Cihaz Seçimi + 5 Şarkılık Müzik Profili -->
     <div class="top-grid">
 
-      <!-- 1. Marka & Cihaz Veritabanı -->
-      <div class="card">
+      <!-- 1. Cihaz Veritabanı -->
+      <section class="card" aria-labelledby="devTitle">
         <div class="section-head">
-          <span class="section-title">1. Cihaz & Marka Seç</span>
-          <span class="section-sub" id="deviceCountLabel">40+ Marka & Model</span>
+          <span class="section-title" id="devTitle" data-i18n="dev.title">1. Cihaz & Marka Seç</span>
+          <span class="section-sub" id="deviceCountLabel"></span>
         </div>
 
         <div class="cat-tabs" id="catTabs">
-          <button class="cat-tab active" data-cat="all">Tümü</button>
-          <button class="cat-tab" data-cat="headphone">Kulaklık</button>
-          <button class="cat-tab" data-cat="car">Araba</button>
-          <button class="cat-tab" data-cat="phone">Telefon</button>
-          <button class="cat-tab" data-cat="speaker">Hoparlör</button>
+          <button class="cat-tab active" data-cat="all" data-i18n="cat.all">Tümü</button>
+          <button class="cat-tab" data-cat="headphone" data-i18n="cat.headphone">Kulaklık</button>
+          <button class="cat-tab" data-cat="car" data-i18n="cat.car">Araba</button>
+          <button class="cat-tab" data-cat="phone" data-i18n="cat.phone">Telefon & Tablet</button>
+          <button class="cat-tab" data-cat="speaker" data-i18n="cat.speaker">Hoparlör</button>
+          <button class="cat-tab" data-cat="laptop" data-i18n="cat.laptop">Laptop & TV</button>
         </div>
 
-        <input type="text" class="brand-search" id="brandSearch" placeholder="Marka veya model ara (Örn: AirPods, Sony, BMW, iPhone, JBL)...">
+        <input type="search" class="brand-search" id="brandSearch" data-i18n-ph="dev.search" placeholder="Marka veya model ara..." autocomplete="off">
 
         <div class="device-list" id="deviceList"></div>
-      </div>
 
-      <!-- 2. En Çok Dinlenen 5 Şarkı (Canlı Otomatik Tamamlama & Müzik DNA) -->
-      <div class="card">
+        <details class="custom-device" id="customDevice">
+          <summary data-i18n="custom.summary">Modelini bulamadın mı? Kendi cihazını tanımla</summary>
+          <div class="custom-form">
+            <div class="custom-row">
+              <input type="text" class="text-input" id="customName" data-i18n-ph="custom.name" placeholder="Cihaz adı" maxlength="40">
+              <select class="text-input" id="customCat" aria-label="Cihaz türü">
+                <option value="headphone" data-i18n="cat.headphone">Kulaklık</option>
+                <option value="car" data-i18n="cat.car">Araba</option>
+                <option value="phone" data-i18n="cat.phone">Telefon & Tablet</option>
+                <option value="speaker" data-i18n="cat.speaker">Hoparlör</option>
+                <option value="laptop" data-i18n="cat.laptop">Laptop & TV</option>
+              </select>
+            </div>
+            <p class="custom-hint" data-i18n="custom.hint">Cihazın hangi bölgeyi fazla (+) ya da az (−) veriyor?</p>
+            <label class="custom-slider"><span data-i18n="custom.bass">Bas</span>
+              <input type="range" id="customBass" min="-6" max="6" step="0.5" value="0"><output id="customBassOut">0</output></label>
+            <label class="custom-slider"><span data-i18n="custom.mid">Orta / Vokal</span>
+              <input type="range" id="customMid" min="-6" max="6" step="0.5" value="0"><output id="customMidOut">0</output></label>
+            <label class="custom-slider"><span data-i18n="custom.treble">Tiz</span>
+              <input type="range" id="customTreble" min="-6" max="6" step="0.5" value="0"><output id="customTrebleOut">0</output></label>
+            <button class="btn-primary" id="customAddBtn" type="button" data-i18n="custom.add">Cihazı Ekle</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. En Çok Dinlenen 5 Şarkı -->
+      <section class="card" aria-labelledby="songTitle">
         <div class="section-head">
-          <span class="section-title">2. Favori Şarkılarını Seç <span id="songCountBadge" style="color:#94a3b8;font-weight:600;">(0/5)</span></span>
-          <button class="btn-ghost" style="padding:0.3rem 0.65rem;font-size:0.74rem;" onclick="fillExampleSongs()">Örnek Ekle</button>
+          <span class="section-title"><span id="songTitle" data-i18n="song.title">2. Favori Şarkılarını Seç</span> <span id="songCountBadge" class="count-badge">(0/5)</span></span>
+          <span class="head-actions">
+            <button class="btn-ghost btn-small" type="button" id="importBtn" data-i18n="song.import">İçe Aktar</button>
+            <button class="btn-ghost btn-small" type="button" id="exampleBtn" data-i18n="song.example">Örnek Ekle</button>
+          </span>
         </div>
 
         <div class="autocomplete-wrap" id="autocompleteWrap">
-          <input type="text" class="song-search-input" id="dnaSongInput" placeholder="Şarkı veya sanatçı yazmaya başla (Örn: Tarkan, Weeknd, Daft Punk)...">
+          <input type="text" class="song-search-input" id="dnaSongInput" data-i18n-ph="song.placeholder" placeholder="Şarkı veya sanatçı yazmaya başla..." autocomplete="off">
           <div class="autocomplete-dropdown" id="acDropdown"></div>
         </div>
 
-        <div class="selected-songs-list" id="selectedSongsList">
-          <div class="empty-songs-hint">Yukarıdaki kutuya şarkı yazdıkça çıkan listeden seç. Her seçimde Müzik DNA'n ve Ekolayzırın anında güncellenir!</div>
-        </div>
+        <div class="selected-songs-list" id="selectedSongsList"></div>
 
         <div class="dna-actions">
-          <button class="btn-primary" id="analyzeBtn" onclick="updateDNAFromSelected()">Analizi Yenile</button>
-          <button class="btn-ghost" onclick="clearSongs()">Listeyi Temizle</button>
+          <button class="btn-primary" id="analyzeBtn" type="button" data-i18n="song.analyze">Analizi Yenile</button>
+          <button class="btn-ghost" id="clearSongsBtn" type="button" data-i18n="song.clear">Listeyi Temizle</button>
         </div>
 
         <div class="dna-result" id="dnaResult">
           <div class="dna-title">
-            <span id="dnaHeadline">Müzik DNA Analizi</span>
-            <span id="dnaMatchCount" style="font-size:0.74rem;color:#94a3b8;"></span>
+            <span id="dnaHeadline"></span>
+            <span id="dnaMatchCount" class="dna-count"></span>
           </div>
           <div class="dna-bars" id="dnaBars"></div>
           <div class="dna-tags" id="dnaTags"></div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- ORTA PANEL: Akıllı Ekolayzır (platforma göre 5 / 6 / 10 bant) -->
-    <div class="card">
+    <!-- ORTA PANEL: Akıllı Ekolayzır -->
+    <section class="card" aria-live="polite">
       <div class="eq-header">
         <div class="eq-summary">
-          <h2 id="profileTitle">Apple AirPods Pro 2 + Dengeli Profil</h2>
-          <p id="profileNote">Cihazının akustik karakterine ve müzik DNA'na göre optimize edildi.</p>
+          <h2 id="profileTitle"></h2>
+          <p id="profileNote"></p>
         </div>
-        <div style="display:flex;gap:0.6rem;align-items:center;">
-          <button class="btn-toggle" id="bypassBtn" onclick="toggleBypass()">EQ: AÇIK</button>
-          <button class="btn-ghost" onclick="recalculateEQ()">Profili Yenile</button>
+        <div class="eq-header-actions">
+          <button class="btn-toggle" id="bypassBtn" type="button">EQ: AÇIK</button>
+          <button class="btn-ghost" id="refreshBtn" type="button" data-i18n="eq.refresh">Profili Yenile</button>
         </div>
       </div>
 
       <div class="platform-bar">
         <div class="platform-tabs" id="platformTabs">
-          <button class="platform-btn active" data-platform="spotify" onclick="selectPlatform('spotify')">Spotify (6 Bant)</button>
-          <button class="platform-btn" data-platform="ytmusic" onclick="selectPlatform('ytmusic')">YouTube Music / Android EQ (5 Bant)</button>
-          <button class="platform-btn" data-platform="apple" onclick="selectPlatform('apple')">Apple Music (Mac 10 Bant / iOS)</button>
+          <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify (6 Bant)</button>
+          <button class="platform-btn" data-platform="ytmusic" data-i18n="plat.ytmusic">YouTube Music / Android EQ (5 Bant)</button>
+          <button class="platform-btn" data-platform="apple" data-i18n="plat.apple">Apple Music (Mac 10 Bant / iOS)</button>
         </div>
-        <span class="platform-path" id="platformPath">Yol: Spotify &gt; Ayarlar &gt; Çalma &gt; Ekolayzer</span>
+        <span class="platform-path" id="platformPath"></span>
       </div>
 
       <div class="eq-presets" id="eqPresets">
-        <button class="eq-preset-btn active" data-preset="auto" onclick="applyEqPreset('auto')">Senin Profilin</button>
-        <button class="eq-preset-btn" data-preset="balanced" onclick="applyEqPreset('balanced')">Dengeli (Flat)</button>
-        <button class="eq-preset-btn" data-preset="bass" onclick="applyEqPreset('bass')">Yüksek Bas</button>
-        <button class="eq-preset-btn" data-preset="vocal" onclick="applyEqPreset('vocal')">Net Vokal</button>
-        <button class="eq-preset-btn" data-preset="treble" onclick="applyEqPreset('treble')">Kristal Tiz & Sahne</button>
-        <button class="eq-preset-btn" data-preset="night" onclick="applyEqPreset('night')">Gece Modu</button>
+        <button class="eq-preset-btn active" data-preset="auto" data-i18n="preset.auto">Senin Profilin</button>
+        <button class="eq-preset-btn" data-preset="balanced" data-i18n="preset.balanced">Dengeli (Flat)</button>
+        <button class="eq-preset-btn" data-preset="bass" data-i18n="preset.bass">Yüksek Bas</button>
+        <button class="eq-preset-btn" data-preset="vocal" data-i18n="preset.vocal">Net Vokal</button>
+        <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Kristal Tiz & Sahne</button>
+        <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Gece Modu</button>
       </div>
 
       <div class="eq-grid" id="eqGrid"></div>
 
       <div class="recipe-box">
         <div class="recipe-info">
-          <strong id="recipeHeading">Spotify EQ Reçetesi</strong>
-          <div class="recipe-values" id="recipeText">60Hz: 0 dB | 230Hz: 0 dB | 910Hz: 0 dB | 3.6kHz: 0 dB | 14kHz: 0 dB</div>
-          <div class="recipe-values" id="iosPresetHint" style="display:none;margin-top:0.35rem;color:var(--accent-warm);"></div>
+          <strong id="recipeHeading"></strong>
+          <div class="recipe-values" id="recipeText"></div>
+          <div class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></div>
         </div>
-        <button class="btn-ghost" id="copyBtn" onclick="copyRecipe()">Ayarları Kopyala</button>
+        <button class="btn-ghost" id="copyBtn" type="button" data-i18n="recipe.copy">Ayarları Kopyala</button>
       </div>
-    </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
+        <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
+        <button class="btn-ghost" id="shareCardBtn" type="button" data-i18n="act.card">Paylaşım Kartı</button>
+      </div>
+    </section>
+
+    <!-- KAYITLI PROFİLLER -->
+    <section class="card" id="profilesCard" aria-labelledby="profTitle">
+      <div class="section-head">
+        <span class="section-title" id="profTitle" data-i18n="prof.title">Profillerim</span>
+        <span class="section-sub" data-i18n="prof.sub">Bu tarayıcıda saklanır, hesap gerekmez.</span>
+      </div>
+      <div class="profile-save">
+        <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profil adı" maxlength="40">
+        <button class="btn-accent" id="profileSaveBtn" type="button" data-i18n="prof.save">Kaydet</button>
+      </div>
+      <div class="profile-list" id="profileList"></div>
+    </section>
 
     <!-- ALT PANEL: Canlı Test Alanı -->
-    <div class="card">
+    <section class="card" aria-labelledby="testTitle">
       <div class="section-head">
-        <span class="section-title">3. Oluşturulan Profili Canlı Test Et</span>
-        <button class="btn-ghost" id="demoBtn" onclick="toggleDemoBeat()">Canlı Demo Ritim Çal</button>
+        <span class="section-title" id="testTitle" data-i18n="test.title">3. Oluşturulan Profili Canlı Test Et</span>
+        <button class="btn-ghost" id="demoBtn" type="button" data-i18n="test.demo">Canlı Demo Ritim Çal</button>
       </div>
 
       <div class="test-sources">
         <div class="search-box">
-          <input type="text" class="text-input" id="searchInput" placeholder="Test etmek için şarkı ara (Örn: Tarkan, Weeknd)...">
-          <button class="btn-accent" onclick="searchSongs()">Ara</button>
+          <input type="text" class="text-input" id="searchInput" data-i18n-ph="test.searchPh" placeholder="Test etmek için şarkı ara..." autocomplete="off">
+          <button class="btn-accent" id="searchBtn" type="button" data-i18n="test.search">Ara</button>
         </div>
-        <div class="dropzone-mini" id="dropzone">
+        <div class="dropzone-mini" id="dropzone" role="button" tabindex="0">
           <input type="file" id="fileInput" accept="audio/*" style="display:none">
-          <span>Kendi MP3/WAV dosyanı seç veya sürükle</span>
+          <span data-i18n="test.drop">Kendi MP3/WAV dosyanı seç veya sürükle</span>
         </div>
       </div>
 
       <div class="search-results" id="searchResults" style="display:none;"></div>
 
       <div class="player-bar">
-        <button class="btn-play" id="playBtn" disabled>▶</button>
+        <button class="btn-play" id="playBtn" type="button" disabled aria-label="Play / Pause">▶</button>
         <div class="player-meta">
-          <div class="player-title" id="trackTitle">Henüz ses seçilmedi</div>
-          <div class="player-sub" id="trackStatus">Şarkı ara, MP3 bırak veya Demo Ritim başlat</div>
+          <div class="player-title" id="trackTitle"></div>
+          <div class="player-sub" id="trackStatus"></div>
         </div>
         <div class="volume-control">
-          <button class="vol-icon-btn" id="volIconBtn" onclick="toggleMuteMaster()" title="Sesi Kapat / Aç">SES</button>
-          <input type="range" id="volumeSlider" min="0" max="100" value="80">
+          <button class="vol-icon-btn" id="volIconBtn" type="button" data-i18n-title="test.muteTitle">SES</button>
+          <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
           <span class="vol-pct" id="volPct">80%</span>
         </div>
       </div>
 
       <div class="visualizer-mini"><canvas id="visualizer"></canvas></div>
-    </div>
+
+      <div class="ab-bar" id="abBar">
+        <div class="ab-head">
+          <strong data-i18n="ab.title">A/B Karşılaştırma</strong>
+          <span class="ab-hint" data-i18n="ab.hint"></span>
+        </div>
+        <div class="ab-controls">
+          <div class="ab-toggle" role="group" aria-label="A/B">
+            <button type="button" class="ab-slot" id="abSlotA" data-slot="A"><b>A</b><small id="abLabelA"></small></button>
+            <button type="button" class="ab-slot" id="abSlotB" data-slot="B"><b>B</b><small id="abLabelB"></small></button>
+          </div>
+          <button type="button" class="btn-ghost btn-small" id="abSaveA" data-i18n="ab.saveA">Mevcudu A'ya kaydet</button>
+          <button type="button" class="btn-ghost btn-small" id="abSaveB" data-i18n="ab.saveB">Mevcudu B'ye kaydet</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p data-i18n="foot.privacy"></p>
+      <p data-i18n="foot.accuracy"></p>
+      <p data-i18n="foot.notAffiliated"></p>
+      <p><span id="autoeqNote" data-i18n="foot.autoeq" hidden></span><span id="autoeqSep" hidden> · </span><a href="https://github.com/fayudan/vibeqq" target="_blank" rel="noopener" data-i18n="foot.source">Açık kaynak — GitHub</a></p>
+    </footer>
   </div>
 
-  <script>
-    // ==========================================
-    // 1. Kapsamlı Marka & Cihaz Akustik Veritabanı
-    // ==========================================
-    // Cihaz/tür/hazır ayar eğrilerinin tanımlandığı 5 referans frekans.
-    // Platform bantlarına (5 / 6 / 10) logaritmik ara değerleme ile dönüştürülür.
-    const FREQUENCIES = [60, 230, 910, 3600, 14000];
-
-    // innerHTML'e giden kullanıcı / API metinleri için kaçış
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
-
-    const DEVICES_DB = [
-      // KULAKLIKLAR
-      { id: 'airpods_pro', cat: 'headphone', brand: 'Apple', model: 'AirPods Pro / 4 / 5', char: 'Dengeli, hafif sıcak bas', offsets: [2.5, 0.5, -0.5, 1.5, 1.0] },
-      { id: 'airpods_max', cat: 'headphone', brand: 'Apple', model: 'AirPods Max', char: 'Geniş sahne, net midler', offsets: [1.5, 0.0, 0.5, 1.0, 1.5] },
-      { id: 'sony_xm5', cat: 'headphone', brand: 'Sony', model: 'WH-1000XM5 / XM4', char: 'Güçlü alt bas, yumuşak tiz', offsets: [-1.0, -1.5, 1.0, 2.5, 2.0] },
-      { id: 'sony_wf', cat: 'headphone', brand: 'Sony', model: 'WF-1000XM5 Kulak İçi', char: 'Sıcak bas, detaylı vokal', offsets: [0.5, -1.0, 0.5, 2.0, 1.5] },
-      { id: 'sennheiser_m4', cat: 'headphone', brand: 'Sennheiser', model: 'Momentum 4 / HD Serisi', char: 'Referans dengesi, temiz tiz', offsets: [1.5, 0.0, 0.5, 1.0, 0.5] },
-      { id: 'bose_qc', cat: 'headphone', brand: 'Bose', model: 'QuietComfort Ultra / 45', char: 'V-shape, parlak tizler', offsets: [1.0, 1.0, 1.5, -0.5, 0.0] },
-      { id: 'samsung_buds', cat: 'headphone', brand: 'Samsung', model: 'Galaxy Buds 3 / 2 Pro', char: 'AKG imzalı canlı tiz', offsets: [2.0, 0.5, 0.0, -0.5, 0.5] },
-      { id: 'jbl_hp', cat: 'headphone', brand: 'JBL', model: 'Tune / Live / Tour', char: 'Pure Bass vurgulu', offsets: [-1.5, -0.5, 1.5, 2.0, 1.5] },
-      { id: 'beats_pro', cat: 'headphone', brand: 'Beats', model: 'Studio Pro / Fit Pro', char: 'Yoğun bas, enerjik', offsets: [-1.5, -1.0, 1.5, 2.0, 1.0] },
-      { id: 'anker_q45', cat: 'headphone', brand: 'Anker Soundcore', model: 'Space Q45 / Liberty 4', char: 'BassUp, parlak tiz', offsets: [0.0, -1.0, 1.5, 0.5, -0.5] },
-      { id: 'marshall_hp', cat: 'headphone', brand: 'Marshall', model: 'Major IV / Motif II', char: 'Rock/Gitar odaklı mid', offsets: [2.0, 0.5, -0.5, 1.0, 1.5] },
-      { id: 'huawei_buds', cat: 'headphone', brand: 'Huawei / Xiaomi', model: 'FreeBuds Pro / Redmi Buds', char: 'Parlak vokal odaklı', offsets: [3.0, 1.0, 0.0, 0.5, 1.0] },
-
-      // ARABALAR
-      { id: 'bmw_hk', cat: 'car', brand: 'BMW', model: 'Harman Kardon / Standart', char: 'Net sahne, derin alt bas', offsets: [3.0, -1.0, 0.5, 2.0, 2.5] },
-      { id: 'merc_burm', cat: 'car', brand: 'Mercedes-Benz', model: 'Burmester Ses Sistemi', char: 'Kristal tiz, lüks denge', offsets: [3.5, 0.0, 0.0, 1.0, 1.5] },
-      { id: 'audi_bo', cat: 'car', brand: 'Audi', model: 'Bang & Olufsen / Standart', char: 'Yüksek detay, keskin tiz', offsets: [3.5, -0.5, 0.5, 1.5, 1.5] },
-      { id: 'vw_beats', cat: 'car', brand: 'Volkswagen / Skoda', model: 'Beats / Canton / Standart', char: 'Sıcak mid, yol gürültüsü telafisi', offsets: [4.0, -1.5, 0.5, 2.5, 2.5] },
-      { id: 'toyota_jbl', cat: 'car', brand: 'Toyota / Honda', model: 'JBL / Standart Sistem', char: 'Orta frekans ağırlıklı', offsets: [4.5, -1.0, -0.5, 2.5, 3.0] },
-      { id: 'renault_fiat', cat: 'car', brand: 'Renault / Fiat / Peugeot', model: 'Focal / Arkamys / Standart', char: 'Zayıf sub-bas telafisi', offsets: [5.0, -1.5, 0.0, 2.5, 3.5] },
-      { id: 'volvo_bw', cat: 'car', brand: 'Volvo', model: 'Bowers & Wilkins', char: 'Stüdyo kalitesi, geniş dinamik', offsets: [2.5, 0.0, 0.5, 1.0, 1.5] },
-      { id: 'tesla_audio', cat: 'car', brand: 'Tesla', model: 'Premium Immersive Audio', char: 'Güçlü sub, çevresel ses', offsets: [2.0, -0.5, 0.5, 1.5, 2.0] },
-      { id: 'togg_meridian', cat: 'car', brand: 'Togg', model: 'Meridian Ses Sistemi', char: 'Temiz vokal, dengeli bas', offsets: [3.0, 0.0, 0.5, 1.5, 2.0] },
-      { id: 'ford_bo', cat: 'car', brand: 'Ford / Hyundai / Kia', model: 'B&O / Bose / Standart', char: 'Yol sesi için bas+tiz', offsets: [4.0, -1.0, 0.5, 2.0, 2.5] },
-
-      // TELEFONLAR
-      { id: 'iphone_spk', cat: 'phone', brand: 'Apple', model: 'iPhone 14 / 15 / 16 Stereo', char: 'Temiz mid, sub-bas limiti', offsets: [-4.0, 3.5, 1.5, 2.5, 2.0] },
-      { id: 'samsung_spk', cat: 'phone', brand: 'Samsung', model: 'Galaxy S23 / S24 / Ultra', char: 'Dolby Atmos, parlak tiz', offsets: [-4.0, 3.0, 2.0, 2.0, 1.5] },
-      { id: 'xiaomi_spk', cat: 'phone', brand: 'Xiaomi / Poco / Redmi', model: 'Harman Kardon / Stereo', char: 'Yüksek ses, keskin üst-mid', offsets: [-4.5, 3.5, 1.0, 1.5, 2.0] },
-      { id: 'pixel_spk', cat: 'phone', brand: 'Google', model: 'Pixel Serisi Hoparlör', char: 'Konuşma odaklı netlik', offsets: [-4.0, 3.0, 2.0, 2.5, 2.0] },
-      { id: 'huawei_spk', cat: 'phone', brand: 'Huawei / Honor / OnePlus', model: 'Stereo Hoparlör', char: 'Kompakt gövde desteği', offsets: [-4.5, 3.5, 1.5, 2.5, 2.0] },
-
-      // HOPARLÖRLER
-      { id: 'jbl_spk', cat: 'speaker', brand: 'JBL', model: 'Flip / Charge / Boombox', char: 'Güçlü bas, dış mekan', offsets: [0.5, 0.5, 1.0, 2.0, 2.5] },
-      { id: 'marshall_spk', cat: 'speaker', brand: 'Marshall', model: 'Acton / Stanmore / Emberton', char: 'Analog sıcaklık, rock ruhu', offsets: [2.0, 1.0, 0.5, 1.5, 2.0] },
-      { id: 'sonos_spk', cat: 'speaker', brand: 'Sonos', model: 'Era 100 / 300 / Move', char: 'Oda akustiği, Trueplay', offsets: [2.0, 0.5, 0.5, 1.5, 1.5] },
-      { id: 'bose_spk', cat: 'speaker', brand: 'Bose', model: 'SoundLink Flex / Max', char: 'Derin gövde, yumuşak tiz', offsets: [1.5, 0.0, 1.0, 2.0, 2.5] },
-      { id: 'hk_spk', cat: 'speaker', brand: 'Harman Kardon', model: 'Onyx Studio / Aura', char: 'Çok güçlü sub-bas', offsets: [-1.0, -0.5, 1.5, 2.0, 2.0] },
-      { id: 'anker_spk', cat: 'speaker', brand: 'Anker Soundcore', model: 'Motion+ / Boom 2', char: 'Fiyat/performans netliği', offsets: [2.0, 0.5, 1.0, 1.5, 1.5] },
-      { id: 'bo_spk', cat: 'speaker', brand: 'Bang & Olufsen', model: 'Beosound A1 / Explore', char: '360° detaylı sahne', offsets: [2.0, 0.5, 0.5, 1.0, 1.5] }
-    ];
-
-    // Müzik Türü Akustik Profilleri
-    const GENRE_OFFSETS = {
-      pop:       { name: 'Pop / Vokal',    color: '#00f2fe', offsets: [1.0, 0.5, 1.5, 2.0, 1.5] },
-      hiphop:    { name: 'Hip-Hop / Rap',  color: '#ff3366', offsets: [4.5, 1.5, -1.0, 1.5, 1.0] },
-      rock:      { name: 'Rock / Metal',   color: '#f59e0b', offsets: [2.5, -1.5, 1.0, 3.0, 2.5] },
-      edm:       { name: 'Elektronik/EDM', color: '#a855f7', offsets: [5.0, -1.0, -1.5, 2.5, 3.5] },
-      acoustic:  { name: 'Akustik / Jazz', color: '#10b981', offsets: [0.5, 1.5, 1.0, 1.5, 2.0] },
-      classical: { name: 'Klasik / Enstr.',color: '#3b82f6', offsets: [0.5, 1.0, 0.5, 1.5, 2.5] }
-    };
-
-    let selectedDevice = DEVICES_DB[0];
-    let currentCat = 'all';
-    let userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5]; // Başlangıç dengeli profil
-    let userDnaLabel = 'Dengeli Profil';
-    let isBypassed = false;
-    let currentGains = [0, 0, 0, 0, 0];
-
-    // ==========================================
-    // 2. Cihaz Listesi Render & Filtreleme
-    // ==========================================
-    const deviceListEl = document.getElementById('deviceList');
-    const brandSearchEl = document.getElementById('brandSearch');
-
-    function renderDevices() {
-      const q = brandSearchEl.value.toLowerCase().trim();
-      const filtered = DEVICES_DB.filter(d => {
-        const matchCat = currentCat === 'all' || d.cat === currentCat;
-        const matchText = !q || `${d.brand} ${d.model} ${d.char}`.toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
-
-      document.getElementById('deviceCountLabel').textContent = `${filtered.length} Cihaz Listeleniyor`;
-      deviceListEl.innerHTML = '';
-
-      if (!filtered.length) {
-        deviceListEl.innerHTML = '<div style="color:#94a3b8;font-size:0.84rem;grid-column:1/-1;padding:1rem;">Eşleşen marka/model bulunamadı.</div>';
-        return;
-      }
-
-      filtered.forEach(d => {
-        const btn = document.createElement('button');
-        btn.className = 'device-item' + (d.id === selectedDevice.id ? ' active' : '');
-        btn.innerHTML = `
-          <span class="device-brand">${d.brand}</span>
-          <span class="device-model">${d.model}</span>
-          <span class="device-char">${d.char}</span>
-        `;
-        btn.addEventListener('click', () => {
-          selectedDevice = d;
-          renderDevices();
-          recalculateEQ();
-        });
-        deviceListEl.appendChild(btn);
-      });
-    }
-
-    document.querySelectorAll('#catTabs .cat-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('#catTabs .cat-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentCat = tab.dataset.cat;
-        renderDevices();
-      });
-    });
-
-    brandSearchEl.addEventListener('input', renderDevices);
-
-    // ==========================================
-    // 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
-    // ==========================================
-    function searchItunesJSONP(term, limit = 6) {
-      return new Promise((resolve, reject) => {
-        const cbName = 'itunes_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        let settled = false;
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Timeout'));
-        }, 6000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = function(data) {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = function() {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Network error'));
-        };
-
-        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=${limit}&callback=${cbName}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    let selectedSongs = []; // { id, title, artist, artwork, genreKey, genreName }
-    let acTimer = null;
-
-    const dnaSongInput = document.getElementById('dnaSongInput');
-    const acDropdown = document.getElementById('acDropdown');
-    const selectedSongsList = document.getElementById('selectedSongsList');
-    const songCountBadge = document.getElementById('songCountBadge');
-
-    function mapItunesGenreToKey(rawGenre, text) {
-      const g = (rawGenre || '').toLowerCase();
-      const t = (text || '').toLowerCase();
-      if (g.includes('hip-hop') || g.includes('rap') || t.includes('travis') || t.includes('kendrick') || t.includes('ezhel') || t.includes('motive') || t.includes('sagopa') || t.includes('ceza')) return 'hiphop';
-      if (g.includes('rock') || g.includes('metal') || g.includes('alternative') || t.includes('arctic') || t.includes('duman') || t.includes('mor ve ötesi') || t.includes('metallica')) return 'rock';
-      if (g.includes('electronic') || g.includes('dance') || g.includes('house') || g.includes('techno') || t.includes('daft punk') || t.includes('fred again') || t.includes('tiesto')) return 'edm';
-      if (g.includes('jazz') || g.includes('acoustic') || g.includes('singer') || g.includes('folk') || t.includes('sezen') || t.includes('cem adrian')) return 'acoustic';
-      if (g.includes('classical') || g.includes('soundtrack') || t.includes('ludovico') || t.includes('mozart')) return 'classical';
-      return 'pop';
-    }
-
-    dnaSongInput.addEventListener('input', () => {
-      const q = dnaSongInput.value.trim();
-      clearTimeout(acTimer);
-
-      if (q.length < 2) {
-        acDropdown.classList.remove('open');
-        acDropdown.innerHTML = '';
-        return;
-      }
-
-      acTimer = setTimeout(async () => {
-        acDropdown.classList.add('open');
-        acDropdown.innerHTML = '<div style="padding:0.75rem 1rem;font-size:0.82rem;color:#94a3b8;">Şarkılar aranıyor...</div>';
-
-        try {
-          const data = await searchItunesJSONP(q, 6);
-
-          if (!data.results || !data.results.length) {
-            renderManualOption(q, `"${q}" olarak manuel ekle`, 'Katalogda bulunamadı');
-            return;
-          }
-
-          acDropdown.innerHTML = '';
-          data.results.forEach(item => {
-            const gKey = mapItunesGenreToKey(item.primaryGenreName, `${item.artistName} ${item.trackName}`);
-            const row = document.createElement('div');
-            row.className = 'ac-item';
-            row.innerHTML = `
-              <img src="${escapeHtml(item.artworkUrl60 || item.artworkUrl100)}" alt="">
-              <div class="ac-meta">
-                <strong>${escapeHtml(item.trackName)}</strong>
-                <span>${escapeHtml(item.artistName)}</span>
-              </div>
-              <span class="ac-genre">${GENRE_OFFSETS[gKey].name}</span>
-            `;
-            row.addEventListener('click', () => {
-              addSongToDNA({
-                id: item.trackId || Date.now(),
-                title: item.trackName,
-                artist: item.artistName,
-                artwork: item.artworkUrl60 || item.artworkUrl100,
-                genreKey: gKey,
-                genreName: GENRE_OFFSETS[gKey].name
-              });
-              dnaSongInput.value = '';
-              acDropdown.classList.remove('open');
-            });
-            acDropdown.appendChild(row);
-          });
-        } catch (err) {
-          renderManualOption(q, `"${q}" olarak ekle`, 'Çevrimdışı mod');
-        }
-      }, 280);
-    });
-
-    // Katalogda bulunamayan / çevrimdışı durumda "manuel ekle" satırı.
-    // Metin innerHTML yerine textContent ile yazılır; tırnak içeren adlar da çalışır.
-    function renderManualOption(text, label, sub) {
-      acDropdown.innerHTML = '';
-      const row = document.createElement('div');
-      row.className = 'ac-item';
-      row.innerHTML = '<div class="ac-meta"><strong></strong><span></span></div><span class="ac-genre">+ Ekle</span>';
-      row.querySelector('strong').textContent = label;
-      row.querySelector('.ac-meta span').textContent = sub;
-      row.addEventListener('click', () => addManualSong(text));
-      acDropdown.appendChild(row);
-    }
-
-    // Dışarı tıklayınca dropdown'ı kapat
-    document.addEventListener('click', (e) => {
-      if (!document.getElementById('autocompleteWrap').contains(e.target)) {
-        acDropdown.classList.remove('open');
-      }
-    });
-
-    window.addManualSong = function(text) {
-      const gKey = mapItunesGenreToKey('', text);
-      addSongToDNA({
-        id: Date.now(),
-        title: text,
-        artist: 'Manuel Giriş',
-        artwork: '',
-        genreKey: gKey,
-        genreName: GENRE_OFFSETS[gKey].name
-      });
-      dnaSongInput.value = '';
-      acDropdown.classList.remove('open');
-    };
-
-    function addSongToDNA(song) {
-      if (selectedSongs.length >= 5) {
-        alert('En fazla 5 favori şarkı ekleyebilirsin. Yeni eklemek için birini listeden çıkar.');
-        return;
-      }
-      if (selectedSongs.some(s => s.id === song.id && s.title === song.title)) return;
-      selectedSongs.push(song);
-      renderSelectedSongs();
-      updateDNAFromSelected();
-    }
-
-    window.removeSong = function(idx) {
-      selectedSongs.splice(idx, 1);
-      renderSelectedSongs();
-      updateDNAFromSelected();
-    };
-
-    function renderSelectedSongs() {
-      songCountBadge.textContent = `(${selectedSongs.length}/5)`;
-      if (!selectedSongs.length) {
-        selectedSongsList.innerHTML = '<div class="empty-songs-hint">Yukarıdaki kutuya şarkı yazdıkça çıkan listeden seç. Her seçimde Müzik DNA\'n ve Ekolayzırın anında güncellenir!</div>';
-        return;
-      }
-
-      selectedSongsList.innerHTML = '';
-      selectedSongs.forEach((s, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'selected-song-chip';
-        const imgHtml = s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="">` : `<div style="width:30px;height:30px;border-radius:5px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-family:IBM Plex Mono,monospace;">#</div>`;
-        chip.innerHTML = `
-          ${imgHtml}
-          <div class="selected-song-info">
-            <strong>${idx + 1}. ${escapeHtml(s.title)}</strong>
-            <span>${escapeHtml(s.artist)} • ${escapeHtml(s.genreName)}</span>
-          </div>
-          <button class="remove-song-btn" onclick="removeSong(${idx})" title="Listeden çıkar">×</button>
-        `;
-        selectedSongsList.appendChild(chip);
-      });
-    }
-
-    window.fillExampleSongs = function() {
-      selectedSongs = [
-        { id: 1, title: 'Blinding Lights', artist: 'The Weeknd', artwork: '', genreKey: 'pop', genreName: GENRE_OFFSETS.pop.name },
-        { id: 2, title: 'FE!N', artist: 'Travis Scott', artwork: '', genreKey: 'hiphop', genreName: GENRE_OFFSETS.hiphop.name },
-        { id: 3, title: 'Instant Crush', artist: 'Daft Punk', artwork: '', genreKey: 'edm', genreName: GENRE_OFFSETS.edm.name },
-        { id: 4, title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', artwork: '', genreKey: 'rock', genreName: GENRE_OFFSETS.rock.name },
-        { id: 5, title: 'Kuzu Kuzu', artist: 'Tarkan', artwork: '', genreKey: 'pop', genreName: GENRE_OFFSETS.pop.name }
-      ];
-      renderSelectedSongs();
-      updateDNAFromSelected();
-    };
-
-    window.clearSongs = function() {
-      selectedSongs = [];
-      renderSelectedSongs();
-      document.getElementById('dnaResult').classList.remove('visible');
-      userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5];
-      userDnaLabel = 'Dengeli Profil';
-      recalculateEQ();
-    };
-
-    window.updateDNAFromSelected = function() {
-      if (!selectedSongs.length) {
-        document.getElementById('dnaResult').classList.remove('visible');
-        userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5];
-        userDnaLabel = 'Dengeli Profil';
-        recalculateEQ();
-        return;
-      }
-
-      const genreCounts = { pop: 0, hiphop: 0, rock: 0, edm: 0, acoustic: 0, classical: 0 };
-      selectedSongs.forEach(s => { genreCounts[s.genreKey]++; });
-
-      const total = selectedSongs.length;
-      const weightedOffsets = [0, 0, 0, 0, 0];
-      const activeGenres = [];
-
-      Object.keys(genreCounts).forEach(k => {
-        const count = genreCounts[k];
-        if (count > 0) {
-          const ratio = count / total;
-          activeGenres.push({ key: k, pct: Math.round(ratio * 100), ...GENRE_OFFSETS[k] });
-          GENRE_OFFSETS[k].offsets.forEach((val, idx) => {
-            weightedOffsets[idx] += val * ratio;
-          });
-        }
-      });
-
-      activeGenres.sort((a, b) => b.pct - a.pct);
-      userDnaOffsets = weightedOffsets;
-
-      const topGenre = activeGenres[0];
-      userDnaLabel = activeGenres.length > 1
-        ? `${topGenre.name} Ağırlıklı Karma DNA`
-        : `${topGenre.name} DNA`;
-
-      const dnaResult = document.getElementById('dnaResult');
-      const dnaBars = document.getElementById('dnaBars');
-      const dnaTags = document.getElementById('dnaTags');
-
-      document.getElementById('dnaHeadline').textContent = `${userDnaLabel}`;
-      document.getElementById('dnaMatchCount').textContent = `${total}/5 şarkı analiz edildi`;
-
-      dnaBars.innerHTML = activeGenres.map(g =>
-        `<div style="width:${g.pct}%;background:${g.color};" title="${g.name} %${g.pct}"></div>`
-      ).join('');
-
-      dnaTags.innerHTML = activeGenres.map(g =>
-        `<span class="dna-tag" style="border-color:${g.color}55;color:${g.color};">${g.name} %${g.pct}</span>`
-      ).join('');
-
-      dnaResult.classList.add('visible');
-      recalculateEQ();
-    };
-
-    // ==========================================
-    // 4. Web Audio API & Çoklu Platform EQ Motoru
-    // ==========================================
-    const PLATFORMS = {
-      spotify: {
-        name: 'Spotify',
-        path: 'Yol: Spotify > Ayarlar > Çalma > Ekolayzer',
-        // Spotify'ın yerleşik ekolayzırı 6 sabit banttır.
-        bands: [
-          { freq: 60, label: '60 Hz', desc: 'Sub Bas' },
-          { freq: 150, label: '150 Hz', desc: 'Bas Vuruşu' },
-          { freq: 400, label: '400 Hz', desc: 'Alt Mid' },
-          { freq: 1000, label: '1 kHz', desc: 'Orta / Vokal' },
-          { freq: 2400, label: '2.4 kHz', desc: 'Netlik' },
-          { freq: 15000, label: '15 kHz', desc: 'Hava / Tiz' }
-        ]
-      },
-      ytmusic: {
-        name: 'YouTube Music / Android',
-        // YouTube Music'in kendi EQ'su yok; Android'de telefonun sistem ekolayzırını açar.
-        path: 'Yol: YouTube Music > Ayarlar > Çalma > Ekolayzer (Android sistem EQ\'sunu açar; iOS\'ta EQ yok)',
-        bands: [
-          { freq: 60, label: '60 Hz', desc: 'Sub Bas' },
-          { freq: 230, label: '230 Hz', desc: 'Gövde' },
-          { freq: 910, label: '910 Hz', desc: 'Vokal' },
-          { freq: 3600, label: '3.6 kHz', desc: 'Parlaklık' },
-          { freq: 14000, label: '14 kHz', desc: 'Üst Tiz' }
-        ]
-      },
-      apple: {
-        name: 'Apple Music',
-        path: 'Yol: Mac Müzik > Pencere > Ekolayzer (iOS: Ayarlar > Müzik > EQ)',
-        bands: [
-          { freq: 32, label: '32 Hz', desc: 'Sub' },
-          { freq: 64, label: '64 Hz', desc: 'Bas' },
-          { freq: 125, label: '125 Hz', desc: 'Üst Bas' },
-          { freq: 250, label: '250 Hz', desc: 'Alt Mid' },
-          { freq: 500, label: '500 Hz', desc: 'Gövde' },
-          { freq: 1000, label: '1 kHz', desc: 'Orta' },
-          { freq: 2000, label: '2 kHz', desc: 'Varlık' },
-          { freq: 4000, label: '4 kHz', desc: 'Netlik' },
-          { freq: 8000, label: '8 kHz', desc: 'Parlaklık' },
-          { freq: 16000, label: '16 kHz', desc: 'Hava' }
-        ]
-      }
-    };
-
-    let currentPlatform = 'spotify';
-    let audioCtx = null;
-    let audioEl = new Audio();
-    audioEl.crossOrigin = 'anonymous';
-    let sourceNode = null;
-    let eqFilters = [];
-    let masterGain = null;
-    let preampGain = null;
-    let analyser = null;
-    let isPlaying = false;
-    let masterVolume = 0.8;
-    let isMutedMaster = false;
-
-    function buildAudioFilters() {
-      if (!audioCtx || !sourceNode) return;
-      try { sourceNode.disconnect(); } catch (e) {}
-      eqFilters.forEach(f => { try { f.disconnect(); } catch (e) {} });
-
-      const bands = PLATFORMS[currentPlatform].bands;
-      eqFilters = bands.map((b, idx) => {
-        const filter = audioCtx.createBiquadFilter();
-        if (idx === 0) filter.type = 'lowshelf';
-        else if (idx === bands.length - 1) filter.type = 'highshelf';
-        else { filter.type = 'peaking'; filter.Q.value = bands.length === 10 ? 1.4 : 1.1; }
-        filter.frequency.value = b.freq;
-        filter.gain.value = isBypassed ? 0 : (currentGains[idx] || 0);
-        return filter;
-      });
-
-      let prev = sourceNode;
-      eqFilters.forEach(f => { prev.connect(f); prev = f; });
-      prev.connect(preampGain);
-      updatePreamp();
-    }
-
-    // Ön kazanç (preamp): en yüksek artı bant kadar sesi kısar, böylece
-    // EQ yükseltmeleri canlı testte bozulmaya (clipping) yol açmaz.
-    function updatePreamp() {
-      if (!preampGain) return;
-      const maxBoost = isBypassed ? 0 : Math.max(0, ...currentGains);
-      preampGain.gain.value = Math.pow(10, -maxBoost / 20);
-    }
-
-    function initAudio() {
-      if (audioCtx) return;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      sourceNode = audioCtx.createMediaElementSource(audioEl);
-
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = isMutedMaster ? 0 : masterVolume;
-
-      preampGain = audioCtx.createGain();
-      preampGain.connect(masterGain);
-
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 128;
-
-      masterGain.connect(analyser);
-      analyser.connect(audioCtx.destination);
-
-      buildAudioFilters();
-      drawVisualizer();
-    }
-
-    const volumeSlider = document.getElementById('volumeSlider');
-    const volPct = document.getElementById('volPct');
-    const volIconBtn = document.getElementById('volIconBtn');
-
-    function applyMasterVolume() {
-      const effectiveVol = isMutedMaster ? 0 : masterVolume;
-      if (masterGain) masterGain.gain.value = effectiveVol;
-      volPct.textContent = Math.round(effectiveVol * 100) + '%';
-      if (effectiveVol === 0) volIconBtn.textContent = 'MUTE';
-      else volIconBtn.textContent = 'SES';
-    }
-
-    volumeSlider.addEventListener('input', (e) => {
-      masterVolume = parseInt(e.target.value, 10) / 100;
-      isMutedMaster = masterVolume === 0;
-      applyMasterVolume();
-    });
-
-    window.toggleMuteMaster = function() {
-      isMutedMaster = !isMutedMaster;
-      if (!isMutedMaster && masterVolume === 0) {
-        masterVolume = 0.8;
-        volumeSlider.value = 80;
-      }
-      applyMasterVolume();
-    };
-
-    function syncAudioFilters() {
-      if (!eqFilters.length) return;
-      eqFilters.forEach((f, idx) => {
-        f.gain.value = isBypassed ? 0 : currentGains[idx];
-      });
-      updatePreamp();
-    }
-
-    function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
-    function formatDb(val) {
-      const r = Math.round(val * 2) / 2;
-      return (r > 0 ? '+' : '') + r + ' dB';
-    }
-
-    const EQ_PRESETS = {
-      balanced: { label: 'Dengeli (Flat)', note: 'Tüm frekanslar 0 dB referans seviyesinde.', gains: [0, 0, 0, 0, 0], ios: 'Düz (Flat)' },
-      bass:     { label: 'Yüksek Bas (Bass Boost)', note: 'Derin sub-bas ve güçlü ritim vurgusu.', gains: [8, 4, 0, 1, 1.5], ios: 'Bas Güçlendirici (Bass Booster)' },
-      vocal:    { label: 'Net Vokal', note: 'İnsan sesini ve sözleri en öne çıkarır.', gains: [-2, 1, 5, 4, 1], ios: 'Vokalleri Güçlendir (Vocal Booster)' },
-      treble:   { label: 'Kristal Tiz & Sahne', note: 'Yüksek detay, parlaklık ve geniş sahne.', gains: [1, 0, 1, 5, 7], ios: 'Tiz Güçlendirici (Treble Booster)' },
-      night:    { label: 'Gece Modu (Yumuşak)', note: 'Düşük ses seviyesinde kulak yormayan yumuşak denge.', gains: [-3, 1, 2, -1, -3], ios: 'Gece Modu (Late Night)' }
-    };
-
-    let activePresetKey = 'auto';
-
-    // 5 referans frekanstaki eğriyi platformun bantlarına taşır
-    // (logaritmik frekans ekseninde doğrusal ara değerleme; uçlarda sabit).
-    function curveToBands(g5, bands) {
-      const logF = FREQUENCIES.map(f => Math.log(f));
-      return bands.map(b => {
-        const x = Math.log(b.freq);
-        let v;
-        if (x <= logF[0]) v = g5[0];
-        else if (x >= logF[logF.length - 1]) v = g5[g5.length - 1];
-        else {
-          let i = 0;
-          while (x > logF[i + 1]) i++;
-          const t = (x - logF[i]) / (logF[i + 1] - logF[i]);
-          v = g5[i] + (g5[i + 1] - g5[i]) * t;
-        }
-        return clamp(Math.round(v * 2) / 2, -12, 12);
-      });
-    }
-
-    function getIosApplePresetRecommendation(gains5) {
-      if (activePresetKey !== 'auto' && EQ_PRESETS[activePresetKey]) {
-        return EQ_PRESETS[activePresetKey].ios;
-      }
-      const [sub, lowMid, mid, highMid, high] = gains5;
-      if (sub >= 4.5 && high >= 2.5) return 'Elektronik (Electronic) veya Hip-Hop';
-      if (sub >= 4.0) return 'Bas Güçlendirici (Bass Booster)';
-      if (mid >= 2.5 && highMid >= 2.5) return 'Vokalleri Güçlendir (Vocal Booster)';
-      if (high >= 3.5 && lowMid < 0) return 'Rock';
-      if (sub <= -2.0 && mid >= 1.5) return 'Gece Modu (Late Night)';
-      if (lowMid >= 1.0 && mid >= 1.0) return 'Akustik (Acoustic)';
-      return 'Pop veya Dengeli (Flat)';
-    }
-
-    function renderEqBands() {
-      const grid = document.getElementById('eqGrid');
-      const bands = PLATFORMS[currentPlatform].bands;
-      grid.classList.toggle('ten-bands', bands.length === 10);
-      grid.style.setProperty('--bands', bands.length);
-      grid.innerHTML = '';
-
-      bands.forEach((b, i) => {
-        const div = document.createElement('div');
-        div.className = 'eq-band';
-        div.innerHTML = `
-          <div class="eq-db" id="db${i}">0 dB</div>
-          <div class="slider-box"><input type="range" id="slider${i}" min="-12" max="12" step="0.5" value="0"></div>
-          <div class="eq-freq"><strong>${b.label}</strong><span>${b.desc}</span></div>
-        `;
-        grid.appendChild(div);
-
-        div.querySelector(`#slider${i}`).addEventListener('input', (e) => {
-          setActivePresetBtn('');
-          activePresetKey = '';
-          currentGains[i] = parseFloat(e.target.value);
-          document.getElementById('profileTitle').textContent =
-            `${selectedDevice.brand} ${selectedDevice.model} (Özel İnce Ayar)`;
-          updateSlidersUI();
-          syncAudioFilters();
-        });
-      });
-    }
-
-    window.selectPlatform = function(plat) {
-      currentPlatform = plat;
-      document.querySelectorAll('#platformTabs .platform-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.platform === plat);
-      });
-      document.getElementById('platformPath').textContent = PLATFORMS[plat].path;
-      document.getElementById('recipeHeading').textContent = `${PLATFORMS[plat].name} EQ Reçetesi`;
-
-      renderEqBands();
-      if (activePresetKey && activePresetKey !== 'auto') {
-        applyEqPreset(activePresetKey);
-      } else {
-        recalculateEQ();
-      }
-      buildAudioFilters();
-    };
-
-    function setActivePresetBtn(key) {
-      document.querySelectorAll('#eqPresets .eq-preset-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.preset === key);
-      });
-    }
-
-    window.applyEqPreset = function(key) {
-      activePresetKey = key;
-      setActivePresetBtn(key);
-      if (key === 'auto') {
-        recalculateEQ();
-        return;
-      }
-      const p = EQ_PRESETS[key];
-      if (!p) return;
-      document.getElementById('profileTitle').textContent = `${selectedDevice.brand} ${selectedDevice.model} — ${p.label}`;
-      document.getElementById('profileNote').textContent = p.note;
-
-      const base5 = [...p.gains];
-      currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
-      updateSlidersUI(base5);
-      syncAudioFilters();
-    };
-
-    window.recalculateEQ = function() {
-      activePresetKey = 'auto';
-      setActivePresetBtn('auto');
-      document.getElementById('profileTitle').textContent =
-        `${selectedDevice.brand} ${selectedDevice.model} + ${userDnaLabel}`;
-      const raw5 = FREQUENCIES.map((_, i) => selectedDevice.offsets[i] + userDnaOffsets[i]);
-
-      // Cihaz ve tür ofsetleri çoğunlukla artı olduğu için toplam eğri yukarı kayar
-      // (ör. +10 dB) ve ses bozulur. Eğrinin ortalaması artıdaysa o kadar aşağı
-      // kaydırılır: biçim aynı kalır, genel ses seviyesi yükselmez.
-      const mean = raw5.reduce((a, b) => a + b, 0) / raw5.length;
-      const shift = Math.max(0, mean);
-      const base5 = raw5.map(v => clamp(Math.round((v - shift) * 2) / 2, -12, 12));
-
-      let note = `Cihaz karakteri (${selectedDevice.char}) ve dinleme profilin birleştirildi.`;
-      if (shift >= 0.5) note += ` Bozulmayı önlemek için eğri ${Math.round(shift * 2) / 2} dB aşağı kaydırıldı.`;
-      document.getElementById('profileNote').textContent = note;
-
-      currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
-      // iOS hazır ayar önerisi eğrinin biçimine bakar; kaydırılmamış değerle hesaplanır
-      updateSlidersUI(raw5);
-      syncAudioFilters();
-    };
-
-    function updateSlidersUI(base5ForIos) {
-      const bands = PLATFORMS[currentPlatform].bands;
-      const parts = [];
-      currentGains.forEach((val, i) => {
-        const slider = document.getElementById(`slider${i}`);
-        const badge = document.getElementById(`db${i}`);
-        if (!slider || !badge) return;
-        slider.value = val;
-        badge.textContent = formatDb(val);
-        badge.classList.remove('neg', 'zero');
-        if (val < 0) badge.classList.add('neg');
-        else if (val === 0) badge.classList.add('zero');
-        parts.push(`${bands[i].label.replace(' ', '')}: ${formatDb(val)}`);
-      });
-      document.getElementById('recipeText').textContent = parts.join('  |  ');
-
-      const iosHintEl = document.getElementById('iosPresetHint');
-      if (currentPlatform === 'apple') {
-        const ref5 = base5ForIos || [currentGains[1] || 0, currentGains[3] || 0, currentGains[5] || 0, currentGains[7] || 0, currentGains[9] || 0];
-        iosHintEl.style.display = 'block';
-        iosHintEl.textContent = `iPhone (iOS) Ayarlar > Müzik > EQ Menüsü Önerisi: ${getIosApplePresetRecommendation(ref5)}`;
-      } else {
-        iosHintEl.style.display = 'none';
-      }
-    }
-
-    window.toggleBypass = function() {
-      isBypassed = !isBypassed;
-      const btn = document.getElementById('bypassBtn');
-      btn.classList.toggle('bypassed', isBypassed);
-      btn.textContent = isBypassed ? 'EQ: KAPALI (Ham Ses)' : 'EQ: AÇIK';
-      syncAudioFilters();
-    };
-
-    window.copyRecipe = function() {
-      const title = document.getElementById('profileTitle').textContent;
-      const heading = document.getElementById('recipeHeading').textContent;
-      const values = document.getElementById('recipeText').textContent;
-      const iosHint = document.getElementById('iosPresetHint');
-      let text = `${title}\n${heading}: ${values}`;
-      if (iosHint && iosHint.style.display !== 'none') {
-        text += `\n${iosHint.textContent}`;
-      }
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = 'Kopyalandı!';
-        setTimeout(() => { btn.textContent = 'Ayarları Kopyala'; }, 1800);
-      });
-    };
-
-    // ==========================================
-    // 5. Canlı Test (Arama, MP3 ve Demo Ritim)
-    // ==========================================
-    const searchInput = document.getElementById('searchInput');
-    const searchResults = document.getElementById('searchResults');
-    const playBtn = document.getElementById('playBtn');
-    const trackTitle = document.getElementById('trackTitle');
-    const trackStatus = document.getElementById('trackStatus');
-
-    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchSongs(); });
-
-    window.searchSongs = async function() {
-      const q = searchInput.value.trim();
-      if (!q) return;
-      searchResults.style.display = 'grid';
-      searchResults.innerHTML = '<div style="color:#94a3b8;font-size:0.84rem;">Aranıyor...</div>';
-      try {
-        const data = await searchItunesJSONP(q, 6);
-        if (!data.results || !data.results.length) {
-          searchResults.innerHTML = '<div style="color:#94a3b8;font-size:0.84rem;">Sonuç bulunamadı.</div>';
-          return;
-        }
-        searchResults.innerHTML = '';
-        data.results.forEach(item => {
-          if (!item.previewUrl) return;
-          const div = document.createElement('div');
-          div.className = 'search-item';
-          div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
-          div.addEventListener('click', () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName} (30sn Önizleme)`));
-          searchResults.appendChild(div);
-        });
-      } catch (err) {
-        searchResults.innerHTML = '<div style="color:#fb7185;font-size:0.84rem;">Bağlantı hatası. MP3 veya Demo Ritim ile test edebilirsin.</div>';
-      }
-    };
-
-    let currentObjectUrl = null;
-    function loadTrackUrl(url, title) {
-      stopDemoBeat();
-      initAudio();
-      // Önceki yerel dosyanın blob URL'sini bırak (bellek sızıntısı olmasın)
-      if (currentObjectUrl && currentObjectUrl !== url) URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = url.startsWith('blob:') ? url : null;
-      audioEl.src = url;
-      trackTitle.textContent = title;
-      trackStatus.textContent = 'Yükleniyor...';
-      playBtn.disabled = false;
-      audioEl.load();
-      playAudio();
-    }
-
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('fileInput');
-    dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.borderColor = '#00f2fe'; });
-    dropzone.addEventListener('dragleave', () => { dropzone.style.borderColor = 'rgba(255,255,255,0.18)'; });
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.style.borderColor = 'rgba(255,255,255,0.18)';
-      if (e.dataTransfer.files.length) loadTrackUrl(URL.createObjectURL(e.dataTransfer.files[0]), e.dataTransfer.files[0].name);
-    });
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length) loadTrackUrl(URL.createObjectURL(e.target.files[0]), e.target.files[0].name);
-    });
-
-    playBtn.addEventListener('click', () => {
-      if (!audioCtx) initAudio();
-      if (isPlaying) pauseAudio(); else playAudio();
-    });
-
-    function playAudio() {
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      audioEl.play().then(() => {
-        isPlaying = true;
-        playBtn.textContent = '❚❚';
-        trackStatus.textContent = 'Çalıyor — EQ aktif';
-      }).catch(() => { trackStatus.textContent = 'Oynatılamadı'; });
-    }
-
-    function pauseAudio() {
-      audioEl.pause();
-      isPlaying = false;
-      playBtn.textContent = '▶';
-      trackStatus.textContent = 'Duraklatıldı';
-    }
-
-    audioEl.addEventListener('ended', () => { isPlaying = false; playBtn.textContent = '▶'; trackStatus.textContent = 'Tamamlandı'; });
-
-    let demoInterval = null, isDemoPlaying = false, demoStep = 0;
-    window.toggleDemoBeat = function() {
-      const btn = document.getElementById('demoBtn');
-      if (isDemoPlaying) { stopDemoBeat(); return; }
-      if (isPlaying) pauseAudio();
-      initAudio();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      isDemoPlaying = true;
-      btn.textContent = '⏹ Demo Ritmi Durdur';
-      trackTitle.textContent = 'VibeEQ Referans Demo Ritim';
-      trackStatus.textContent = 'Canlı çalıyor — EQ: AÇIK / KAPALI ile farkı dinle!';
-      demoStep = 0;
-      playDemoStep();
-      demoInterval = setInterval(playDemoStep, 220);
-    };
-
-    function stopDemoBeat() {
-      if (demoInterval) clearInterval(demoInterval);
-      demoInterval = null;
-      isDemoPlaying = false;
-      document.getElementById('demoBtn').textContent = 'Canlı Demo Ritim Çal';
-    }
-
-    function playDemoStep() {
-      if (!audioCtx || !eqFilters.length) return;
-      const now = audioCtx.currentTime;
-      if (demoStep % 4 === 0) {
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(125, now); osc.frequency.exponentialRampToValueAtTime(45, now + 0.16);
-        g.gain.setValueAtTime(0.8, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.23);
-      }
-      const notes = [330, 0, 440, 523.25, 0, 493.88, 440, 0];
-      const n = notes[demoStep % notes.length];
-      if (n > 0) {
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(n, now);
-        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.2);
-      }
-      if (demoStep % 2 === 1) {
-        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.045, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-        const noise = audioCtx.createBufferSource(); noise.buffer = buf;
-        const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
-        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        noise.connect(hp); hp.connect(g); g.connect(eqFilters[0]); noise.start(now);
-      }
-      demoStep++;
-    }
-
-    const canvas = document.getElementById('visualizer'), canvasCtx = canvas.getContext('2d');
-    function drawVisualizer() {
-      requestAnimationFrame(drawVisualizer);
-      if (!analyser) return;
-      const len = analyser.frequencyBinCount, data = new Uint8Array(len);
-      analyser.getByteFrequencyData(data);
-      // Boyut yalnızca değiştiğinde ayarlanır (her karede ayarlamak tuvali sıfırlar ve yavaştır)
-      const w = Math.round(canvas.clientWidth * window.devicePixelRatio);
-      const hgt = Math.round(canvas.clientHeight * window.devicePixelRatio);
-      if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; }
-      canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-      const barW = (canvas.width / len) * 1.8;
-      const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
-      grad.addColorStop(0, '#3F4451'); grad.addColorStop(0.75, '#D97736'); grad.addColorStop(1, '#F3F4F6');
-      canvasCtx.fillStyle = grad;
-      let x = 0;
-      for (let i = 0; i < len; i++) {
-        const h = (data[i] / 255) * canvas.height;
-        canvasCtx.fillRect(x, canvas.height - h, Math.max(2, barW - 2), h);
-        x += barW;
-      }
-    }
-
-    // Başlangıç
-    renderDevices();
-    renderEqBands();
-    recalculateEQ();
-  </script>
+  <!-- Şarkı içe aktarma penceresi -->
+  <dialog id="importDialog" class="import-dialog">
+    <div class="import-head">
+      <strong data-i18n="imp.title">Şarkıları İçe Aktar</strong>
+      <button type="button" class="btn-ghost btn-small" id="importClose" data-i18n="imp.close">Kapat</button>
+    </div>
+    <div class="import-tabs" id="importTabs">
+      <button type="button" class="cat-tab active" data-tab="paste" data-i18n="imp.tab.paste">Liste yapıştır</button>
+      <button type="button" class="cat-tab" data-tab="lb" data-i18n="imp.tab.lb">ListenBrainz</button>
+      <button type="button" class="cat-tab" data-tab="lfm" id="tabLfm" data-i18n="imp.tab.lfm" hidden>Last.fm</button>
+      <button type="button" class="cat-tab" data-tab="sp" id="tabSp" data-i18n="imp.tab.sp" hidden>Spotify</button>
+    </div>
+
+    <div class="import-pane" data-pane="paste">
+      <p class="custom-hint" data-i18n="imp.pasteHelp"></p>
+      <textarea class="text-input" id="importPaste" rows="5" data-i18n-ph="imp.pastePh"></textarea>
+      <button type="button" class="btn-primary" data-run="paste" data-i18n="imp.run">İçe Aktar</button>
+    </div>
+    <div class="import-pane" data-pane="lb" hidden>
+      <p class="custom-hint" data-i18n="imp.lbHelp"></p>
+      <input type="text" class="text-input" id="importLb" data-i18n-ph="imp.userPh" autocomplete="off">
+      <button type="button" class="btn-primary" data-run="lb" data-i18n="imp.run">İçe Aktar</button>
+    </div>
+    <div class="import-pane" data-pane="lfm" hidden>
+      <p class="custom-hint" data-i18n="imp.lfmHelp"></p>
+      <input type="text" class="text-input" id="importLfm" data-i18n-ph="imp.userPh" autocomplete="off">
+      <button type="button" class="btn-primary" data-run="lfm" data-i18n="imp.run">İçe Aktar</button>
+    </div>
+    <div class="import-pane" data-pane="sp" hidden>
+      <p class="custom-hint" data-i18n="imp.spHelp"></p>
+      <button type="button" class="btn-primary" id="spotifyLoginBtn" data-i18n="imp.spBtn">Spotify ile Giriş Yap</button>
+    </div>
+    <div class="import-status" id="importStatus" role="status"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="data/devices.js"></script>
+  <script src="data/measured.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/import.js"></script>
+  <script src="js/boot.js"></script>
 </body>
 </html>
