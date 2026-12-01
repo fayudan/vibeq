@@ -408,7 +408,12 @@ select.text-input { appearance: auto; }
 }
 .btn-card:hover { background: var(--white); }
 
+.rail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.btn-card-alt { background: var(--white); margin-left: 0; }
+.btn-card-alt:hover { background: var(--lemon); }
+
 @media (max-width: 1099px) {
+  .rail-actions { justify-content: center; }
   .live-card-rail { background: var(--ice); padding: 8px 20px 88px; }
   .live-card-sticky { max-width: var(--rail); margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
   .live-card { width: 100%; }
@@ -559,6 +564,41 @@ canvas { display: block; width: 100%; height: 100%; }
 .import-pane textarea { min-height: 120px; resize: vertical; }
 .import-status { margin-top: 12px; min-height: 1.4rem; font-weight: 600; }
 .import-status.error { color: #B0105A; }
+
+/* ---------- Hikâye izleyici ---------- */
+.story-dialog {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0;
+  padding: 0; border: 0; background: rgba(20, 7, 46, 0.96); color: var(--white);
+}
+.story-dialog::backdrop { background: rgba(20, 7, 46, 0.96); }
+.story-frame {
+  height: 100%; box-sizing: border-box; margin: 0 auto;
+  width: min(100%, calc((100dvh - 150px) * 9 / 16 + 32px));
+  padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 10px;
+}
+.story-progress { display: flex; gap: 5px; }
+.story-progress span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+.story-progress span.on { background: var(--white); }
+.story-top { display: flex; align-items: center; justify-content: space-between; }
+.story-count { font-weight: 700; color: var(--lilac); }
+.story-x {
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.14); color: var(--white); font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.story-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; user-select: none; }
+.story-stage img { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; border-radius: 20px; background: var(--violet); object-fit: contain; }
+.story-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border-radius: 50%; border: 0;
+  background: rgba(20, 7, 46, 0.55); color: var(--white); font-size: 2rem; line-height: 1; cursor: pointer;
+}
+.story-nav.prev { left: 6px; }
+.story-nav.next { right: 6px; }
+.story-nav:disabled { opacity: 0; pointer-events: none; }
+.story-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.story-actions .btn-ghost { color: var(--white); }
+.story-actions .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+.story-dialog :focus-visible { outline-color: var(--lemon); }
 
 /* ---------- 16 yaş onayı ---------- */
 .age-gate {
