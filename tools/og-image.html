@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VibEQ og-image üretici</title>
+  <title>VibEQ og-image generator</title>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
   <style>
     body { margin: 0; padding: 24px; background: #14072E; color: #fff; font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
@@ -12,10 +12,10 @@
   </style>
 </head>
 <body>
-  <!-- Sosyal medya önizlemesi (1200×630) üretir. Tarayıcıda aç, "PNG indir" ile kaydet,
-       repo köküne og-image.png olarak koy. Renkler css/style.css paletiyle aynı. -->
+  <!-- Draws the social preview (1200×630). Open in a browser, click "Download PNG",
+       save it to the repo root as og-image.png. Colors match css/style.css. -->
   <canvas id="og" width="1200" height="630"></canvas>
-  <button type="button" id="dl">PNG indir</button>
+  <button type="button" id="dl">Download PNG</button>
   <script>
     const C = { violet: '#5B2BFF', pink: '#FF5CA8', tangerine: '#FF7A1A', ice: '#B8F2FF', ink: '#14072E', lemon: '#E8FF5A', lilac: '#D9CFFF' };
     const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
@@ -52,10 +52,10 @@
       ctx.font = `800 84px ${FONT}`;
       ['Your device', '+ 5 songs =', 'your sound.'].forEach((l, i) => ctx.fillText(l, 64, 230 + i * 82));
       ctx.fillStyle = C.lilac; ctx.font = `500 28px ${FONT}`;
-      ctx.fillText('Cihazın + 5 şarkın = senin sesin.', 64, 470);
+      ctx.fillText('Find your sound persona. Share it.', 64, 470);
       ctx.fillStyle = C.lemon; rr(ctx, 64, 512, 360, 60, 30); ctx.fill();
       ctx.fillStyle = C.ink; ctx.font = `700 24px ${FONT}`;
-      ctx.fillText('Free · no account · TR/EN', 92, 550);
+      ctx.fillText('Free · no account · 16+', 92, 550);
 
       // Eğik kart
       ctx.save();

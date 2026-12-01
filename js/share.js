@@ -154,7 +154,7 @@ async function renderShareCard() {
     let tx = P; const ty = barY + barH + 38;
     ctx.font = `600 22px ${FONT}`;
     dnaState.genres.forEach(g => {
-      const label = `${genreName(g.key)} %${g.pct}`;
+      const label = `${genreName(g.key)} ${g.pct}%`;
       if (tx + ctx.measureText(label).width > P + IW) return;
       ctx.fillStyle = GENRE_OFFSETS[g.key].color;
       ctx.fillText(label, tx, ty);

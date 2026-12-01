@@ -29,7 +29,6 @@
   });
   document.getElementById('ageNo').addEventListener('click', () => show(true));
   document.getElementById('ageBack').addEventListener('click', () => show(false));
-  document.getElementById('ageLang').addEventListener('click', () => setLang(getLang() === 'tr' ? 'en' : 'tr'));
 
   show(false);
   open();

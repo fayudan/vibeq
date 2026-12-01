@@ -13,18 +13,23 @@ let storyUrls = [];
 let storyIndex = 0;
 
 // ---------- Hesaplar ----------
-// Ses kişiliği: tür dağılımı + türlerden gelen tat eğrisi (+ gece modu)
+// Ses kişiliği (sosyal medya dili): tür dağılımı + tat eğrisi (+ gece modu).
+// Sıra önemli: ilk eşleşen kural kazanır.
 function storyPersona() {
   if (activePresetKey === 'night') return 'night';
   const genres = dnaState ? dnaState.genres : [];
-  if (!genres.length) return 'balanced';
-  const top = genres[0], r = top.pct / 100;
-  const c = userDnaOffsets;
-  if (genres.length >= 4) return 'stage';
-  if (((top.key === 'hiphop' || top.key === 'edm') && r >= 0.4) || c[0] >= 3.5) return 'bass';
-  if ((top.key === 'pop' || top.key === 'acoustic') && c[2] >= 1.2) return 'vocal';
-  if (top.key === 'rock' || top.key === 'classical' || c[4] >= 2.5) return 'treble';
-  return 'balanced';
+  if (!genres.length) return 'nofilter';
+  const r = {};
+  genres.forEach(g => { r[g.key] = g.pct / 100; });
+  const top = genres[0].key;
+  if (genres.length >= 4) return 'hopper';
+  if ((r.edm || 0) >= 0.4 || (top === 'edm') || ((r.edm || 0) > 0 && (r.edm || 0) + (r.hiphop || 0) >= 0.6)) return 'party';
+  if (top === 'hiphop' || userDnaOffsets[0] >= 3.5) return 'bass';
+  if (top === 'rock') return 'headbanger';
+  if (top === 'classical') return 'cinema';
+  if (top === 'acoustic') return 'soft';
+  if (top === 'pop') return 'main';
+  return 'nofilter';
 }
 
 // Ses eğrisi kartının başlığı: bas ve orta bölgenin ortalamasına göre

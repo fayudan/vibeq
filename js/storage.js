@@ -60,7 +60,7 @@ function loadProfile(id) {
   if (!p) return;
   restoreState(p.state);
   toast(t('prof.loaded'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof wizGo === 'function') wizGo('eq'); else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteProfile(id) {

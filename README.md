@@ -1,76 +1,91 @@
 # VibEQ
 
-Kulaklık, araç, telefon, hoparlör veya laptop modelini seç; en çok dinlediğin 5 şarkıyı ekle. VibEQ cihazının karakterini ve müzik zevkini birleştirip Spotify, YouTube Music / Android ve Apple Music için ekolayzır ayarı önerir. Ayarı sayfada canlı dinleyip A/B karşılaştırabilirsin. Türkçe ve İngilizce.
+Pick your headphones, car, phone, speaker or laptop and add the 5 songs you play most. VibEQ combines your device's sound character with your music taste and suggests an equalizer setting for Spotify, YouTube Music / Android and Apple Music. Hear it live on the page, compare two settings with A/B, then share a card, 9:16 story cards or a vibe match link with friends.
 
-*Pick your device, add your 5 favorite songs, get an EQ setting for Spotify / YouTube Music / Apple Music and hear it live. Turkish and English.*
+**Live:** https://fayudan.github.io/vibeq/ (for ages 16 and up)
 
-## Kullanım
+## How it works
 
-Kurulum yok: `index.html` dosyasını tarayıcıda aç (ya da GitHub Pages ile yayınla).
+No install: open `index.html` in a browser (or publish with GitHub Pages). The site walks you through six steps:
 
-1. **Cihaz seç**: 80+ cihaz; kategoriye göre süz, ara. Bulamazsan "Kendi cihazını tanımla" ile bas/orta/tiz karakterini kendin gir.
-2. **Şarkı ekle**: iTunes aramasıyla, ya da **İçe Aktar** ile liste yapıştırarak / ListenBrainz'den (isteğe bağlı Last.fm ve Spotify). Türler "Müzik DNA"nı oluşturur.
-3. **Platformu seç**: Spotify 6 bant, YouTube Music / Android 5 bant, Apple Music Mac'te 10 bant (iPhone'da hazır ayar önerisi).
-4. **Dinle**: 30 sn önizleme, kendi MP3/WAV dosyan ya da demo ritimle EQ'yu aç/kapat; **A/B** ile iki ayarı anında karşılaştır (klavyede `A` / `B`).
-5. **Kaydet ve paylaş**: profilini bu tarayıcıya kaydet, link kopyala ya da paylaşım kartını (PNG) indir.
+1. **Device**: 80+ devices, filter by category or search. Can't find yours? "Define your own device" lets you describe its bass / mids / treble.
+2. **Music**: search songs (iTunes), or **Import** by pasting a list or from ListenBrainz (Last.fm and Spotify optional). Genres build your Music DNA.
+3. **Profile**: your genre mix and your sound persona (Party Monster, Bass Hunter, Main Character, Headbanger, Soft Hours, Cinema Brain, Genre Hopper, 3AM Mode, No Filter).
+4. **EQ**: pick a platform (Spotify 6 bands, YouTube Music / Android 5 bands, Apple Music 10 bands on Mac with an iPhone preset suggestion), drag the curve, try presets and copy the values.
+5. **Listen**: 30 s previews, your own MP3/WAV or the demo beat; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
+6. **Share**: download the card (PNG), open the 9:16 story cards, copy a link, start a vibe match with a friend, or save the profile in this browser.
 
-## Gizlilik
+The live share card stays next to every step on desktop and fills up as you go.
 
-Hesap, çerez, analitik yok. Profiller ve özel cihazlar yalnızca tarayıcının `localStorage`'ında durur. Dışarıya giden tek istekler iTunes araması (şarkı/kapak) ve senin seçtiğin içe aktarma servisidir.
+### Vibe match
 
-## Proje yapısı
+"Match with a friend" copies a link that carries your nickname (optional), device name and songs. Your friend keeps their own settings and sees a live match score as they pick their device and songs: 60% Music DNA overlap, 25% taste curve, 15% shared artists and songs. The result link holds both profiles, so both people see the same result. No server involved.
+
+## Privacy
+
+No accounts, cookies or analytics. Profiles and custom devices live only in the browser's `localStorage`. The only outgoing requests are the iTunes search (songs and covers) and the import service you choose.
+
+## Project layout
 
 ```
-index.html          sayfa
-css/style.css       stiller
-js/app.js           cihaz listesi, Müzik DNA, EQ motoru, canlı test, A/B
-js/i18n.js          TR / EN çeviriler
-js/storage.js       profiller ve özel cihazlar (localStorage)
-js/share.js         paylaşım linki ve görsel kart
-js/import.js        şarkı içe aktarma (liste, ListenBrainz, Last.fm, Spotify)
-js/config.js        isteğe bağlı API anahtarları
-data/devices.js     cihaz veritabanı (buraya satır ekleyerek katkı verebilirsin)
-data/measured.js    ölçüme dayalı profiller (tools/build_measured.py üretir)
-tools/              veri üretim betikleri
+index.html          page (6-step flow)
+css/style.css       styles
+js/app.js           device list, Music DNA, EQ engine, draggable curve, live test, A/B
+js/wizard.js        step-by-step flow and navigation
+js/i18n.js          UI text (English)
+js/storage.js       profiles and custom devices (localStorage)
+js/share.js         share link and PNG card
+js/match.js         vibe match (link based, no server)
+js/story.js         9:16 story cards and viewer
+js/import.js        song import (list, ListenBrainz, Last.fm, Spotify)
+js/age.js           16+ check on first visit
+js/config.js        optional API keys
+data/devices.js     device database (add a line to contribute)
+data/measured.js    measurement-based profiles (generated by tools/build_measured.py)
+tools/              data scripts and the og-image generator
 ```
 
-## Cihaz eklemek
+## Adding a device
 
-`data/devices.js` içine bir satır ekle:
+Add a line to `data/devices.js`:
 
 ```js
-d('id', 'headphone', 'Marka', 'Model', 'Karakter (TR)', 'Character (EN)', [60Hz, 230Hz, 910Hz, 3.6kHz, 14kHz]);
+d('id', 'headphone', 'Brand', 'Model', 'Character (TR)', 'Character (EN)', [60Hz, 230Hz, 910Hz, 3.6kHz, 14kHz]);
 ```
 
-Değerler dB düzeltmesidir: pozitif = cihaz o bölgeyi zayıf veriyor, EQ'da yükselt. Mümkünse ölçüme dayandır.
+Values are dB corrections: positive means the device is weak in that range, so the EQ boosts it. Base them on measurements where you can.
 
-## İsteğe bağlı: Last.fm ve Spotify ile içe aktarma
+## Optional: Last.fm and Spotify import
 
-`js/config.js` içinde anahtar boşsa ilgili sekme arayüzde görünmez.
+If a key in `js/config.js` is empty, that tab is hidden.
 
-- **Last.fm**: https://www.last.fm/api/account/create adresinden ücretsiz API anahtarı al, `lastfmApiKey` alanına yaz.
-- **Spotify**: https://developer.spotify.com/dashboard üzerinde uygulama oluştur, Redirect URI olarak sitenin adresini ekle (örn. `https://kullanici.github.io/vibeq/`), `spotifyClientId` alanına yaz. Giriş PKCE ile tarayıcıda yapılır, gizli anahtar gerekmez. Not: Spotify, geliştirme modundaki uygulamaları az sayıda kullanıcıyla sınırlar; herkese açık kullanım için Spotify'ın ek kota onayı gerekir.
+- **Last.fm**: get a free API key at https://www.last.fm/api/account/create and put it in `lastfmApiKey`.
+- **Spotify**: create an app at https://developer.spotify.com/dashboard, add the site address as a Redirect URI (e.g. `https://fayudan.github.io/vibeq/`) and put the client ID in `spotifyClientId`. Sign-in uses PKCE in the browser, no secret needed. Spotify limits apps in development mode to a few users; public use needs Spotify's extended quota approval.
 
-## Ölçüme dayalı profiller
+## Measurement-based profiles
 
-Kulaklıkların 29'u (Sony, Apple, Sennheiser, Bose, JBL, Samsung, Beats, Jabra vb.) **Ölçüm** rozeti taşır. Bu profiller [AutoEq](https://github.com/jaakkopasanen/AutoEq) projesinin (MIT) oratory1990, crinacle, HypetheSonics ve Rtings ölçümlerinden hesapladığı Harman hedefi düzeltmelerinden türetilir. Ham değerler ölçüm ayrıntılarına aşırı duyarlı olduğu için betik bunları yumuşatır, 10 kHz üstünü yarıya indirir, 0.7 ile ölçekler ve ±6 dB'ye sınırlar. Bir kartın tek model adı birden fazla modeli kapsıyorsa (örn. "WH-1000XM5 / XM4") ölçüm listedeki ilk modelden gelir; rozetin üzerine gelince hangi modelin ölçüldüğü görünür. Araç, telefon ve hoparlör profilleri yaklaşık değerlerdir.
+29 headphones (Sony, Apple, Sennheiser, Bose, JBL, Samsung, Beats, Jabra and more) carry a **Measured** badge. These come from the Harman-target corrections that the [AutoEq](https://github.com/jaakkopasanen/AutoEq) project (MIT) computes from oratory1990, crinacle, HypetheSonics and Rtings measurements. Raw values are very sensitive to measurement details, so the script smooths them, halves everything above 10 kHz, scales by 0.7 and clamps to ±6 dB. When one card covers several models (e.g. "WH-1000XM5 / XM4"), the measurement comes from the first one; hover the badge to see which. Car, phone and speaker profiles are approximations.
 
-Yeniden üretmek için (internet erişimi veya yerel AutoEq klonu gerekir):
+To regenerate (needs internet access or a local AutoEq clone):
 
 ```
-python3 tools/build_measured.py            # doğrudan GitHub'dan
-python3 tools/build_measured.py --local AutoEq   # yerel klondan (ayrıntı betiğin başında)
+python3 tools/build_measured.py                  # straight from GitHub
+python3 tools/build_measured.py --local AutoEq   # from a local clone (details at the top of the script)
 ```
 
-Yeni cihaz eşleştirmek için `tools/build_measured.py` içindeki `QUERIES` listesine AutoEq'teki model adını ekle.
+To match a new device, add its AutoEq model name to the `QUERIES` list in `tools/build_measured.py`.
 
-## Yayınlama (GitHub Pages)
+## Social preview image
 
-Repo ayarları → **Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)`. Site `https://<kullanici>.github.io/vibeq/` adresinde açılır. Paylaşım önizlemesi için `index.html` içindeki `og:url` ve `og:image` adreslerini kendi adresinle güncelle.
+`og-image.png` is drawn by `tools/og-image.html`. Open it in a browser, click "Download PNG" and save the file to the repo root as `og-image.png`.
 
-## Notlar
+## Publishing (GitHub Pages)
 
-- Cihaz profilleri yaklaşık değerlerdir; kulağına göre ince ayar yap.
-- Canlı testte ses bozulmasın diye en yüksek artı bant kadar ön kazanç (preamp) düşürülür.
-- Önizlemeler ve kapak görselleri Apple'ın iTunes servisinden gelir.
-- Marka ve model adları yalnızca cihaz tanımlamak içindir; proje bu markalarla bağlantılı değildir.
+Repo settings → **Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)`. The site opens at `https://<user>.github.io/vibeq/`. Update `og:url` and `og:image` in `index.html` to your own address for link previews.
+
+## Notes
+
+- Device profiles are approximations; fine-tune by ear.
+- During live testing the preamp is lowered by the largest positive band so EQ boosts don't clip.
+- Previews and cover art come from Apple's iTunes service.
+- Brand and model names are only used to identify devices; the project is not affiliated with these brands.
