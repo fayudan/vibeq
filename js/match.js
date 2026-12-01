@@ -1,4 +1,4 @@
-// VibeEQ — Vibe eşleşmesi (sunucusuz, link tabanlı).
+// VibEQ — Vibe eşleşmesi (sunucusuz, link tabanlı).
 //   #m=<davet> : arkadaşın profili gelir. Açan kişinin kendi ayarları korunur;
 //                kendi cihazını ve şarkılarını seçtikçe uyum skoru canlı hesaplanır.
 //   #v=<sonuç> : iki profil birden; linki açan herkes aynı sonucu görür.
@@ -263,7 +263,7 @@ async function shareMatchCard() {
   try {
     const [nameA, nameB] = matchNames(a, b);
     const canvas = await renderMatchCard(a, b, nameA, nameB, r);
-    await deliverCanvas(canvas, 'vibeeq-match.png',
+    await deliverCanvas(canvas, 'vibeq-match.png',
       t('match.shareText', { a: nameA, b: nameB, p: fmtPct(r.pct) }), resultUrl());
   } finally {
     btn.disabled = false;
@@ -286,7 +286,7 @@ async function renderMatchCard(a, b, nameA, nameB, r) {
 
   drawLogo(ctx, 72, 66, 52);
   ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
-  ctx.fillText('vibeeq', 140, 112);
+  ctx.fillText('vibeq', 140, 112);
 
   // Skor
   ctx.fillStyle = CARD.lilac; ctx.font = `600 32px ${FONT}`;

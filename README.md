@@ -1,6 +1,6 @@
-# VibeEQ
+# VibEQ
 
-Kulaklık, araç, telefon, hoparlör veya laptop modelini seç; en çok dinlediğin 5 şarkıyı ekle. VibeEQ cihazının karakterini ve müzik zevkini birleştirip Spotify, YouTube Music / Android ve Apple Music için ekolayzır ayarı önerir. Ayarı sayfada canlı dinleyip A/B karşılaştırabilirsin. Türkçe ve İngilizce.
+Kulaklık, araç, telefon, hoparlör veya laptop modelini seç; en çok dinlediğin 5 şarkıyı ekle. VibEQ cihazının karakterini ve müzik zevkini birleştirip Spotify, YouTube Music / Android ve Apple Music için ekolayzır ayarı önerir. Ayarı sayfada canlı dinleyip A/B karşılaştırabilirsin. Türkçe ve İngilizce.
 
 *Pick your device, add your 5 favorite songs, get an EQ setting for Spotify / YouTube Music / Apple Music and hear it live. Turkish and English.*
 
@@ -49,7 +49,7 @@ Değerler dB düzeltmesidir: pozitif = cihaz o bölgeyi zayıf veriyor, EQ'da y�
 `js/config.js` içinde anahtar boşsa ilgili sekme arayüzde görünmez.
 
 - **Last.fm**: https://www.last.fm/api/account/create adresinden ücretsiz API anahtarı al, `lastfmApiKey` alanına yaz.
-- **Spotify**: https://developer.spotify.com/dashboard üzerinde uygulama oluştur, Redirect URI olarak sitenin adresini ekle (örn. `https://kullanici.github.io/vibeqq/`), `spotifyClientId` alanına yaz. Giriş PKCE ile tarayıcıda yapılır, gizli anahtar gerekmez. Not: Spotify, geliştirme modundaki uygulamaları az sayıda kullanıcıyla sınırlar; herkese açık kullanım için Spotify'ın ek kota onayı gerekir.
+- **Spotify**: https://developer.spotify.com/dashboard üzerinde uygulama oluştur, Redirect URI olarak sitenin adresini ekle (örn. `https://kullanici.github.io/vibeq/`), `spotifyClientId` alanına yaz. Giriş PKCE ile tarayıcıda yapılır, gizli anahtar gerekmez. Not: Spotify, geliştirme modundaki uygulamaları az sayıda kullanıcıyla sınırlar; herkese açık kullanım için Spotify'ın ek kota onayı gerekir.
 
 ## Ölçüme dayalı profiller
 
@@ -66,7 +66,7 @@ Yeni cihaz eşleştirmek için `tools/build_measured.py` içindeki `QUERIES` lis
 
 ## Yayınlama (GitHub Pages)
 
-Repo ayarları → **Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)`. Site `https://<kullanici>.github.io/vibeqq/` adresinde açılır. Paylaşım önizlemesi için `index.html` içindeki `og:url` ve `og:image` adreslerini kendi adresinle güncelle.
+Repo ayarları → **Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)`. Site `https://<kullanici>.github.io/vibeq/` adresinde açılır. Paylaşım önizlemesi için `index.html` içindeki `og:url` ve `og:image` adreslerini kendi adresinle güncelle.
 
 ## Notlar
 

@@ -1,4 +1,4 @@
-// VibeEQ cihaz veritabanı.
+// VibEQ cihaz veritabanı.
 // offsets = [60 Hz, 230 Hz, 910 Hz, 3.6 kHz, 14 kHz] için dB düzeltme değerleri.
 // (Pozitif = o bölgeyi cihaz zayıf veriyor, EQ'da yükselt. Negatif = cihaz zaten vurguluyor, kıs.)
 // Değerler cihazların bilinen karakterine dayalı YAKLAŞIK değerlerdir, ölçüm değildir.

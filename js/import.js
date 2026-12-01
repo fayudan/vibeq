@@ -1,4 +1,4 @@
-// VibeEQ — şarkı içe aktarma: liste yapıştır, ListenBrainz, Last.fm, Spotify (PKCE).
+// VibEQ — şarkı içe aktarma: liste yapıştır, ListenBrainz, Last.fm, Spotify (PKCE).
 // Kaynaktan gelen ad/sanatçı korunur; kapak ve tür bilgisi iTunes aramasından alınır.
 
 const importDialog = $('importDialog');

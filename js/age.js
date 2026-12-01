@@ -1,4 +1,4 @@
-// VibeEQ — 16 yaş onayı. İlk girişte sorulur; "evet" cevabı yalnızca bu tarayıcıda saklanır.
+// VibEQ — 16 yaş onayı. İlk girişte sorulur; "evet" cevabı yalnızca bu tarayıcıda saklanır.
 // "Hayır" saklanmaz: yanlışlıkla basan kişi "Geri dön" ile tekrar seçebilir.
 (function ageGate() {
   const KEY = 'vibeeq.age16';

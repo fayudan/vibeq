@@ -1,4 +1,4 @@
-// VibeEQ — 9:16 hikâye kartları (1080×1920 PNG) ve tam ekran izleyici.
+// VibEQ — 9:16 hikâye kartları (1080×1920 PNG) ve tam ekran izleyici.
 // Kartlar o anki profili gösterir: giriş, Müzik DNA, Top 5, ses eğrisi, ses kişiliği,
 // (eşleşme linkinden gelindiyse) eşleşme ve kapanış.
 
@@ -63,7 +63,7 @@ function storyBrand(ctx, color) {
       ctx.fill();
     });
   ctx.fillStyle = color; ctx.font = `800 54px ${STORY_FONT}`;
-  ctx.fillText('vibeeq', STORY_P + 84, 150);
+  ctx.fillText('vibeq', STORY_P + 84, 150);
 }
 
 function storyText(ctx, text, x, y, size, weight, color, maxW) {
@@ -355,7 +355,7 @@ function closeStories() {
 
 async function downloadStory() {
   const i = storyIndex;
-  await deliverCanvas(storyGetCanvas(i), `vibeeq-story-${i + 1}.png`, t('story.shareText'), buildShareUrl());
+  await deliverCanvas(storyGetCanvas(i), `vibeq-story-${i + 1}.png`, t('story.shareText'), buildShareUrl());
 }
 
 async function shareAllStories() {
@@ -365,7 +365,7 @@ async function shareAllStories() {
   try {
     const blobs = [];
     for (let i = 0; i < storySlides.length; i++) blobs.push(await canvasToBlob(storyGetCanvas(i)));
-    const files = blobs.filter(Boolean).map((b, i) => new File([b], `vibeeq-story-${i + 1}.png`, { type: 'image/png' }));
+    const files = blobs.filter(Boolean).map((b, i) => new File([b], `vibeq-story-${i + 1}.png`, { type: 'image/png' }));
     const isTouch = navigator.maxTouchPoints > 0;
     if (isTouch && navigator.canShare && navigator.canShare({ files })) {
       try { await navigator.share({ files, text: t('story.shareText') }); return; }
