@@ -719,11 +719,11 @@ function smoothPathD(pts) {
 }
 
 // Bantları eşit aralıklı sütunların ortasına yerleştirir (eqGrid sütunlarıyla hizalı).
-function curvePoints(gains, x0, w, top, bottom) {
+function curvePoints(gains, x0, w, top, bottom, range = EQ_RANGE) {
   const n = gains.length || 1, mid = (top + bottom) / 2, half = (bottom - top) / 2;
   return gains.map((g, i) => ({
     x: x0 + w * (i + 0.5) / n,
-    y: mid - (clamp(g || 0, -EQ_RANGE, EQ_RANGE) / EQ_RANGE) * half
+    y: mid - (clamp(g || 0, -range, range) / range) * half
   }));
 }
 
@@ -832,6 +832,7 @@ function queueVisuals() {
     visualsQueued = false;
     renderEqCurve();
     renderLiveCard();
+    if (typeof renderMatch === 'function') renderMatch();
   });
 }
 

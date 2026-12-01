@@ -227,32 +227,38 @@ function canvasToBlob(canvas) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
+// Canvas'ı paylaşır (dokunmatik cihazda paylaşım menüsü) ya da PNG olarak indirir
+async function deliverCanvas(canvas, fileName, shareText, url) {
+  const blob = await canvasToBlob(canvas);
+  if (!blob) return;
+  const file = new File([blob], fileName, { type: 'image/png' });
+  const isTouch = navigator.maxTouchPoints > 0;
+  if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: shareText, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // kullanıcı vazgeçti
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(t('act.cardDone'));
+}
+
 async function shareCard() {
   const btn = $('shareCardBtn');
   btn.disabled = true;
   toast(t('act.cardMaking'));
   try {
     const canvas = await renderShareCard();
-    const blob = await canvasToBlob(canvas);
-    if (!blob) return;
-    const file = new File([blob], 'vibeeq.png', { type: 'image/png' });
-    const isTouch = navigator.maxTouchPoints > 0;
-    if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text: t('act.shareText', { dev: deviceName(selectedDevice) }), url: buildShareUrl() });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return; // kullanıcı vazgeçti
-      }
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'vibeeq-' + selectedDevice.id + '.png';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(t('act.cardDone'));
+    await deliverCanvas(canvas, 'vibeeq-' + selectedDevice.id + '.png',
+      t('act.shareText', { dev: deviceName(selectedDevice) }), buildShareUrl());
   } finally {
     btn.disabled = false;
   }

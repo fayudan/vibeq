@@ -17,5 +17,8 @@
     if (last) restoreState(last);
   }
 
+  // Vibe eşleşmesi linki (#m= davet, #v= sonuç); kullanıcının kendi profili korunur
+  initMatch();
+
   renderProfiles();
 })();
