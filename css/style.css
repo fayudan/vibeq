@@ -496,7 +496,6 @@ select.text-input { appearance: auto; }
 .visualizer-mini { height: 72px; margin-top: 12px; background: var(--ink); border-radius: 20px; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; }
 
-.demo-row { margin-top: 16px; }
 
 .ab-bar { margin-top: 32px; }
 .ab-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
@@ -700,7 +699,6 @@ canvas { display: block; width: 100%; height: 100%; }
 .profiles { margin-top: 12px; padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
 .profile-item { color: var(--ink); }
 .profile-empty { border-color: currentColor; }
-.demo-row { margin-top: 0; }
 .screen > .autocomplete-wrap { flex: none; }
 /* Logodaki çubuk, kendi renginde ekranda kaybolmasın */
 body[data-screen="device"] .logo rect:nth-child(2),

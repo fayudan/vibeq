@@ -12,7 +12,7 @@ No install: open `index.html` in a browser (or publish with GitHub Pages). The s
 2. **Music**: search songs (iTunes), or **Import** by pasting a list or from ListenBrainz (Last.fm and Spotify optional). Genres build your Music DNA.
 3. **Profile**: your genre mix and your sound persona (Party Monster, Bass Hunter, Main Character, Headbanger, Soft Hours, Cinema Brain, Genre Hopper, 3AM Mode, No Filter).
 4. **EQ**: pick a platform (Spotify 6 bands, YouTube Music / Android 5 bands, Apple Music 10 bands on Mac with an iPhone preset suggestion), drag the curve, try presets and copy the values.
-5. **Listen**: search a song and play its 30 s preview, or play the demo beat; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
+5. **Listen**: search a song and play its 30 s preview; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
 6. **Share**: download the card (PNG), open the 9:16 story cards, copy a link, start a vibe match with a friend, or save the profile in this browser.
 
 The live share card stays next to every step on desktop and fills up as you go.
