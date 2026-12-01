@@ -362,6 +362,7 @@ function removeSong(idx) {
 }
 
 function renderSelectedSongs() {
+  queueVisuals();
   $('songCountBadge').textContent = `(${selectedSongs.length}/5)`;
   if (!selectedSongs.length) {
     selectedSongsList.innerHTML = `<div class="empty-songs-hint">${escapeHtml(t('song.empty'))}</div>`;
@@ -412,6 +413,7 @@ function dnaLabel() {
 }
 
 function renderDNA() {
+  queueVisuals();
   const dnaResult = $('dnaResult');
   if (!dnaState || !dnaState.genres.length) { dnaResult.classList.remove('visible'); return; }
 
@@ -654,6 +656,7 @@ function renderEqBands() {
   const bands = PLATFORMS[currentPlatform].bands;
   grid.classList.toggle('ten-bands', bands.length === 10);
   grid.style.setProperty('--bands', bands.length);
+  focusBand = -1; // kaydırıcılar yeniden oluşturulurken odak kaybolur
   grid.innerHTML = '';
 
   bands.forEach((b, i) => {
@@ -667,16 +670,168 @@ function renderEqBands() {
     `;
     grid.appendChild(div);
 
-    div.querySelector(`#slider${i}`).addEventListener('input', (e) => {
-      markEdited();
-      setActivePresetBtn('');
-      activePresetKey = '';
-      currentGains[i] = parseFloat(e.target.value);
-      refreshProfileText();
-      updateSlidersUI();
-      syncAudioFilters();
-      if (typeof onStateChanged === 'function') onStateChanged();
-    });
+    // Kaydırıcılar görünmez ama klavye/ekran okuyucu için duruyor;
+    // sürüklenebilir eğri de aynı setBandGain() yolunu kullanır.
+    const slider = div.querySelector(`#slider${i}`);
+    slider.addEventListener('input', (e) => setBandGain(i, e.target.value));
+    slider.addEventListener('focus', () => { focusBand = i; queueVisuals(); });
+    slider.addEventListener('blur', () => { if (focusBand === i) focusBand = -1; queueVisuals(); });
+  });
+  queueVisuals();
+}
+
+// Tek bir bandın kazancını elle değiştirir (kaydırıcı, sürükleme ve klavye ortak yolu)
+function setBandGain(i, val) {
+  if (i < 0 || i >= currentGains.length) return;
+  const v = clamp(round05(Number(val) || 0), -12, 12);
+  markEdited();
+  setActivePresetBtn('');
+  activePresetKey = '';
+  currentGains[i] = v;
+  refreshProfileText();
+  updateSlidersUI();
+  syncAudioFilters();
+  if (typeof onStateChanged === 'function') onStateChanged();
+}
+
+// ==========================================
+// 4b. Sürüklenebilir EQ eğrisi + canlı paylaşım kartı
+// ==========================================
+const EQ_RANGE = 12;
+const CURVE_PAD = 30;
+const eqCurveEl = $('eqCurve');
+let dragBand = -1;
+let focusBand = -1;
+
+// Noktalardan yumuşak (Catmull-Rom → Bezier) SVG yol tanımı.
+// share.js'deki PNG kartı da aynı tanımı Path2D ile çizer.
+function smoothPathD(pts) {
+  if (!pts.length) return '';
+  const f = (n) => Math.round(n * 10) / 10;
+  let d = `M${f(pts[0].x)} ${f(pts[0].y)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(p2.x)} ${f(p2.y)}`;
+  }
+  return d;
+}
+
+// Bantları eşit aralıklı sütunların ortasına yerleştirir (eqGrid sütunlarıyla hizalı).
+function curvePoints(gains, x0, w, top, bottom) {
+  const n = gains.length || 1, mid = (top + bottom) / 2, half = (bottom - top) / 2;
+  return gains.map((g, i) => ({
+    x: x0 + w * (i + 0.5) / n,
+    y: mid - (clamp(g || 0, -EQ_RANGE, EQ_RANGE) / EQ_RANGE) * half
+  }));
+}
+
+// Uçlara yatay uzantı ekleyerek eğri yolunu döndürür
+function curveLineD(pts, x0, x1) {
+  if (!pts.length) return '';
+  return smoothPathD([{ x: x0, y: pts[0].y }, ...pts, { x: x1, y: pts[pts.length - 1].y }]);
+}
+
+function renderEqCurve() {
+  const svg = eqCurveEl;
+  if (!svg) return;
+  const w = Math.max(200, svg.clientWidth || 600), h = Math.max(160, svg.clientHeight || 260);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const top = CURVE_PAD, bottom = h - CURVE_PAD, mid = h / 2;
+  const pts = curvePoints(currentGains, 0, w, top, bottom);
+  const d = curveLineD(pts, 0, w);
+  const lines = [top, mid, bottom].map(y => `<line x1="0" x2="${w}" y1="${y}" y2="${y}"/>`).join('');
+  const r = Math.max(6, Math.min(11, w / (pts.length || 1) / 3.2));
+  const dots = pts.map((p, i) => {
+    const cls = 'eq-handle' + (i === dragBand ? ' drag' : '') + (i === focusBand ? ' focus' : '');
+    return `<circle class="${cls}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+  }).join('');
+  svg.classList.toggle('bypassed', isBypassed);
+  svg.classList.toggle('dragging', dragBand >= 0);
+  svg.innerHTML = `<g class="eq-gridlines">${lines}</g>`
+    + `<text class="eq-axis" x="4" y="${top - 10}">+12</text>`
+    + `<text class="eq-axis" x="4" y="${bottom + 20}">−12</text>`
+    + `<path class="eq-glow" d="${d}"/><path class="eq-line" d="${d}"/>${dots}`;
+}
+
+function curveBandAt(e) {
+  const r = eqCurveEl.getBoundingClientRect();
+  const n = currentGains.length;
+  return clamp(Math.floor(((e.clientX - r.left) / r.width) * n), 0, n - 1);
+}
+
+function curveGainAt(e) {
+  const r = eqCurveEl.getBoundingClientRect();
+  const half = (r.height - CURVE_PAD * 2) / 2;
+  const y = e.clientY - r.top;
+  return clamp(round05(((r.height / 2 - y) / half) * EQ_RANGE), -EQ_RANGE, EQ_RANGE);
+}
+
+function bindEqCurve() {
+  if (!eqCurveEl) return;
+  eqCurveEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragBand = curveBandAt(e);
+    try { eqCurveEl.setPointerCapture(e.pointerId); } catch (err) {}
+    setBandGain(dragBand, curveGainAt(e));
+  });
+  eqCurveEl.addEventListener('pointermove', (e) => {
+    if (dragBand < 0) return;
+    const v = curveGainAt(e);
+    if (v !== currentGains[dragBand]) setBandGain(dragBand, v);
+  });
+  const end = () => { if (dragBand < 0) return; dragBand = -1; queueVisuals(); };
+  eqCurveEl.addEventListener('pointerup', end);
+  eqCurveEl.addEventListener('pointercancel', end);
+  eqCurveEl.addEventListener('lostpointercapture', end);
+  window.addEventListener('resize', queueVisuals);
+}
+
+// Paylaşım kartı ve canlı kart için alt bilgi adresi
+function shareHost() {
+  return location.protocol === 'file:' ? 'VibeEQ' : (location.host + location.pathname).replace(/\/$/, '');
+}
+
+// Sağdaki canlı kart: mevcut durumun küçük bir kopyası
+function renderLiveCard() {
+  if (!$('liveCard')) return;
+  $('lcDevice').textContent = deviceName(selectedDevice);
+  $('lcDna').textContent = dnaLabel();
+  const genres = dnaState ? dnaState.genres : [];
+  $('lcBars').innerHTML = genres.map(g =>
+    `<span style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color}"></span>`).join('');
+  $('lcTags').innerHTML = genres.map(g =>
+    `<span><i style="background:${GENRE_OFFSETS[g.key].color}"></i>${escapeHtml(genreName(g.key))} %${g.pct}</span>`).join('');
+
+  const svg = $('lcCurve');
+  const W = 300, top = 14, bottom = 96;
+  const pts = curvePoints(currentGains, 0, W, top, bottom);
+  svg.innerHTML = `<line class="lc-zero" x1="0" x2="${W}" y1="55" y2="55"/>`
+    + `<path class="lc-line" d="${curveLineD(pts, 0, W)}"/>`
+    + pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"/>`).join('');
+  svg.classList.toggle('bypassed', isBypassed);
+  $('lcPlatform').textContent = platformName(currentPlatform);
+
+  const list = $('lcSongs');
+  if (!selectedSongs.length) {
+    list.innerHTML = `<li class="lc-empty">${escapeHtml(t('card.noSongs'))}</li>`;
+  } else {
+    list.innerHTML = selectedSongs.slice(0, 5).map(s =>
+      `<li>${escapeHtml(s.artist ? `${s.title}, ${s.artist}` : s.title)}</li>`).join('');
+  }
+  $('lcFoot').textContent = shareHost();
+}
+
+let visualsQueued = false;
+function queueVisuals() {
+  if (visualsQueued) return;
+  visualsQueued = true;
+  requestAnimationFrame(() => {
+    visualsQueued = false;
+    renderEqCurve();
+    renderLiveCard();
   });
 }
 
@@ -769,6 +924,7 @@ function refreshProfileText() {
   if (abActive) title = `${abActive}: ${title}`;
   $('profileTitle').textContent = title;
   $('profileNote').textContent = note;
+  queueVisuals();
 }
 
 function updateSlidersUI(base5ForIos) {
@@ -795,6 +951,7 @@ function updateSlidersUI(base5ForIos) {
   } else {
     iosHintEl.style.display = 'none';
   }
+  queueVisuals();
 }
 
 function renderBypassBtn() {
@@ -802,6 +959,7 @@ function renderBypassBtn() {
   btn.classList.toggle('bypassed', isBypassed);
   btn.textContent = isBypassed ? t('eq.off') : t('eq.on');
   btn.setAttribute('aria-pressed', isBypassed ? 'true' : 'false');
+  queueVisuals();
 }
 
 function toggleBypass() {
@@ -1069,7 +1227,7 @@ function drawVisualizer() {
   canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
   const barW = (canvas.width / len) * 1.8;
   const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
-  grad.addColorStop(0, '#3F4451'); grad.addColorStop(0.75, '#D97736'); grad.addColorStop(1, '#F3F4F6');
+  grad.addColorStop(0, '#FF5CA8'); grad.addColorStop(0.6, '#FF7A1A'); grad.addColorStop(1, '#E8FF5A');
   canvasCtx.fillStyle = grad;
   let x = 0;
   for (let i = 0; i < len; i++) {
@@ -1214,6 +1372,7 @@ function bindEvents() {
   $('langBtn').addEventListener('click', () => setLang(getLang() === 'tr' ? 'en' : 'tr'));
 
   bindCustomDeviceForm();
+  bindEqCurve();
 }
 
 function initApp() {

@@ -106,12 +106,12 @@ d('generic_laptop', 'laptop', 'Genel', 'Diğer laptop / TV', 'İnce hoparlör te
 
 // ---------- Müzik türü akustik profilleri ----------
 const GENRE_OFFSETS = {
-  pop:       { name: 'Pop / Vokal',    nameEn: 'Pop / Vocal',      color: '#00f2fe', offsets: [1.0, 0.5, 1.5, 2.0, 1.5] },
-  hiphop:    { name: 'Hip-Hop / Rap',  nameEn: 'Hip-Hop / Rap',    color: '#ff3366', offsets: [4.5, 1.5, -1.0, 1.5, 1.0] },
-  rock:      { name: 'Rock / Metal',   nameEn: 'Rock / Metal',     color: '#f59e0b', offsets: [2.5, -1.5, 1.0, 3.0, 2.5] },
-  edm:       { name: 'Elektronik/EDM', nameEn: 'Electronic / EDM', color: '#a855f7', offsets: [5.0, -1.0, -1.5, 2.5, 3.5] },
-  acoustic:  { name: 'Akustik / Jazz', nameEn: 'Acoustic / Jazz',  color: '#10b981', offsets: [0.5, 1.5, 1.0, 1.5, 2.0] },
-  classical: { name: 'Klasik / Enstr.',nameEn: 'Classical / Instr.', color: '#3b82f6', offsets: [0.5, 1.0, 0.5, 1.5, 2.5] }
+  pop:       { name: 'Pop / Vokal',    nameEn: 'Pop / Vocal',      color: '#FF5CA8', offsets: [1.0, 0.5, 1.5, 2.0, 1.5] },
+  hiphop:    { name: 'Hip-Hop / Rap',  nameEn: 'Hip-Hop / Rap',    color: '#FF7A1A', offsets: [4.5, 1.5, -1.0, 1.5, 1.0] },
+  rock:      { name: 'Rock / Metal',   nameEn: 'Rock / Metal',     color: '#E8FF5A', offsets: [2.5, -1.5, 1.0, 3.0, 2.5] },
+  edm:       { name: 'Elektronik/EDM', nameEn: 'Electronic / EDM', color: '#B8F2FF', offsets: [5.0, -1.0, -1.5, 2.5, 3.5] },
+  acoustic:  { name: 'Akustik / Jazz', nameEn: 'Acoustic / Jazz',  color: '#7DF0B4', offsets: [0.5, 1.5, 1.0, 1.5, 2.0] },
+  classical: { name: 'Klasik / Enstr.',nameEn: 'Classical / Instr.', color: '#A68BFF', offsets: [0.5, 1.0, 0.5, 1.5, 2.5] }
 };
 
 // ---------- İngilizce model adları (yalnızca Türkçe kelime içerenler) ----------
