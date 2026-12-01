@@ -19,6 +19,7 @@
 
   // Vibe eşleşmesi linki (#m= davet, #v= sonuç); kullanıcının kendi profili korunur
   initMatch();
+  bindStoryUi();
 
   renderProfiles();
 })();

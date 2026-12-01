@@ -242,6 +242,7 @@
           <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
           <button class="btn-ghost" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
           <button class="btn-accent" id="matchInviteBtn" type="button" data-i18n="match.invite">Arkadaşınla eşleş</button>
+          <button class="btn-ghost" id="storyOpenBtn" type="button" data-i18n="story.open">Hikâye kartları</button>
         </div>
 
         <!-- Kayıtlı profiller -->
@@ -272,7 +273,10 @@
           <ol class="lc-songs" id="lcSongs"></ol>
           <div class="lc-foot" id="lcFoot"></div>
         </div>
-        <button class="btn-card" id="liveCardBtn" type="button" data-i18n="card.download">Kartı indir</button>
+        <div class="rail-actions">
+          <button class="btn-card" id="liveCardBtn" type="button" data-i18n="card.download">Kartı indir</button>
+          <button class="btn-card btn-card-alt" id="storyRailBtn" type="button" data-i18n="story.open">Hikâye kartları</button>
+        </div>
       </div>
     </aside>
 
@@ -394,6 +398,26 @@
     </div>
   </dialog>
 
+  <!-- 9:16 hikâye kartları izleyicisi -->
+  <dialog id="storyDialog" class="story-dialog" data-i18n-aria="story.open" aria-label="Hikâye kartları">
+    <div class="story-frame">
+      <div class="story-progress" id="storyProgress"></div>
+      <div class="story-top">
+        <span class="story-count" id="storyCount"></span>
+        <button type="button" class="story-x" id="storyClose" data-i18n-aria="story.close" aria-label="Kapat">×</button>
+      </div>
+      <div class="story-stage" id="storyStage">
+        <img id="storyImg" alt="">
+        <button type="button" class="story-nav prev" id="storyPrev" data-i18n-aria="story.prev" aria-label="Önceki"><span aria-hidden="true">‹</span></button>
+        <button type="button" class="story-nav next" id="storyNext" data-i18n-aria="story.next" aria-label="Sonraki"><span aria-hidden="true">›</span></button>
+      </div>
+      <div class="story-actions">
+        <button type="button" class="btn-accent" id="storyDownload" data-i18n="story.download">Bu kartı indir</button>
+        <button type="button" class="btn-ghost" id="storyShareAll" data-i18n="story.shareAll">Hepsini paylaş</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- 16 yaş onayı (ilk girişte) -->
   <dialog id="ageGate" class="age-gate" aria-labelledby="ageTitle">
     <button type="button" class="age-lang" id="ageLang" data-i18n="lang.switch">English</button>
@@ -426,6 +450,7 @@
   <script src="js/share.js"></script>
   <script src="js/import.js"></script>
   <script src="js/match.js"></script>
+  <script src="js/story.js"></script>
   <script src="js/boot.js"></script>
   <script src="js/age.js"></script>
 </body>
