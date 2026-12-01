@@ -731,3 +731,62 @@ body[data-screen="share"] .screen .btn-primary:hover { background: var(--lemon);
   .lc-tags { display: none; }
   .lc-songs { font-size: 0.88rem; }
 }
+
+/* ---------- EQ: ayarı uygulamaya taşıma rehberi ---------- */
+.apply-box { display: flex; flex-direction: column; gap: 14px; }
+.apply-panel { background: var(--white); color: var(--ink); border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.apply-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
+.apply-head h3 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+.apply-time { font-size: 0.85rem; color: #4A3D66; }
+.apply-body { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start; }
+.apply-steps { flex: 1 1 240px; list-style: none; counter-reset: as; display: flex; flex-direction: column; gap: 10px; }
+.apply-steps li { counter-increment: as; display: flex; gap: 12px; align-items: flex-start; font-size: 0.98rem; line-height: 1.4; }
+.apply-steps li::before {
+  content: counter(as); flex: 0 0 28px; height: 28px; border-radius: 50%;
+  background: var(--ink); color: var(--white); font-weight: 800; font-size: 0.85rem;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: -2px;
+}
+.apply-sliders {
+  flex: 1 1 340px; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 4px;
+  border: 2px solid rgba(20, 7, 46, 0.1); border-radius: 18px; padding: 12px 8px;
+}
+.as-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.as-val { font-size: 1.05rem; font-weight: 800; }
+.as-val.pos { color: var(--violet); }
+.as-val.neg { color: #C2185B; }
+.as-val.zero { color: #6B5E85; }
+.as-track { position: relative; width: 6px; height: 140px; border-radius: 3px; background: rgba(20, 7, 46, 0.14); }
+.as-zero { position: absolute; left: -4px; right: -4px; top: 50%; height: 2px; background: rgba(20, 7, 46, 0.35); }
+.as-knob { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--white); }
+.as-label { font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.apply-sliders.many .as-val { font-size: 0.8rem; }
+.apply-sliders.many .as-track { height: 110px; }
+.apply-sliders.many .as-knob { width: 16px; height: 16px; margin: -8px 0 0 -8px; box-shadow: 0 0 0 3px var(--white); }
+.apply-sliders.many .as-label { font-size: 0.66rem; }
+.apply-panel .recipe-values { font-size: 0.85rem; color: #4A3D66; }
+.apply-panel .ios-hint { display: none !important; }
+.apply-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.ios-box { background: var(--ink); color: var(--white); border-radius: 24px; padding: 20px 22px; }
+.ios-label { font-size: 0.85rem; font-weight: 700; color: var(--lilac); }
+.ios-path { margin-top: 4px; font-size: 1rem; color: var(--lilac); }
+.ios-pick { margin-top: 6px; font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; color: var(--lemon); }
+.ios-note { margin-top: 6px; font-size: 0.88rem; color: var(--lilac); }
+
+.adv-body { display: flex; flex-direction: column; gap: 14px; }
+.adv-tabs { display: inline-flex; flex-wrap: wrap; align-self: flex-start; background: var(--white); border-radius: 999px; padding: 3px; }
+.adv-tabs button { min-height: 38px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 700 0.9rem var(--font); cursor: pointer; }
+.adv-tabs button.active { background: var(--ink); color: var(--white); }
+.adv-pane { display: flex; flex-direction: column; gap: 12px; }
+.adv-pane[hidden] { display: none; }
+.adv-code {
+  background: var(--ink); color: var(--lemon); border-radius: 14px; padding: 12px 14px;
+  font: 500 0.78rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto;
+}
+.adv-note { font-size: 0.88rem; }
+
+@media (max-width: 760px) {
+  .apply-sliders { flex-basis: 100%; }
+  .as-track { height: 110px; }
+}
+.adv-pane .apply-steps { flex: none; }

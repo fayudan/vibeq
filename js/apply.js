@@ -1,0 +1,130 @@
+// VibEQ — EQ ayarını kullanıcının müzik uygulamasına taşıma rehberi.
+//  - Platforma göre adımlar + uygulamanın kaydırıcılarını taklit eden çizim
+//  - iPhone için tek hazır ayar önerisi (Apple Music seçiliyken)
+//  - "Send to my phone": paylaşım linkini telefona gönder
+//  - Gelişmiş: cihaz geneli EQ için GraphicEQ dosyası (Wavelet / Equalizer APO)
+
+// **kalın** işaretlerini <b> yapar; önce kaçış uygulanır
+function applyBold(s) {
+  return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+function applySteps(prefix) {
+  return [1, 2, 3]
+    .map(i => `${prefix}.s${i}`)
+    .map(k => [k, t(k)])
+    .filter(([k, v]) => v !== k)
+    .map(([, v]) => `<li><span>${applyBold(v)}</span></li>`)
+    .join('');
+}
+
+function renderApplySliders() {
+  const bands = PLATFORMS[currentPlatform].bands;
+  const box = $('applySliders');
+  box.style.setProperty('--n', bands.length);
+  box.classList.toggle('many', bands.length > 6);
+  box.innerHTML = bands.map((b, i) => {
+    const v = round05(currentGains[i] || 0);
+    const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero';
+    const top = 50 - (clamp(v, -12, 12) / 12) * 50;
+    return `<div class="as-col">
+      <span class="as-val ${cls}">${v > 0 ? '+' : ''}${v}</span>
+      <span class="as-track"><span class="as-zero"></span><span class="as-knob" style="top:${top}%"></span></span>
+      <span class="as-label">${escapeHtml(b.label)}</span>
+    </div>`;
+  }).join('');
+}
+
+// Her durum değişikliğinde (queueVisuals) çağrılır
+function renderApplyGuide() {
+  if (!$('applyBox')) return;
+  const plat = currentPlatform;
+  $('recipeHeading').textContent = t('apply.heading.' + plat);
+  $('applySteps').innerHTML = applySteps('apply.' + plat);
+  renderApplySliders();
+
+  const ios = plat === 'apple';
+  $('iosBox').hidden = !ios;
+  if (ios) $('iosPick').textContent = lastIosPreset || t('ios.pop');
+
+  if ($('advFold').open) $('apoText').textContent = apoFileText();
+}
+
+// ---------- Cihaz geneli EQ: GraphicEQ ----------
+// Platform bantlarındaki eğriyi 20 Hz–20 kHz arasında 31 noktaya taşır
+// (logaritmik frekansta doğrusal ara değer; uçlarda sabit). Bozulma olmasın diye
+// en yüksek nokta 0 dB olacak şekilde aşağı kaydırılır.
+function graphicEqPoints() {
+  const bands = PLATFORMS[currentPlatform].bands;
+  const lf = bands.map(b => Math.log(b.freq));
+  const g = bands.map((_, i) => currentGains[i] || 0);
+  const N = 31;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const f = 20 * Math.pow(1000, i / (N - 1));
+    const x = Math.log(f);
+    let v;
+    if (x <= lf[0]) v = g[0];
+    else if (x >= lf[lf.length - 1]) v = g[g.length - 1];
+    else {
+      let k = 0;
+      while (x > lf[k + 1]) k++;
+      v = g[k] + (g[k + 1] - g[k]) * ((x - lf[k]) / (lf[k + 1] - lf[k]));
+    }
+    pts.push([Math.round(f), v]);
+  }
+  const max = Math.max(0, ...pts.map(p => p[1]));
+  return pts.map(([f, v]) => [f, Math.round((v - max) * 10) / 10]);
+}
+
+function graphicEqLine() {
+  return 'GraphicEQ: ' + graphicEqPoints().map(([f, v]) => `${f} ${v}`).join('; ');
+}
+
+function apoFileText() {
+  return `# VibEQ: ${deviceName(selectedDevice)} + ${dnaLabel()} (${platformName(currentPlatform)})\n${graphicEqLine()}\n`;
+}
+
+function downloadText(fileName, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(t('apply.downloaded', { f: fileName }));
+}
+
+async function sendToPhone() {
+  const url = buildShareUrl();
+  if (navigator.share) {
+    try { await navigator.share({ url, text: t('apply.sendText') }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  copyText(url).then(() => toast(t('apply.linkCopied')));
+}
+
+function openAdvTab(name) {
+  document.querySelectorAll('#advTabs [data-adv]').forEach(b => b.classList.toggle('active', b.dataset.adv === name));
+  document.querySelectorAll('[data-adv-pane]').forEach(p => { p.hidden = p.dataset.advPane !== name; });
+}
+
+function bindApplyUi() {
+  if (!$('applyBox')) return;
+  document.querySelectorAll('[data-steps]').forEach(ol => { ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
+  $('sendPhoneBtn').addEventListener('click', sendToPhone);
+  document.querySelectorAll('#advTabs [data-adv]').forEach(b => b.addEventListener('click', () => openAdvTab(b.dataset.adv)));
+  $('advFold').addEventListener('toggle', () => { if ($('advFold').open) $('apoText').textContent = apoFileText(); });
+  // Wavelet dosya adını gösterim adı olarak kullanır
+  $('dlWaveletBtn').addEventListener('click', () => downloadText('VibEQ.txt', graphicEqLine() + '\n'));
+  $('dlApoBtn').addEventListener('click', () => downloadText('VibEQ.txt', apoFileText()));
+  $('copyApoBtn').addEventListener('click', () => {
+    copyText(apoFileText()).then(() => {
+      const btn = $('copyApoBtn');
+      btn.textContent = t('apply.textCopied');
+      setTimeout(() => { btn.textContent = t('apply.copyText'); }, 1800);
+    });
+  });
+  renderApplyGuide();
+}

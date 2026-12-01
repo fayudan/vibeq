@@ -216,15 +216,58 @@
           <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Treble</button>
           <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Night</button>
         </div>
-        <div class="recipe-box">
-          <div class="recipe-info">
-            <strong id="recipeHeading"></strong>
-            <span class="platform-path" id="platformPath"></span>
-            <div class="recipe-values" id="recipeText"></div>
-            <div class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></div>
+        <!-- Ayarı müzik uygulamasına taşıma rehberi (js/apply.js) -->
+        <div class="apply-box" id="applyBox">
+          <div class="ios-box" id="iosBox" hidden>
+            <p class="ios-label" data-i18n="apply.iosLabel">On iPhone</p>
+            <p class="ios-path" data-i18n="apply.iosPath">Settings › Apps › Music › EQ</p>
+            <p class="ios-pick" id="iosPick"></p>
+            <p class="ios-note" data-i18n="apply.iosNote">iPhone only has presets. This is the closest one to your curve.</p>
           </div>
-          <button class="btn-primary" id="copyBtn" type="button" data-i18n="recipe.copy">Copy Settings</button>
+          <div class="apply-panel">
+            <div class="apply-head">
+              <h3 id="recipeHeading"></h3>
+              <span class="apply-time" data-i18n="apply.time">About 1 minute</span>
+            </div>
+            <div class="apply-body">
+              <ol class="apply-steps" id="applySteps"></ol>
+              <div class="apply-sliders" id="applySliders" aria-hidden="true"></div>
+            </div>
+            <p class="recipe-values" id="recipeText"></p>
+            <p class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></p>
+            <span class="platform-path" id="platformPath" hidden></span>
+            <div class="apply-actions">
+              <button class="btn-primary" id="copyBtn" type="button" data-i18n="recipe.copy">Copy values</button>
+              <button class="btn-ghost" id="sendPhoneBtn" type="button" data-i18n="apply.send">Send to my phone</button>
+            </div>
+          </div>
         </div>
+
+        <details class="fold adv-fold" id="advFold">
+          <summary><span data-i18n="apply.advTitle">Advanced: EQ for your whole device</span> <span class="section-sub" data-i18n="apply.advSub"></span></summary>
+          <div class="adv-body">
+            <div class="adv-tabs" id="advTabs">
+              <button type="button" class="active" data-adv="android" data-i18n="apply.tab.android">Android · Wavelet</button>
+              <button type="button" data-adv="windows" data-i18n="apply.tab.windows">Windows · Equalizer APO</button>
+            </div>
+            <div class="adv-pane" data-adv-pane="android">
+              <ol class="apply-steps" data-steps="android"></ol>
+              <p class="adv-note" data-i18n="apply.android.note"></p>
+              <div class="apply-actions">
+                <button class="btn-primary" id="dlWaveletBtn" type="button" data-i18n="apply.dlWavelet">Download for Wavelet</button>
+              </div>
+            </div>
+            <div class="adv-pane" data-adv-pane="windows" hidden>
+              <ol class="apply-steps" data-steps="windows"></ol>
+              <pre class="adv-code" id="apoText"></pre>
+              <div class="apply-actions">
+                <button class="btn-primary" id="dlApoBtn" type="button" data-i18n="apply.dlApo">Download VibEQ.txt</button>
+                <button class="btn-ghost" id="copyApoBtn" type="button" data-i18n="apply.copyText">Copy text</button>
+              </div>
+            </div>
+            <p class="adv-note" data-i18n="apply.macNote"></p>
+          </div>
+        </details>
       </section>
 
       <!-- 5. Listen -->
@@ -430,6 +473,7 @@
   <script src="js/import.js"></script>
   <script src="js/match.js"></script>
   <script src="js/story.js"></script>
+  <script src="js/apply.js"></script>
   <script src="js/wizard.js"></script>
   <script src="js/boot.js"></script>
   <script src="js/age.js"></script>

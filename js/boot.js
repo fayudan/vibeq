@@ -23,6 +23,7 @@
   // Vibe eşleşmesi linki (#m= davet, #v= sonuç); kullanıcının kendi profili korunur
   initMatch();
   bindStoryUi();
+  bindApplyUi();
 
   // Adım adım akış: eşleşme linki varsa eşleşme ekranıyla açılır
   initWizard(matchMode ? 'match' : start);
