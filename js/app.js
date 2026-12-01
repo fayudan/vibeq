@@ -48,6 +48,7 @@ let currentGains = [0, 0, 0, 0, 0];
 let currentPlatform = 'spotify';
 let activePresetKey = 'auto';      // 'auto' | hazır ayar anahtarı | '' (elle ince ayar)
 let lastShift = 0;
+let lastIosPreset = '';         // iPhone için önerilen hazır ayar (apply.js gösterir)
 let abSlots = { A: null, B: null };
 let abActive = null;
 
@@ -834,6 +835,7 @@ function queueVisuals() {
     renderLiveCard();
     if (typeof renderMatch === 'function') renderMatch();
     if (typeof renderWizard === 'function') renderWizard();
+    if (typeof renderApplyGuide === 'function') renderApplyGuide();
   });
 }
 
@@ -949,7 +951,8 @@ function updateSlidersUI(base5ForIos) {
   if (currentPlatform === 'apple') {
     const ref5 = base5ForIos || [currentGains[1] || 0, currentGains[3] || 0, currentGains[5] || 0, currentGains[7] || 0, currentGains[9] || 0];
     iosHintEl.style.display = 'block';
-    iosHintEl.textContent = t('recipe.ios', { x: getIosApplePresetRecommendation(ref5) });
+    lastIosPreset = getIosApplePresetRecommendation(ref5);
+    iosHintEl.textContent = t('recipe.ios', { x: lastIosPreset });
   } else {
     iosHintEl.style.display = 'none';
   }
