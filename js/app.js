@@ -1059,7 +1059,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==========================================
-// 6. Canlı Test (Arama, MP3 ve Demo Ritim)
+// 6. Canlı Test (Arama ve Demo Ritim)
 // ==========================================
 const searchInput = $('searchInput');
 const searchResults = $('searchResults');
@@ -1111,13 +1111,9 @@ async function searchSongs() {
   }
 }
 
-let currentObjectUrl = null;
 function loadTrackUrl(url, title, isPreview) {
   stopDemoBeat();
   initAudio();
-  // Önceki yerel dosyanın blob URL'sini bırak (bellek sızıntısı olmasın)
-  if (currentObjectUrl && currentObjectUrl !== url) URL.revokeObjectURL(currentObjectUrl);
-  currentObjectUrl = url.startsWith('blob:') ? url : null;
   audioEl.src = url;
   trackInfo = { kind: 'track', raw: title, preview: !!isPreview };
   statusKey = 'test.loading';
@@ -1126,21 +1122,6 @@ function loadTrackUrl(url, title, isPreview) {
   audioEl.load();
   playAudio();
 }
-
-const dropzone = $('dropzone');
-const fileInput = $('fileInput');
-dropzone.addEventListener('click', () => fileInput.click());
-dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
-dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
-dropzone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dropzone.classList.remove('over');
-  if (e.dataTransfer.files.length) loadTrackUrl(URL.createObjectURL(e.dataTransfer.files[0]), e.dataTransfer.files[0].name, false);
-});
-fileInput.addEventListener('change', (e) => {
-  if (e.target.files.length) loadTrackUrl(URL.createObjectURL(e.target.files[0]), e.target.files[0].name, false);
-});
 
 playBtn.addEventListener('click', () => {
   if (!audioCtx) initAudio();
