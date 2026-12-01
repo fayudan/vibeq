@@ -167,10 +167,10 @@
       'foot.accuracy': 'Cihaz profilleri yaklaşık değerlerdir; ölçüme dayananlar işaretlidir. Sonuçlar sana göre değişebilir, kulağına göre ince ayar yap.',
       'foot.notAffiliated': 'Marka ve model adları yalnızca cihaz tanımlamak için kullanılmıştır; VibeEQ bu markalarla bağlantılı değildir.',
       'foot.source': 'Açık kaynak — GitHub',
-      'foot.autoeq': 'Ölçüme dayalı profiller: AutoEq / oratory1990 verileri (MIT).',
+      'foot.autoeq': 'Ölçüm rozetli cihazlar, AutoEq projesinin (MIT) oratory1990, crinacle, HypetheSonics ve Rtings ölçümlerinden türetilmiş, yumuşatılmış düzeltmelere dayanır.',
 
       'measured.badge': 'Ölçüm',
-      'measured.tip': 'Gerçek ölçüme dayalı profil'
+      'measured.tip': 'Ölçüme dayalı profil'
     },
 
     en: {
@@ -337,10 +337,10 @@
       'foot.accuracy': 'Device profiles are approximations; measurement-based ones are marked. Results vary from person to person, so fine-tune by ear.',
       'foot.notAffiliated': 'Brand and model names are used only to identify devices; VibeEQ is not affiliated with these brands.',
       'foot.source': 'Open source — GitHub',
-      'foot.autoeq': 'Measurement-based profiles: AutoEq / oratory1990 data (MIT).',
+      'foot.autoeq': 'Devices marked Measured use smoothed corrections derived from the AutoEq project (MIT), based on oratory1990, crinacle, HypetheSonics and Rtings measurements.',
 
       'measured.badge': 'Measured',
-      'measured.tip': 'Profile based on real measurements'
+      'measured.tip': 'Based on measurements'
     }
   };
 

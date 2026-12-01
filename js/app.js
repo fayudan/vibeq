@@ -103,7 +103,7 @@ function renderDevices() {
     btn.type = 'button';
     btn.className = 'device-item' + (d.id === selectedDevice.id ? ' active' : '');
     btn.setAttribute('aria-pressed', d.id === selectedDevice.id ? 'true' : 'false');
-    const badges = (d.measured ? `<span class="device-badge" title="${escapeHtml(t('measured.tip'))}">${escapeHtml(t('measured.badge'))}</span>` : '')
+    const badges = (d.measured ? `<span class="device-badge" title="${escapeHtml(t('measured.tip') + ': ' + d.measured)}">${escapeHtml(t('measured.badge'))}</span>` : '')
       + (d.custom ? `<span class="device-badge custom">${escapeHtml(t('custom.tag'))}</span>` : '');
     btn.innerHTML = `
       <span class="device-brand">${escapeHtml(pick(d, 'brand'))}${badges}</span>

@@ -53,13 +53,16 @@ Değerler dB düzeltmesidir: pozitif = cihaz o bölgeyi zayıf veriyor, EQ'da y�
 
 ## Ölçüme dayalı profiller
 
-Cihaz profilleri varsayılan olarak yaklaşık değerlerdir. [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT) ölçümlerinden gerçek profil üretmek için, internet erişimi olan bir ortamda:
+Kulaklıkların 29'u (Sony, Apple, Sennheiser, Bose, JBL, Samsung, Beats, Jabra vb.) **Ölçüm** rozeti taşır. Bu profiller [AutoEq](https://github.com/jaakkopasanen/AutoEq) projesinin (MIT) oratory1990, crinacle, HypetheSonics ve Rtings ölçümlerinden hesapladığı Harman hedefi düzeltmelerinden türetilir. Ham değerler ölçüm ayrıntılarına aşırı duyarlı olduğu için betik bunları yumuşatır, 10 kHz üstünü yarıya indirir, 0.7 ile ölçekler ve ±6 dB'ye sınırlar. Bir kartın tek model adı birden fazla modeli kapsıyorsa (örn. "WH-1000XM5 / XM4") ölçüm listedeki ilk modelden gelir; rozetin üzerine gelince hangi modelin ölçüldüğü görünür. Araç, telefon ve hoparlör profilleri yaklaşık değerlerdir.
+
+Yeniden üretmek için (internet erişimi veya yerel AutoEq klonu gerekir):
 
 ```
-python3 tools/build_measured.py
+python3 tools/build_measured.py            # doğrudan GitHub'dan
+python3 tools/build_measured.py --local AutoEq   # yerel klondan (ayrıntı betiğin başında)
 ```
 
-Betik `data/measured.js` dosyasını yazar; eşleşen cihazlarda "Ölçüm" rozeti görünür.
+Yeni cihaz eşleştirmek için `tools/build_measured.py` içindeki `QUERIES` listesine AutoEq'teki model adını ekle.
 
 ## Yayınlama (GitHub Pages)
 
