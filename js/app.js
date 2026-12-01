@@ -1059,7 +1059,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==========================================
-// 6. Canlı Test (Arama, MP3 ve Demo Ritim)
+// 6. Canlı Test (Arama)
 // ==========================================
 const searchInput = $('searchInput');
 const searchResults = $('searchResults');
@@ -1073,7 +1073,6 @@ let statusKey = 'test.hint';
 function renderTrackTexts() {
   let title;
   if (trackInfo.kind === 'none') title = t('test.none');
-  else if (trackInfo.kind === 'demo') title = t('test.demoTitle');
   else title = trackInfo.raw + (trackInfo.preview ? ' ' + t('test.preview') : '');
   trackTitleEl.textContent = title;
   trackStatusEl.textContent = t(statusKey);
@@ -1111,13 +1110,8 @@ async function searchSongs() {
   }
 }
 
-let currentObjectUrl = null;
 function loadTrackUrl(url, title, isPreview) {
-  stopDemoBeat();
   initAudio();
-  // Önceki yerel dosyanın blob URL'sini bırak (bellek sızıntısı olmasın)
-  if (currentObjectUrl && currentObjectUrl !== url) URL.revokeObjectURL(currentObjectUrl);
-  currentObjectUrl = url.startsWith('blob:') ? url : null;
   audioEl.src = url;
   trackInfo = { kind: 'track', raw: title, preview: !!isPreview };
   statusKey = 'test.loading';
@@ -1126,21 +1120,6 @@ function loadTrackUrl(url, title, isPreview) {
   audioEl.load();
   playAudio();
 }
-
-const dropzone = $('dropzone');
-const fileInput = $('fileInput');
-dropzone.addEventListener('click', () => fileInput.click());
-dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
-dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
-dropzone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dropzone.classList.remove('over');
-  if (e.dataTransfer.files.length) loadTrackUrl(URL.createObjectURL(e.dataTransfer.files[0]), e.dataTransfer.files[0].name, false);
-});
-fileInput.addEventListener('change', (e) => {
-  if (e.target.files.length) loadTrackUrl(URL.createObjectURL(e.target.files[0]), e.target.files[0].name, false);
-});
 
 playBtn.addEventListener('click', () => {
   if (!audioCtx) initAudio();
@@ -1164,60 +1143,6 @@ function pauseAudio() {
 }
 
 audioEl.addEventListener('ended', () => { isPlaying = false; playBtn.textContent = '▶'; setStatus('test.ended'); });
-
-let demoInterval = null, isDemoPlaying = false, demoStep = 0;
-function renderDemoBtn() { $('demoBtn').textContent = isDemoPlaying ? t('test.demoStop') : t('test.demo'); }
-
-function toggleDemoBeat() {
-  if (isDemoPlaying) { stopDemoBeat(); return; }
-  if (isPlaying) pauseAudio();
-  initAudio();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  isDemoPlaying = true;
-  renderDemoBtn();
-  trackInfo = { kind: 'demo', raw: '', preview: false };
-  statusKey = 'test.demoStatus';
-  renderTrackTexts();
-  demoStep = 0;
-  playDemoStep();
-  demoInterval = setInterval(playDemoStep, 220);
-}
-
-function stopDemoBeat() {
-  if (demoInterval) clearInterval(demoInterval);
-  demoInterval = null;
-  isDemoPlaying = false;
-  renderDemoBtn();
-}
-
-function playDemoStep() {
-  if (!audioCtx || !eqFilters.length) return;
-  const now = audioCtx.currentTime;
-  if (demoStep % 4 === 0) {
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = 'sine'; osc.frequency.setValueAtTime(125, now); osc.frequency.exponentialRampToValueAtTime(45, now + 0.16);
-    g.gain.setValueAtTime(0.8, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.23);
-  }
-  const notes = [330, 0, 440, 523.25, 0, 493.88, 440, 0];
-  const n = notes[demoStep % notes.length];
-  if (n > 0) {
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(n, now);
-    g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.2);
-  }
-  if (demoStep % 2 === 1) {
-    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.045, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const noise = audioCtx.createBufferSource(); noise.buffer = buf;
-    const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
-    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-    noise.connect(hp); hp.connect(g); g.connect(eqFilters[0]); noise.start(now);
-  }
-  demoStep++;
-}
 
 const canvas = $('visualizer'), canvasCtx = canvas.getContext('2d');
 function drawVisualizer() {
@@ -1328,7 +1253,6 @@ function renderAll() {
   renderSelectedSongs();
   renderDNA();
   renderBypassBtn();
-  renderDemoBtn();
   renderTrackTexts();
   applyMasterVolume();
   updateAbUi();
@@ -1365,7 +1289,6 @@ function bindEvents() {
     b.addEventListener('click', () => applyEqPreset(b.dataset.preset));
   });
 
-  $('demoBtn').addEventListener('click', toggleDemoBeat);
   $('searchBtn').addEventListener('click', searchSongs);
   volIconBtn.addEventListener('click', toggleMuteMaster);
 
