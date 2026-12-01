@@ -6,11 +6,16 @@
     tr: {
       'meta.title': 'VibeEQ — Müzik DNA & Cihaza Özel Ekolayzır',
       'meta.desc': 'Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.',
-      'h1': 'Cihaz & Dinleme Profili Ekolayzırı',
-      'lead': 'Kullandığın kulaklık, telefon, araç veya hoparlör modelini seç; en çok dinlediğin 5 parçayı ekleyip akustik ayarını oluştur.',
+      'h1': 'Cihazın + 5 şarkın = senin sesin.',
+      'lead': 'Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.',
       'lang.switch': 'English',
+      'hero.cta': 'Kartını oluştur',
+      'hero.note': 'Hesap yok, ücretsiz, verin tarayıcında kalır.',
+      'nav.label': 'Adımlar',
+      'nav.device': 'Cihaz', 'nav.music': 'Müzik', 'nav.eq': 'EQ', 'nav.listen': 'Dinle',
 
-      'dev.title': '1. Cihaz & Marka Seç',
+      'dev.title': 'Cihazını seç',
+      'dev.desc': 'Ölçüm rozetli cihazlar gerçek ölçüme dayanır. Bulamazsan kendi cihazını tanımla.',
       'dev.count': '{n} Cihaz Listeleniyor',
       'dev.search': 'Marka veya model ara (Örn: AirPods, Sony, BMW, iPhone, JBL)...',
       'dev.none': 'Eşleşen marka/model bulunamadı. Aşağıdan kendi cihazını tanımlayabilirsin.',
@@ -28,7 +33,8 @@
       'custom.char': 'Senin tanımladığın cihaz',
       'custom.added': 'Cihaz eklendi.',
 
-      'song.title': '2. Favori Şarkılarını Seç',
+      'song.title': 'Müzik zevkini ekle',
+      'song.desc': '5 şarkı yeter. Türlerin karışımı Müzik DNA\'nı çıkarır. Liste yapıştırarak ya da ListenBrainz ile de ekleyebilirsin.',
       'song.example': 'Örnek Ekle',
       'song.import': 'İçe Aktar',
       'song.placeholder': 'Şarkı veya sanatçı yazmaya başla (Örn: Tarkan, Weeknd, Daft Punk)...',
@@ -51,6 +57,9 @@
       'dna.mixed': '{g} Ağırlıklı Karma DNA',
       'dna.single': '{g} DNA',
 
+      'eq.title': 'EQ\'nu ayarla',
+      'eq.desc': 'Noktaları sürükleyerek eğriyi değiştir. Spotify, YouTube Music ve Apple Music için hazır değerleri kopyala.',
+      'eq.dragHint': 'Noktaları yukarı ya da aşağı sürükle. Klavyeyle: Tab ve ok tuşları.',
       'eq.note': 'Cihazının akustik karakterine ve müzik DNA\'na göre optimize edildi.',
       'eq.refresh': 'Profili Yenile',
       'eq.on': 'EQ: AÇIK',
@@ -112,7 +121,8 @@
       'prof.restored': 'Son ayarların geri yüklendi.',
       'link.loaded': 'Paylaşılan profil yüklendi.',
 
-      'test.title': '3. Oluşturulan Profili Canlı Test Et',
+      'test.title': 'Kulağınla dene',
+      'test.desc': 'Şarkı ara, kendi dosyanı bırak ya da demo ritmi çal. EQ\'yu aç kapat, iki ayarı A ve B ile karşılaştır.',
       'test.demo': 'Canlı Demo Ritim Çal',
       'test.demoStop': '⏹ Demo Ritmi Durdur',
       'test.searchPh': 'Test etmek için şarkı ara (Örn: Tarkan, Weeknd)...',
@@ -170,17 +180,35 @@
       'foot.autoeq': 'Ölçüm rozetli cihazlar, AutoEq projesinin (MIT) oratory1990, crinacle, HypetheSonics ve Rtings ölçümlerinden türetilmiş, yumuşatılmış düzeltmelere dayanır.',
 
       'measured.badge': 'Ölçüm',
-      'measured.tip': 'Ölçüme dayalı profil'
+      'measured.tip': 'Ölçüme dayalı profil',
+
+      'card.label': 'Canlı paylaşım kartı',
+      'card.noSongs': 'Şarkı ekledikçe burada görünür.',
+      'card.download': 'Kartı indir',
+      'card.tagline': 'Cihazın + 5 şarkın = senin sesin',
+
+      'age.title': 'VibeEQ 16 yaş ve üzeri içindir.',
+      'age.body': 'Devam etmek için 16 yaşında ya da daha büyük olduğunu onayla. Cevabın yalnızca bu tarayıcıda saklanır.',
+      'age.yes': '16 yaşında ya da büyüğüm',
+      'age.no': '16 yaşından küçüğüm',
+      'age.blocked': 'VibeEQ\'yu kullanmak için en az 16 yaşında olmalısın. Anlayışın için teşekkürler.',
+      'age.back': 'Geri dön',
+      'foot.age': 'VibeEQ 16 yaş ve üzeri kullanıcılar içindir.'
     },
 
     en: {
       'meta.title': 'VibeEQ — Music DNA & Device-Aware Equalizer',
       'meta.desc': 'Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.',
-      'h1': 'Device & Listening Profile Equalizer',
-      'lead': 'Pick your headphones, phone, car or speaker, add the 5 songs you play most, and build your own sound setting.',
+      'h1': 'Your device + 5 songs = your sound.',
+      'lead': 'Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.',
       'lang.switch': 'Türkçe',
+      'hero.cta': 'Build your card',
+      'hero.note': 'No account, free, your data stays in your browser.',
+      'nav.label': 'Steps',
+      'nav.device': 'Device', 'nav.music': 'Music', 'nav.eq': 'EQ', 'nav.listen': 'Listen',
 
-      'dev.title': '1. Pick your device',
+      'dev.title': 'Pick your device',
+      'dev.desc': 'Devices with a Measured badge are based on real measurements. Can\'t find yours? Define your own.',
       'dev.count': '{n} devices listed',
       'dev.search': 'Search brand or model (e.g. AirPods, Sony, BMW, iPhone, JBL)...',
       'dev.none': 'No matching brand/model. You can define your own device below.',
@@ -198,7 +226,8 @@
       'custom.char': 'Device you described',
       'custom.added': 'Device added.',
 
-      'song.title': '2. Pick your favorite songs',
+      'song.title': 'Add your taste',
+      'song.desc': '5 songs is all it takes. Your genre mix becomes your Music DNA. You can also paste a list or import from ListenBrainz.',
       'song.example': 'Add Examples',
       'song.import': 'Import',
       'song.placeholder': 'Start typing a song or artist (e.g. Tarkan, Weeknd, Daft Punk)...',
@@ -221,6 +250,9 @@
       'dna.mixed': '{g}-leaning Mixed DNA',
       'dna.single': '{g} DNA',
 
+      'eq.title': 'Tune your EQ',
+      'eq.desc': 'Drag the points to reshape the curve. Copy ready-made values for Spotify, YouTube Music and Apple Music.',
+      'eq.dragHint': 'Drag the points up or down. Keyboard: Tab and the arrow keys.',
       'eq.note': 'Optimized for your device\'s sound character and your Music DNA.',
       'eq.refresh': 'Reset to My Profile',
       'eq.on': 'EQ: ON',
@@ -282,7 +314,8 @@
       'prof.restored': 'Your last settings were restored.',
       'link.loaded': 'Shared profile loaded.',
 
-      'test.title': '3. Test your profile live',
+      'test.title': 'Hear it',
+      'test.desc': 'Search a song, drop your own file or play the demo beat. Toggle the EQ and compare two settings with A and B.',
       'test.demo': 'Play Live Demo Beat',
       'test.demoStop': '⏹ Stop Demo Beat',
       'test.searchPh': 'Search a song to test (e.g. Tarkan, Weeknd)...',
@@ -340,7 +373,20 @@
       'foot.autoeq': 'Devices marked Measured use smoothed corrections derived from the AutoEq project (MIT), based on oratory1990, crinacle, HypetheSonics and Rtings measurements.',
 
       'measured.badge': 'Measured',
-      'measured.tip': 'Based on measurements'
+      'measured.tip': 'Based on measurements',
+
+      'card.label': 'Live share card',
+      'card.noSongs': 'Your songs show up here as you add them.',
+      'card.download': 'Download card',
+      'card.tagline': 'Your device + 5 songs = your sound',
+
+      'age.title': 'VibeEQ is for ages 16 and up.',
+      'age.body': 'Confirm that you are 16 or older to continue. Your answer is stored only in this browser.',
+      'age.yes': "I'm 16 or older",
+      'age.no': "I'm under 16",
+      'age.blocked': 'You need to be at least 16 to use VibeEQ. Thanks for understanding.',
+      'age.back': 'Go back',
+      'foot.age': 'VibeEQ is intended for users aged 16 and over.'
     }
   };
 
@@ -375,6 +421,7 @@
     scope.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     scope.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     scope.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+    scope.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     document.documentElement.lang = lang;
     document.title = t('meta.title');
     const md = document.querySelector('meta[name="description"]');

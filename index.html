@@ -5,41 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VibeEQ — Müzik DNA & Cihaza Özel Ekolayzır</title>
   <meta name="description" content="Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.">
-  <meta name="theme-color" content="#0C0D10">
+  <meta name="theme-color" content="#5B2BFF">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VibeEQ — Music DNA & Device-Aware Equalizer">
-  <meta property="og:description" content="Your device + your 5 favorite songs = your EQ. Free, no account. / Cihazın + 5 şarkın = sana özel ekolayzır.">
+  <meta property="og:description" content="Your device + your 5 favorite songs = your sound. Free, no account. / Cihazın + 5 şarkın = senin sesin.">
   <meta property="og:image" content="https://fayudan.github.io/vibeqq/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://fayudan.github.io/vibeqq/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <div class="container">
-    <header>
-      <div class="header-top">
-        <div class="badge">VibeEQ / Acoustic Lab</div>
-        <button class="lang-btn" id="langBtn" type="button" data-i18n="lang.switch" aria-label="Language">English</button>
-      </div>
-      <h1 data-i18n="h1">Cihaz & Dinleme Profili Ekolayzırı</h1>
-      <p data-i18n="lead">Kullandığın kulaklık, telefon, araç veya hoparlör modelini seç; en çok dinlediğin 5 parçayı ekleyip akustik ayarını oluştur.</p>
-    </header>
+  <header class="site-header">
+    <div class="header-top">
+      <a class="logo" href="#top" aria-label="VibeEQ">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="2.5" fill="#E8FF5A"/><rect x="10" y="4" width="5" height="22" rx="2.5" fill="#FF5CA8"/><rect x="18" y="9" width="5" height="17" rx="2.5" fill="#FF7A1A"/><rect x="26" y="15" width="3" height="11" rx="1.5" fill="#B8F2FF"/></svg>
+        <span class="badge">vibeeq</span>
+      </a>
+      <nav class="step-nav" data-i18n-aria="nav.label" aria-label="Adımlar">
+        <a href="#cihaz" data-i18n="nav.device">Cihaz</a>
+        <a href="#muzik" data-i18n="nav.music">Müzik</a>
+        <a href="#eq" data-i18n="nav.eq">EQ</a>
+        <a href="#dinle" data-i18n="nav.listen">Dinle</a>
+      </nav>
+      <button class="lang-btn" id="langBtn" type="button" data-i18n="lang.switch" aria-label="Language">English</button>
+    </div>
+  </header>
 
-    <!-- ÜST PANEL: Cihaz Seçimi + 5 Şarkılık Müzik Profili -->
-    <div class="top-grid">
+  <main class="flow" id="top">
 
-      <!-- 1. Cihaz Veritabanı -->
-      <section class="card" aria-labelledby="devTitle">
-        <div class="section-head">
-          <span class="section-title" id="devTitle" data-i18n="dev.title">1. Cihaz & Marka Seç</span>
-          <span class="section-sub" id="deviceCountLabel"></span>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 data-i18n="h1">Cihazın + 5 şarkın = senin sesin.</h1>
+        <p class="hero-lead" data-i18n="lead">Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.</p>
+        <div class="hero-actions">
+          <a class="btn-hero" href="#cihaz" data-i18n="hero.cta">Kartını oluştur</a>
         </div>
+        <p class="hero-note" data-i18n="hero.note">Hesap yok, ücretsiz, verin tarayıcında kalır.</p>
+      </div>
+    </section>
 
+    <!-- 1. Cihaz -->
+    <section class="step step-device" id="cihaz" aria-labelledby="devTitle">
+      <div class="step-intro">
+        <div class="step-num" aria-hidden="true">1</div>
+        <h2 class="section-title" id="devTitle" data-i18n="dev.title">Cihazını seç</h2>
+        <p class="step-desc" data-i18n="dev.desc"></p>
+        <span class="section-sub" id="deviceCountLabel"></span>
+      </div>
+
+      <div class="step-body">
         <div class="cat-tabs" id="catTabs">
           <button class="cat-tab active" data-cat="all" data-i18n="cat.all">Tümü</button>
           <button class="cat-tab" data-cat="headphone" data-i18n="cat.headphone">Kulaklık</button>
@@ -76,21 +98,27 @@
             <button class="btn-primary" id="customAddBtn" type="button" data-i18n="custom.add">Cihazı Ekle</button>
           </div>
         </details>
-      </section>
+      </div>
+    </section>
 
-      <!-- 2. En Çok Dinlenen 5 Şarkı -->
-      <section class="card" aria-labelledby="songTitle">
-        <div class="section-head">
-          <span class="section-title"><span id="songTitle" data-i18n="song.title">2. Favori Şarkılarını Seç</span> <span id="songCountBadge" class="count-badge">(0/5)</span></span>
+    <!-- 2. Müzik -->
+    <section class="step step-music" id="muzik" aria-labelledby="songTitle">
+      <div class="step-intro">
+        <div class="step-num" aria-hidden="true">2</div>
+        <h2 class="section-title"><span id="songTitle" data-i18n="song.title">Müzik zevkini ekle</span> <span id="songCountBadge" class="count-badge">(0/5)</span></h2>
+        <p class="step-desc" data-i18n="song.desc"></p>
+      </div>
+
+      <div class="step-body">
+        <div class="song-search-row">
+          <div class="autocomplete-wrap" id="autocompleteWrap">
+            <input type="text" class="song-search-input" id="dnaSongInput" data-i18n-ph="song.placeholder" placeholder="Şarkı veya sanatçı yazmaya başla..." autocomplete="off">
+            <div class="autocomplete-dropdown" id="acDropdown"></div>
+          </div>
           <span class="head-actions">
-            <button class="btn-ghost btn-small" type="button" id="importBtn" data-i18n="song.import">İçe Aktar</button>
-            <button class="btn-ghost btn-small" type="button" id="exampleBtn" data-i18n="song.example">Örnek Ekle</button>
+            <button class="btn-ghost" type="button" id="importBtn" data-i18n="song.import">İçe Aktar</button>
+            <button class="btn-ghost" type="button" id="exampleBtn" data-i18n="song.example">Örnek Ekle</button>
           </span>
-        </div>
-
-        <div class="autocomplete-wrap" id="autocompleteWrap">
-          <input type="text" class="song-search-input" id="dnaSongInput" data-i18n-ph="song.placeholder" placeholder="Şarkı veya sanatçı yazmaya başla..." autocomplete="off">
-          <div class="autocomplete-dropdown" id="acDropdown"></div>
         </div>
 
         <div class="selected-songs-list" id="selectedSongsList"></div>
@@ -108,129 +136,168 @@
           <div class="dna-bars" id="dnaBars"></div>
           <div class="dna-tags" id="dnaTags"></div>
         </div>
-      </section>
-    </div>
-
-    <!-- ORTA PANEL: Akıllı Ekolayzır -->
-    <section class="card" aria-live="polite">
-      <div class="eq-header">
-        <div class="eq-summary">
-          <h2 id="profileTitle"></h2>
-          <p id="profileNote"></p>
-        </div>
-        <div class="eq-header-actions">
-          <button class="btn-toggle" id="bypassBtn" type="button">EQ: AÇIK</button>
-          <button class="btn-ghost" id="refreshBtn" type="button" data-i18n="eq.refresh">Profili Yenile</button>
-        </div>
-      </div>
-
-      <div class="platform-bar">
-        <div class="platform-tabs" id="platformTabs">
-          <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify (6 Bant)</button>
-          <button class="platform-btn" data-platform="ytmusic" data-i18n="plat.ytmusic">YouTube Music / Android EQ (5 Bant)</button>
-          <button class="platform-btn" data-platform="apple" data-i18n="plat.apple">Apple Music (Mac 10 Bant / iOS)</button>
-        </div>
-        <span class="platform-path" id="platformPath"></span>
-      </div>
-
-      <div class="eq-presets" id="eqPresets">
-        <button class="eq-preset-btn active" data-preset="auto" data-i18n="preset.auto">Senin Profilin</button>
-        <button class="eq-preset-btn" data-preset="balanced" data-i18n="preset.balanced">Dengeli (Flat)</button>
-        <button class="eq-preset-btn" data-preset="bass" data-i18n="preset.bass">Yüksek Bas</button>
-        <button class="eq-preset-btn" data-preset="vocal" data-i18n="preset.vocal">Net Vokal</button>
-        <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Kristal Tiz & Sahne</button>
-        <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Gece Modu</button>
-      </div>
-
-      <div class="eq-grid" id="eqGrid"></div>
-
-      <div class="recipe-box">
-        <div class="recipe-info">
-          <strong id="recipeHeading"></strong>
-          <div class="recipe-values" id="recipeText"></div>
-          <div class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></div>
-        </div>
-        <button class="btn-ghost" id="copyBtn" type="button" data-i18n="recipe.copy">Ayarları Kopyala</button>
-      </div>
-
-      <div class="action-row">
-        <button class="btn-primary" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
-        <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
-        <button class="btn-ghost" id="shareCardBtn" type="button" data-i18n="act.card">Paylaşım Kartı</button>
       </div>
     </section>
 
-    <!-- KAYITLI PROFİLLER -->
-    <section class="card" id="profilesCard" aria-labelledby="profTitle">
-      <div class="section-head">
-        <span class="section-title" id="profTitle" data-i18n="prof.title">Profillerim</span>
-        <span class="section-sub" data-i18n="prof.sub">Bu tarayıcıda saklanır, hesap gerekmez.</span>
-      </div>
-      <div class="profile-save">
-        <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profil adı" maxlength="40">
-        <button class="btn-accent" id="profileSaveBtn" type="button" data-i18n="prof.save">Kaydet</button>
-      </div>
-      <div class="profile-list" id="profileList"></div>
-    </section>
-
-    <!-- ALT PANEL: Canlı Test Alanı -->
-    <section class="card" aria-labelledby="testTitle">
-      <div class="section-head">
-        <span class="section-title" id="testTitle" data-i18n="test.title">3. Oluşturulan Profili Canlı Test Et</span>
-        <button class="btn-ghost" id="demoBtn" type="button" data-i18n="test.demo">Canlı Demo Ritim Çal</button>
+    <!-- 3. EQ -->
+    <section class="step step-eq" id="eq" aria-labelledby="eqTitle">
+      <div class="step-intro">
+        <div class="step-num" aria-hidden="true">3</div>
+        <h2 class="section-title" id="eqTitle" data-i18n="eq.title">EQ'nu ayarla</h2>
+        <p class="step-desc" data-i18n="eq.desc"></p>
       </div>
 
-      <div class="test-sources">
-        <div class="search-box">
-          <input type="text" class="text-input" id="searchInput" data-i18n-ph="test.searchPh" placeholder="Test etmek için şarkı ara..." autocomplete="off">
-          <button class="btn-accent" id="searchBtn" type="button" data-i18n="test.search">Ara</button>
-        </div>
-        <div class="dropzone-mini" id="dropzone" role="button" tabindex="0">
-          <input type="file" id="fileInput" accept="audio/*" style="display:none">
-          <span data-i18n="test.drop">Kendi MP3/WAV dosyanı seç veya sürükle</span>
-        </div>
-      </div>
-
-      <div class="search-results" id="searchResults" style="display:none;"></div>
-
-      <div class="player-bar">
-        <button class="btn-play" id="playBtn" type="button" disabled aria-label="Play / Pause">▶</button>
-        <div class="player-meta">
-          <div class="player-title" id="trackTitle"></div>
-          <div class="player-sub" id="trackStatus"></div>
-        </div>
-        <div class="volume-control">
-          <button class="vol-icon-btn" id="volIconBtn" type="button" data-i18n-title="test.muteTitle">SES</button>
-          <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
-          <span class="vol-pct" id="volPct">80%</span>
-        </div>
-      </div>
-
-      <div class="visualizer-mini"><canvas id="visualizer"></canvas></div>
-
-      <div class="ab-bar" id="abBar">
-        <div class="ab-head">
-          <strong data-i18n="ab.title">A/B Karşılaştırma</strong>
-          <span class="ab-hint" data-i18n="ab.hint"></span>
-        </div>
-        <div class="ab-controls">
-          <div class="ab-toggle" role="group" aria-label="A/B">
-            <button type="button" class="ab-slot" id="abSlotA" data-slot="A"><b>A</b><small id="abLabelA"></small></button>
-            <button type="button" class="ab-slot" id="abSlotB" data-slot="B"><b>B</b><small id="abLabelB"></small></button>
+      <div class="step-body" aria-live="polite">
+        <div class="eq-header">
+          <div class="eq-summary">
+            <h3 id="profileTitle"></h3>
+            <p id="profileNote"></p>
           </div>
-          <button type="button" class="btn-ghost btn-small" id="abSaveA" data-i18n="ab.saveA">Mevcudu A'ya kaydet</button>
-          <button type="button" class="btn-ghost btn-small" id="abSaveB" data-i18n="ab.saveB">Mevcudu B'ye kaydet</button>
+          <div class="eq-header-actions">
+            <button class="btn-toggle" id="bypassBtn" type="button">EQ: AÇIK</button>
+            <button class="btn-ghost" id="refreshBtn" type="button" data-i18n="eq.refresh">Profili Yenile</button>
+          </div>
+        </div>
+
+        <div class="platform-bar">
+          <div class="platform-tabs" id="platformTabs">
+            <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify (6 Bant)</button>
+            <button class="platform-btn" data-platform="ytmusic" data-i18n="plat.ytmusic">YouTube Music / Android EQ (5 Bant)</button>
+            <button class="platform-btn" data-platform="apple" data-i18n="plat.apple">Apple Music (Mac 10 Bant / iOS)</button>
+          </div>
+          <span class="platform-path" id="platformPath"></span>
+        </div>
+
+        <div class="eq-stage">
+          <svg class="eq-curve" id="eqCurve" aria-hidden="true"></svg>
+          <div class="eq-grid" id="eqGrid"></div>
+          <p class="eq-drag-hint" data-i18n="eq.dragHint"></p>
+        </div>
+
+        <div class="eq-presets" id="eqPresets">
+          <button class="eq-preset-btn active" data-preset="auto" data-i18n="preset.auto">Senin Profilin</button>
+          <button class="eq-preset-btn" data-preset="balanced" data-i18n="preset.balanced">Dengeli (Flat)</button>
+          <button class="eq-preset-btn" data-preset="bass" data-i18n="preset.bass">Yüksek Bas</button>
+          <button class="eq-preset-btn" data-preset="vocal" data-i18n="preset.vocal">Net Vokal</button>
+          <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Kristal Tiz & Sahne</button>
+          <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Gece Modu</button>
+        </div>
+
+        <div class="recipe-box">
+          <div class="recipe-info">
+            <strong id="recipeHeading"></strong>
+            <div class="recipe-values" id="recipeText"></div>
+            <div class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></div>
+          </div>
+          <button class="btn-ghost" id="copyBtn" type="button" data-i18n="recipe.copy">Ayarları Kopyala</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary" id="shareCardBtn" type="button" data-i18n="act.card">Paylaşım Kartı</button>
+          <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
+          <button class="btn-ghost" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
+        </div>
+
+        <!-- Kayıtlı profiller -->
+        <div class="profiles" id="profilesCard" aria-labelledby="profTitle">
+          <div class="section-head">
+            <h3 class="profiles-title" id="profTitle" data-i18n="prof.title">Profillerim</h3>
+            <span class="section-sub" data-i18n="prof.sub">Bu tarayıcıda saklanır, hesap gerekmez.</span>
+          </div>
+          <div class="profile-save">
+            <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profil adı" maxlength="40">
+            <button class="btn-accent" id="profileSaveBtn" type="button" data-i18n="prof.save">Kaydet</button>
+          </div>
+          <div class="profile-list" id="profileList"></div>
         </div>
       </div>
     </section>
 
-    <footer class="site-footer">
+    <!-- Canlı paylaşım kartı: masaüstünde sağda yapışkan, mobilde 3. adımın altında -->
+    <aside class="live-card-rail" data-i18n-aria="card.label" aria-label="Canlı paylaşım kartı">
+      <div class="live-card-sticky">
+        <div class="live-card" id="liveCard">
+          <div class="lc-device" id="lcDevice"></div>
+          <div class="lc-dna" id="lcDna"></div>
+          <div class="lc-bars" id="lcBars"></div>
+          <div class="lc-tags" id="lcTags"></div>
+          <svg class="lc-curve" id="lcCurve" viewBox="0 0 300 110" aria-hidden="true"></svg>
+          <div class="lc-platform" id="lcPlatform"></div>
+          <ol class="lc-songs" id="lcSongs"></ol>
+          <div class="lc-foot" id="lcFoot"></div>
+        </div>
+        <button class="btn-card" id="liveCardBtn" type="button" data-i18n="card.download">Kartı indir</button>
+      </div>
+    </aside>
+
+    <!-- 4. Dinle -->
+    <section class="step step-listen" id="dinle" aria-labelledby="testTitle">
+      <div class="step-intro">
+        <div class="step-num" aria-hidden="true">4</div>
+        <h2 class="section-title" id="testTitle" data-i18n="test.title">Kulağınla dene</h2>
+        <p class="step-desc" data-i18n="test.desc"></p>
+      </div>
+
+      <div class="step-body">
+        <div class="test-sources">
+          <div class="search-box">
+            <input type="text" class="text-input" id="searchInput" data-i18n-ph="test.searchPh" placeholder="Test etmek için şarkı ara..." autocomplete="off">
+            <button class="btn-accent" id="searchBtn" type="button" data-i18n="test.search">Ara</button>
+          </div>
+          <div class="dropzone-mini" id="dropzone" role="button" tabindex="0">
+            <input type="file" id="fileInput" accept="audio/*" style="display:none">
+            <span data-i18n="test.drop">Kendi MP3/WAV dosyanı seç veya sürükle</span>
+          </div>
+        </div>
+
+        <div class="search-results" id="searchResults" style="display:none;"></div>
+
+        <div class="player-bar">
+          <button class="btn-play" id="playBtn" type="button" disabled aria-label="Play / Pause">▶</button>
+          <div class="player-meta">
+            <div class="player-title" id="trackTitle"></div>
+            <div class="player-sub" id="trackStatus"></div>
+          </div>
+          <div class="volume-control">
+            <button class="vol-icon-btn" id="volIconBtn" type="button" data-i18n-title="test.muteTitle">SES</button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
+            <span class="vol-pct" id="volPct">80%</span>
+          </div>
+        </div>
+
+        <div class="visualizer-mini"><canvas id="visualizer"></canvas></div>
+
+        <div class="demo-row">
+          <button class="btn-ghost" id="demoBtn" type="button" data-i18n="test.demo">Canlı Demo Ritim Çal</button>
+        </div>
+
+        <div class="ab-bar" id="abBar">
+          <div class="ab-head">
+            <strong data-i18n="ab.title">A/B Karşılaştırma</strong>
+            <span class="ab-hint" data-i18n="ab.hint"></span>
+          </div>
+          <div class="ab-controls">
+            <div class="ab-toggle" role="group" aria-label="A/B">
+              <button type="button" class="ab-slot" id="abSlotA" data-slot="A"><b>A</b><small id="abLabelA"></small></button>
+              <button type="button" class="ab-slot" id="abSlotB" data-slot="B"><b>B</b><small id="abLabelB"></small></button>
+            </div>
+            <button type="button" class="btn-ghost btn-small" id="abSaveA" data-i18n="ab.saveA">Mevcudu A'ya kaydet</button>
+            <button type="button" class="btn-ghost btn-small" id="abSaveB" data-i18n="ab.saveB">Mevcudu B'ye kaydet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
       <p data-i18n="foot.privacy"></p>
       <p data-i18n="foot.accuracy"></p>
       <p data-i18n="foot.notAffiliated"></p>
+      <p data-i18n="foot.age"></p>
       <p><span id="autoeqNote" data-i18n="foot.autoeq" hidden></span><span id="autoeqSep" hidden> <a href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noopener">AutoEq</a> · </span><a href="https://github.com/fayudan/vibeqq" target="_blank" rel="noopener" data-i18n="foot.source">Açık kaynak — GitHub</a></p>
-    </footer>
-  </div>
+    </div>
+  </footer>
 
   <!-- Şarkı içe aktarma penceresi -->
   <dialog id="importDialog" class="import-dialog">
@@ -267,6 +334,27 @@
     <div class="import-status" id="importStatus" role="status"></div>
   </dialog>
 
+  <!-- 16 yaş onayı (ilk girişte) -->
+  <dialog id="ageGate" class="age-gate" aria-labelledby="ageTitle">
+    <button type="button" class="age-lang" id="ageLang" data-i18n="lang.switch">English</button>
+    <div id="ageAsk">
+      <div class="age-num" aria-hidden="true">16+</div>
+      <h2 id="ageTitle" data-i18n="age.title">VibeEQ 16 yaş ve üzeri içindir.</h2>
+      <p data-i18n="age.body"></p>
+      <div class="age-actions">
+        <button type="button" class="btn-primary" id="ageYes" data-i18n="age.yes">16 yaşında ya da büyüğüm</button>
+        <button type="button" class="btn-ghost" id="ageNo" data-i18n="age.no">16 yaşından küçüğüm</button>
+      </div>
+    </div>
+    <div id="ageBlocked" hidden>
+      <div class="age-num" aria-hidden="true">16+</div>
+      <p class="age-blocked-text" data-i18n="age.blocked"></p>
+      <div class="age-actions">
+        <button type="button" class="btn-ghost" id="ageBack" data-i18n="age.back">Geri dön</button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
@@ -278,5 +366,6 @@
   <script src="js/share.js"></script>
   <script src="js/import.js"></script>
   <script src="js/boot.js"></script>
+  <script src="js/age.js"></script>
 </body>
 </html>
