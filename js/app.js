@@ -1,0 +1,1228 @@
+// VibeEQ — çekirdek: cihaz listesi, Müzik DNA, EQ motoru, canlı test, A/B.
+// Kaydetme (storage.js), paylaşma (share.js) ve içe aktarma (import.js) bu dosyadaki
+// captureState() / restoreState() ve yardımcıları kullanır.
+
+// ==========================================
+// 0. Yardımcılar
+// ==========================================
+// Cihaz/tür/hazır ayar eğrilerinin tanımlandığı 5 referans frekans.
+// Platform bantlarına (5 / 6 / 10) logaritmik ara değerleme ile dönüştürülür.
+const FREQUENCIES = [60, 230, 910, 3600, 14000];
+
+const $ = (id) => document.getElementById(id);
+
+// innerHTML'e giden kullanıcı / API metinleri için kaçış
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+function round05(v) { return Math.round(v * 2) / 2; }
+function formatDb(val) {
+  const r = round05(val);
+  return (r > 0 ? '+' : '') + r + ' dB';
+}
+
+function toast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ==========================================
+// 1. Durum
+// ==========================================
+let customDevices = [];            // kullanıcının tanımladığı cihazlar (storage.js kaydeder)
+let selectedDevice = DEVICES_DB[0];
+let currentCat = 'all';
+let selectedSongs = [];            // { id, title, artist, artwork, genreKey }
+let dnaState = null;               // { genres: [{key, pct}], total }
+let userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5]; // Başlangıç dengeli profil
+let isBypassed = false;
+let currentGains = [0, 0, 0, 0, 0];
+let currentPlatform = 'spotify';
+let activePresetKey = 'auto';      // 'auto' | hazır ayar anahtarı | '' (elle ince ayar)
+let lastShift = 0;
+let abSlots = { A: null, B: null };
+let abActive = null;
+
+// Ölçüme dayalı verisi olan cihazların ofsetlerini güncelle (data/measured.js)
+function applyMeasured() {
+  let n = 0;
+  if (typeof MEASURED !== 'undefined') {
+    DEVICES_DB.forEach(dv => {
+      const m = MEASURED[dv.id];
+      if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) { dv.offsets = m.o; dv.measured = m.src || 'AutoEq'; n++; }
+    });
+  }
+  // Alt bilgideki AutoEq notu yalnızca gerçekten ölçüme dayalı cihaz varsa görünür
+  $('autoeqNote').hidden = n === 0;
+  $('autoeqSep').hidden = n === 0;
+}
+
+function getAllDevices() { return DEVICES_DB.concat(customDevices); }
+function deviceName(d) { return `${pick(d, 'brand')} ${pick(d, 'model')}`.trim(); }
+function deviceChar(d) { return d.custom ? t('custom.char') : pick(d, 'char'); }
+function genreName(key) { return pick(GENRE_OFFSETS[key] || GENRE_OFFSETS.pop, 'name'); }
+
+// ==========================================
+// 2. Cihaz Listesi Render & Filtreleme
+// ==========================================
+const deviceListEl = $('deviceList');
+const brandSearchEl = $('brandSearch');
+
+function renderDevices() {
+  const q = brandSearchEl.value.toLowerCase().trim();
+  const filtered = getAllDevices().filter(d => {
+    const matchCat = currentCat === 'all' || d.cat === currentCat;
+    const hay = `${d.brand} ${d.brandEn || ''} ${d.model} ${d.modelEn || ''} ${d.char || ''} ${d.charEn || ''}`.toLowerCase();
+    return matchCat && (!q || hay.includes(q));
+  });
+
+  $('deviceCountLabel').textContent = t('dev.count', { n: filtered.length });
+  deviceListEl.innerHTML = '';
+
+  if (!filtered.length) {
+    const none = document.createElement('div');
+    none.className = 'device-none';
+    none.textContent = t('dev.none');
+    deviceListEl.appendChild(none);
+    return;
+  }
+
+  filtered.forEach(d => {
+    const wrap = document.createElement('div');
+    wrap.className = 'device-wrap';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'device-item' + (d.id === selectedDevice.id ? ' active' : '');
+    btn.setAttribute('aria-pressed', d.id === selectedDevice.id ? 'true' : 'false');
+    const badges = (d.measured ? `<span class="device-badge" title="${escapeHtml(t('measured.tip'))}">${escapeHtml(t('measured.badge'))}</span>` : '')
+      + (d.custom ? `<span class="device-badge custom">${escapeHtml(t('custom.tag'))}</span>` : '');
+    btn.innerHTML = `
+      <span class="device-brand">${escapeHtml(pick(d, 'brand'))}${badges}</span>
+      <span class="device-model">${escapeHtml(pick(d, 'model'))}</span>
+      <span class="device-char">${escapeHtml(deviceChar(d))}</span>
+    `;
+    btn.addEventListener('click', () => { selectDevice(d); });
+    wrap.appendChild(btn);
+
+    if (d.custom) {
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'device-remove';
+      rm.textContent = '×';
+      rm.title = t('custom.remove');
+      rm.setAttribute('aria-label', t('custom.remove'));
+      rm.addEventListener('click', (e) => { e.stopPropagation(); removeCustomDevice(d.id); });
+      wrap.appendChild(rm);
+    }
+    deviceListEl.appendChild(wrap);
+  });
+}
+
+function selectDevice(d) {
+  selectedDevice = d;
+  renderDevices();
+  recalculateEQ();
+  if (typeof onStateChanged === 'function') onStateChanged();
+}
+
+function removeCustomDevice(id) {
+  customDevices = customDevices.filter(d => d.id !== id);
+  if (selectedDevice.id === id) selectedDevice = DEVICES_DB[0];
+  if (typeof saveCustomDevices === 'function') saveCustomDevices();
+  renderDevices();
+  recalculateEQ();
+}
+
+// --- Özel cihaz: kullanıcı "şu bölgeyi fazla/az veriyor" der, biz tersini hesaplarız ---
+const GENERIC_BY_CAT = { headphone: 'generic_hp', car: 'generic_car', phone: 'generic_phone', speaker: 'generic_bt_spk', laptop: 'generic_laptop' };
+
+function buildCustomDevice(name, cat, bass, mid, treble) {
+  const base = (DEVICES_DB.find(x => x.id === GENERIC_BY_CAT[cat]) || DEVICES_DB[0]).offsets;
+  const offsets = [
+    base[0] - bass,
+    base[1] - bass * 0.4 - mid * 0.3,
+    base[2] - mid,
+    base[3] - treble * 0.8 - mid * 0.2,
+    base[4] - treble
+  ].map(v => clamp(round05(v), -9, 9));
+  const clean = (name || '').trim().slice(0, 40) || t('custom.defaultName');
+  const id = 'custom_' + Math.abs(hashStr(clean + cat + offsets.join(','))).toString(36);
+  return { id, cat, brand: '', model: clean, char: '', charEn: '', offsets, custom: true };
+}
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+function addCustomDevice(dev, select = true) {
+  const existing = customDevices.find(x => x.id === dev.id);
+  if (!existing) customDevices.push(dev);
+  if (typeof saveCustomDevices === 'function') saveCustomDevices();
+  if (select) selectDevice(existing || dev); else renderDevices();
+}
+
+function bindCustomDeviceForm() {
+  [['customBass', 'customBassOut'], ['customMid', 'customMidOut'], ['customTreble', 'customTrebleOut']].forEach(([i, o]) => {
+    const input = $(i), out = $(o);
+    const upd = () => { const v = parseFloat(input.value); out.textContent = (v > 0 ? '+' : '') + v; };
+    input.addEventListener('input', upd); upd();
+  });
+  $('customAddBtn').addEventListener('click', () => {
+    const dev = buildCustomDevice(
+      $('customName').value, $('customCat').value,
+      parseFloat($('customBass').value), parseFloat($('customMid').value), parseFloat($('customTreble').value)
+    );
+    addCustomDevice(dev, true);
+    $('customName').value = '';
+    $('customDevice').open = false;
+    toast(t('custom.added'));
+  });
+}
+
+// ==========================================
+// 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
+// ==========================================
+function searchItunesJSONP(term, limit = 6) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'itunes_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Timeout'));
+    }, 6000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function (data) {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function () {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Network error'));
+    };
+
+    script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=${limit}&callback=${cbName}`;
+    document.body.appendChild(script);
+  });
+}
+
+function mapItunesGenreToKey(rawGenre, text) {
+  const g = (rawGenre || '').toLowerCase();
+  const x = (text || '').toLowerCase();
+  if (g.includes('hip-hop') || g.includes('rap') || x.includes('travis') || x.includes('kendrick') || x.includes('ezhel') || x.includes('motive') || x.includes('sagopa') || x.includes('ceza')) return 'hiphop';
+  if (g.includes('rock') || g.includes('metal') || g.includes('alternative') || x.includes('arctic') || x.includes('duman') || x.includes('mor ve ötesi') || x.includes('metallica')) return 'rock';
+  if (g.includes('electronic') || g.includes('dance') || g.includes('house') || g.includes('techno') || x.includes('daft punk') || x.includes('fred again') || x.includes('tiesto')) return 'edm';
+  if (g.includes('jazz') || g.includes('acoustic') || g.includes('singer') || g.includes('folk') || x.includes('sezen') || x.includes('cem adrian')) return 'acoustic';
+  if (g.includes('classical') || g.includes('soundtrack') || x.includes('ludovico') || x.includes('mozart')) return 'classical';
+  return 'pop';
+}
+
+// iTunes sonucunu uygulamanın şarkı biçimine çevir
+function itunesToSong(item) {
+  const gKey = mapItunesGenreToKey(item.primaryGenreName, `${item.artistName} ${item.trackName}`);
+  return {
+    id: item.trackId || Date.now() + Math.random(),
+    title: item.trackName,
+    artist: item.artistName,
+    artwork: item.artworkUrl60 || item.artworkUrl100 || '',
+    genreKey: gKey
+  };
+}
+
+const dnaSongInput = $('dnaSongInput');
+const acDropdown = $('acDropdown');
+const selectedSongsList = $('selectedSongsList');
+let acTimer = null;
+let acFirst = null; // Enter ile seçilecek ilk öneri
+
+function closeAc() { acDropdown.classList.remove('open'); acFirst = null; }
+
+dnaSongInput.addEventListener('input', () => {
+  const q = dnaSongInput.value.trim();
+  clearTimeout(acTimer);
+
+  if (q.length < 2) { acDropdown.innerHTML = ''; closeAc(); return; }
+
+  acTimer = setTimeout(async () => {
+    acDropdown.classList.add('open');
+    acDropdown.innerHTML = `<div class="ac-note">${escapeHtml(t('song.searching'))}</div>`;
+
+    try {
+      const data = await searchItunesJSONP(q, 6);
+
+      if (!data.results || !data.results.length) {
+        renderManualOption(q, t('song.manual', { q }), t('song.notFound'));
+        return;
+      }
+
+      acDropdown.innerHTML = '';
+      acFirst = null;
+      data.results.forEach(item => {
+        const song = itunesToSong(item);
+        const pickIt = () => { addSongToDNA(song); dnaSongInput.value = ''; closeAc(); };
+        if (!acFirst) acFirst = pickIt;
+        const row = document.createElement('div');
+        row.className = 'ac-item';
+        row.innerHTML = `
+          <img src="${escapeHtml(song.artwork)}" alt="">
+          <div class="ac-meta">
+            <strong>${escapeHtml(song.title)}</strong>
+            <span>${escapeHtml(song.artist)}</span>
+          </div>
+          <span class="ac-genre">${escapeHtml(genreName(song.genreKey))}</span>
+        `;
+        row.addEventListener('click', pickIt);
+        acDropdown.appendChild(row);
+      });
+    } catch (err) {
+      renderManualOption(q, t('song.manualOffline', { q }), t('song.offline'));
+    }
+  }, 280);
+});
+
+dnaSongInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && acFirst) { e.preventDefault(); acFirst(); }
+  if (e.key === 'Escape') closeAc();
+});
+
+// Katalogda bulunamayan / çevrimdışı durumda "manuel ekle" satırı.
+// Metin textContent ile yazılır; tırnak içeren adlar da çalışır.
+function renderManualOption(text, label, sub) {
+  acDropdown.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'ac-item';
+  row.innerHTML = '<div class="ac-meta"><strong></strong><span></span></div><span class="ac-genre"></span>';
+  row.querySelector('strong').textContent = label;
+  row.querySelector('.ac-meta span').textContent = sub;
+  row.querySelector('.ac-genre').textContent = t('song.add');
+  const add = () => addManualSong(text);
+  acFirst = add;
+  row.addEventListener('click', add);
+  acDropdown.appendChild(row);
+}
+
+// Dışarı tıklayınca dropdown'ı kapat
+document.addEventListener('click', (e) => {
+  if (!$('autocompleteWrap').contains(e.target)) closeAc();
+});
+
+function addManualSong(text) {
+  addSongToDNA({
+    id: Date.now(),
+    title: text,
+    artist: '',
+    artwork: '',
+    genreKey: mapItunesGenreToKey('', text)
+  });
+  dnaSongInput.value = '';
+  closeAc();
+}
+
+// Şarkı ekler. Eklendiyse true döner.
+function addSongToDNA(song, opts = {}) {
+  if (selectedSongs.length >= 5) {
+    if (!opts.silent) toast(t('song.max'));
+    return false;
+  }
+  if (selectedSongs.some(s => s.title === song.title && s.artist === song.artist)) return false;
+  selectedSongs.push(song);
+  if (!opts.batch) { renderSelectedSongs(); updateDNAFromSelected(); }
+  return true;
+}
+
+function removeSong(idx) {
+  selectedSongs.splice(idx, 1);
+  renderSelectedSongs();
+  updateDNAFromSelected();
+}
+
+function renderSelectedSongs() {
+  $('songCountBadge').textContent = `(${selectedSongs.length}/5)`;
+  if (!selectedSongs.length) {
+    selectedSongsList.innerHTML = `<div class="empty-songs-hint">${escapeHtml(t('song.empty'))}</div>`;
+    return;
+  }
+
+  selectedSongsList.innerHTML = '';
+  selectedSongs.forEach((s, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'selected-song-chip';
+    const imgHtml = s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="">` : '<div class="chip-noimg">#</div>';
+    const artist = s.artist || t('song.manualArtist');
+    chip.innerHTML = `
+      ${imgHtml}
+      <div class="selected-song-info">
+        <strong>${idx + 1}. ${escapeHtml(s.title)}</strong>
+        <span>${escapeHtml(artist)} • ${escapeHtml(genreName(s.genreKey))}</span>
+      </div>
+      <button class="remove-song-btn" type="button" title="${escapeHtml(t('song.remove'))}" aria-label="${escapeHtml(t('song.remove'))}">×</button>
+    `;
+    chip.querySelector('.remove-song-btn').addEventListener('click', () => removeSong(idx));
+    selectedSongsList.appendChild(chip);
+  });
+}
+
+function fillExampleSongs() {
+  selectedSongs = [
+    { id: 1, title: 'Blinding Lights', artist: 'The Weeknd', artwork: '', genreKey: 'pop' },
+    { id: 2, title: 'FE!N', artist: 'Travis Scott', artwork: '', genreKey: 'hiphop' },
+    { id: 3, title: 'Instant Crush', artist: 'Daft Punk', artwork: '', genreKey: 'edm' },
+    { id: 4, title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', artwork: '', genreKey: 'rock' },
+    { id: 5, title: 'Kuzu Kuzu', artist: 'Tarkan', artwork: '', genreKey: 'pop' }
+  ];
+  renderSelectedSongs();
+  updateDNAFromSelected();
+}
+
+function clearSongs() {
+  selectedSongs = [];
+  renderSelectedSongs();
+  updateDNAFromSelected();
+}
+
+function dnaLabel() {
+  if (!dnaState || !dnaState.genres.length) return t('dna.balanced');
+  const top = genreName(dnaState.genres[0].key);
+  return dnaState.genres.length > 1 ? t('dna.mixed', { g: top }) : t('dna.single', { g: top });
+}
+
+function renderDNA() {
+  const dnaResult = $('dnaResult');
+  if (!dnaState || !dnaState.genres.length) { dnaResult.classList.remove('visible'); return; }
+
+  $('dnaHeadline').textContent = dnaLabel();
+  $('dnaMatchCount').textContent = t('dna.count', { n: dnaState.total });
+
+  $('dnaBars').innerHTML = dnaState.genres.map(g =>
+    `<div style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color};" title="${escapeHtml(genreName(g.key))} %${g.pct}"></div>`
+  ).join('');
+
+  $('dnaTags').innerHTML = dnaState.genres.map(g => {
+    const c = GENRE_OFFSETS[g.key].color;
+    return `<span class="dna-tag" style="border-color:${c}55;color:${c};">${escapeHtml(genreName(g.key))} %${g.pct}</span>`;
+  }).join('');
+
+  dnaResult.classList.add('visible');
+}
+
+function updateDNAFromSelected() {
+  if (!selectedSongs.length) {
+    dnaState = null;
+    userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5];
+    renderDNA();
+    recalculateEQ();
+    if (typeof onStateChanged === 'function') onStateChanged();
+    return;
+  }
+
+  const genreCounts = {};
+  Object.keys(GENRE_OFFSETS).forEach(k => { genreCounts[k] = 0; });
+  selectedSongs.forEach(s => { genreCounts[s.genreKey]++; });
+
+  const total = selectedSongs.length;
+  const weighted = [0, 0, 0, 0, 0];
+  const genres = [];
+
+  Object.keys(genreCounts).forEach(k => {
+    const count = genreCounts[k];
+    if (!count) return;
+    const ratio = count / total;
+    genres.push({ key: k, pct: Math.round(ratio * 100) });
+    GENRE_OFFSETS[k].offsets.forEach((val, idx) => { weighted[idx] += val * ratio; });
+  });
+
+  genres.sort((a, b) => b.pct - a.pct);
+  userDnaOffsets = weighted;
+  dnaState = { genres, total };
+
+  renderDNA();
+  recalculateEQ();
+  if (typeof onStateChanged === 'function') onStateChanged();
+}
+
+// ==========================================
+// 4. Web Audio API & Çoklu Platform EQ Motoru
+// ==========================================
+const PLATFORMS = {
+  spotify: {
+    name: 'Spotify',
+    // Spotify'ın yerleşik ekolayzırı 6 sabit banttır.
+    bands: [
+      { freq: 60, label: '60 Hz', desc: 'band.sub' },
+      { freq: 150, label: '150 Hz', desc: 'band.kick' },
+      { freq: 400, label: '400 Hz', desc: 'band.lowmid' },
+      { freq: 1000, label: '1 kHz', desc: 'band.vocal' },
+      { freq: 2400, label: '2.4 kHz', desc: 'band.clarity' },
+      { freq: 15000, label: '15 kHz', desc: 'band.air' }
+    ]
+  },
+  ytmusic: {
+    name: 'YouTube Music / Android',
+    // YouTube Music'in kendi EQ'su yok; Android'de telefonun sistem ekolayzırını açar.
+    bands: [
+      { freq: 60, label: '60 Hz', desc: 'band.sub' },
+      { freq: 230, label: '230 Hz', desc: 'band.body' },
+      { freq: 910, label: '910 Hz', desc: 'band.vox' },
+      { freq: 3600, label: '3.6 kHz', desc: 'band.bright' },
+      { freq: 14000, label: '14 kHz', desc: 'band.treble' }
+    ]
+  },
+  apple: {
+    name: 'Apple Music',
+    bands: [
+      { freq: 32, label: '32 Hz', desc: 'band.sub2' },
+      { freq: 64, label: '64 Hz', desc: 'band.bass' },
+      { freq: 125, label: '125 Hz', desc: 'band.upbass' },
+      { freq: 250, label: '250 Hz', desc: 'band.lowmid' },
+      { freq: 500, label: '500 Hz', desc: 'band.body' },
+      { freq: 1000, label: '1 kHz', desc: 'band.mid' },
+      { freq: 2000, label: '2 kHz', desc: 'band.presence' },
+      { freq: 4000, label: '4 kHz', desc: 'band.clarity' },
+      { freq: 8000, label: '8 kHz', desc: 'band.bright' },
+      { freq: 16000, label: '16 kHz', desc: 'band.air2' }
+    ]
+  }
+};
+
+function platformName(p) { return p === 'ytmusic' ? t('plat.name.ytmusic') : PLATFORMS[p].name; }
+
+let audioCtx = null;
+const audioEl = new Audio();
+audioEl.crossOrigin = 'anonymous';
+let sourceNode = null;
+let eqFilters = [];
+let masterGain = null;
+let preampGain = null;
+let analyser = null;
+let isPlaying = false;
+let masterVolume = 0.8;
+let isMutedMaster = false;
+
+function buildAudioFilters() {
+  if (!audioCtx || !sourceNode) return;
+  try { sourceNode.disconnect(); } catch (e) {}
+  eqFilters.forEach(f => { try { f.disconnect(); } catch (e) {} });
+
+  const bands = PLATFORMS[currentPlatform].bands;
+  eqFilters = bands.map((b, idx) => {
+    const filter = audioCtx.createBiquadFilter();
+    if (idx === 0) filter.type = 'lowshelf';
+    else if (idx === bands.length - 1) filter.type = 'highshelf';
+    else { filter.type = 'peaking'; filter.Q.value = bands.length === 10 ? 1.4 : 1.1; }
+    filter.frequency.value = b.freq;
+    filter.gain.value = isBypassed ? 0 : (currentGains[idx] || 0);
+    return filter;
+  });
+
+  let prev = sourceNode;
+  eqFilters.forEach(f => { prev.connect(f); prev = f; });
+  prev.connect(preampGain);
+  updatePreamp();
+}
+
+// Ön kazanç (preamp): en yüksek artı bant kadar sesi kısar, böylece
+// EQ yükseltmeleri canlı testte bozulmaya (clipping) yol açmaz.
+function updatePreamp() {
+  if (!preampGain) return;
+  const maxBoost = isBypassed ? 0 : Math.max(0, ...currentGains);
+  preampGain.gain.value = Math.pow(10, -maxBoost / 20);
+}
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  sourceNode = audioCtx.createMediaElementSource(audioEl);
+
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = isMutedMaster ? 0 : masterVolume;
+
+  preampGain = audioCtx.createGain();
+  preampGain.connect(masterGain);
+
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 128;
+
+  masterGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  buildAudioFilters();
+  drawVisualizer();
+}
+
+const volumeSlider = $('volumeSlider');
+const volPct = $('volPct');
+const volIconBtn = $('volIconBtn');
+
+function applyMasterVolume() {
+  const effectiveVol = isMutedMaster ? 0 : masterVolume;
+  if (masterGain) masterGain.gain.value = effectiveVol;
+  volPct.textContent = Math.round(effectiveVol * 100) + '%';
+  volIconBtn.textContent = effectiveVol === 0 ? t('test.mute') : t('test.vol');
+}
+
+volumeSlider.addEventListener('input', (e) => {
+  masterVolume = parseInt(e.target.value, 10) / 100;
+  isMutedMaster = masterVolume === 0;
+  applyMasterVolume();
+});
+
+function toggleMuteMaster() {
+  isMutedMaster = !isMutedMaster;
+  if (!isMutedMaster && masterVolume === 0) {
+    masterVolume = 0.8;
+    volumeSlider.value = 80;
+  }
+  applyMasterVolume();
+}
+
+function syncAudioFilters() {
+  if (!eqFilters.length) return;
+  eqFilters.forEach((f, idx) => {
+    f.gain.value = isBypassed ? 0 : (currentGains[idx] || 0);
+  });
+  updatePreamp();
+}
+
+const EQ_PRESETS = {
+  balanced: { gains: [0, 0, 0, 0, 0] },
+  bass:     { gains: [8, 4, 0, 1, 1.5] },
+  vocal:    { gains: [-2, 1, 5, 4, 1] },
+  treble:   { gains: [1, 0, 1, 5, 7] },
+  night:    { gains: [-3, 1, 2, -1, -3] }
+};
+
+// 5 referans frekanstaki eğriyi platformun bantlarına taşır
+// (logaritmik frekans ekseninde doğrusal ara değerleme; uçlarda sabit).
+function curveToBands(g5, bands) {
+  const logF = FREQUENCIES.map(f => Math.log(f));
+  return bands.map(b => {
+    const x = Math.log(b.freq);
+    let v;
+    if (x <= logF[0]) v = g5[0];
+    else if (x >= logF[logF.length - 1]) v = g5[g5.length - 1];
+    else {
+      let i = 0;
+      while (x > logF[i + 1]) i++;
+      const tt = (x - logF[i]) / (logF[i + 1] - logF[i]);
+      v = g5[i] + (g5[i + 1] - g5[i]) * tt;
+    }
+    return clamp(round05(v), -12, 12);
+  });
+}
+
+function getIosApplePresetRecommendation(gains5) {
+  if (activePresetKey !== 'auto' && EQ_PRESETS[activePresetKey]) {
+    return t(`preset.${activePresetKey}.ios`);
+  }
+  const [sub, lowMid, mid, highMid, high] = gains5;
+  if (sub >= 4.5 && high >= 2.5) return t('ios.edmHiphop');
+  if (sub >= 4.0) return t('ios.bass');
+  if (mid >= 2.5 && highMid >= 2.5) return t('ios.vocal');
+  if (high >= 3.5 && lowMid < 0) return t('ios.rock');
+  if (sub <= -2.0 && mid >= 1.5) return t('ios.night');
+  if (lowMid >= 1.0 && mid >= 1.0) return t('ios.acoustic');
+  return t('ios.pop');
+}
+
+function renderEqBands() {
+  const grid = $('eqGrid');
+  const bands = PLATFORMS[currentPlatform].bands;
+  grid.classList.toggle('ten-bands', bands.length === 10);
+  grid.style.setProperty('--bands', bands.length);
+  grid.innerHTML = '';
+
+  bands.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'eq-band';
+    const desc = t(b.desc);
+    div.innerHTML = `
+      <div class="eq-db" id="db${i}">0 dB</div>
+      <div class="slider-box"><input type="range" id="slider${i}" min="-12" max="12" step="0.5" value="0" aria-label="${escapeHtml(b.label + ' ' + desc)}"></div>
+      <div class="eq-freq"><strong>${b.label}</strong><span>${escapeHtml(desc)}</span></div>
+    `;
+    grid.appendChild(div);
+
+    div.querySelector(`#slider${i}`).addEventListener('input', (e) => {
+      markEdited();
+      setActivePresetBtn('');
+      activePresetKey = '';
+      currentGains[i] = parseFloat(e.target.value);
+      refreshProfileText();
+      updateSlidersUI();
+      syncAudioFilters();
+      if (typeof onStateChanged === 'function') onStateChanged();
+    });
+  });
+}
+
+// Elle bir değişiklik yapıldığında A/B vurgusunu ve başlık geçersiz kılmayı temizle
+function markEdited() {
+  abActive = null;
+  updateAbUi();
+}
+
+function setPlatformUI(plat) {
+  currentPlatform = plat;
+  document.querySelectorAll('#platformTabs .platform-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.platform === plat);
+  });
+  $('platformPath').textContent = t('plat.path.' + plat);
+  $('recipeHeading').textContent = t('recipe.heading', { p: platformName(plat) });
+  renderEqBands();
+}
+
+function selectPlatform(plat) {
+  setPlatformUI(plat);
+  if (activePresetKey && activePresetKey !== 'auto') {
+    applyEqPreset(activePresetKey);
+  } else {
+    recalculateEQ();
+  }
+  buildAudioFilters();
+  if (typeof onStateChanged === 'function') onStateChanged();
+}
+
+function setActivePresetBtn(key) {
+  document.querySelectorAll('#eqPresets .eq-preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === key);
+  });
+}
+
+function applyEqPreset(key) {
+  markEdited();
+  activePresetKey = key;
+  setActivePresetBtn(key);
+  if (key === 'auto') { recalculateEQ(); return; }
+  const p = EQ_PRESETS[key];
+  if (!p) return;
+
+  const base5 = [...p.gains];
+  currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
+  refreshProfileText();
+  updateSlidersUI(base5);
+  syncAudioFilters();
+  if (typeof onStateChanged === 'function') onStateChanged();
+}
+
+function recalculateEQ() {
+  markEdited();
+  activePresetKey = 'auto';
+  setActivePresetBtn('auto');
+  const raw5 = FREQUENCIES.map((_, i) => selectedDevice.offsets[i] + userDnaOffsets[i]);
+
+  // Cihaz ve tür ofsetleri çoğunlukla artı olduğu için toplam eğri yukarı kayar
+  // (ör. +10 dB) ve ses bozulur. Eğrinin ortalaması artıdaysa o kadar aşağı
+  // kaydırılır: biçim aynı kalır, genel ses seviyesi yükselmez.
+  const mean = raw5.reduce((a, b) => a + b, 0) / raw5.length;
+  const shift = Math.max(0, mean);
+  lastShift = shift;
+  const base5 = raw5.map(v => clamp(round05(v - shift), -12, 12));
+
+  currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
+  refreshProfileText();
+  // iOS hazır ayar önerisi eğrinin biçimine bakar; kaydırılmamış değerle hesaplanır
+  updateSlidersUI(raw5);
+  syncAudioFilters();
+}
+
+// Başlık ve not metnini mevcut duruma göre (ve seçili dile göre) yeniden yazar
+function refreshProfileText() {
+  const dev = deviceName(selectedDevice);
+  let title, note;
+  if (activePresetKey === 'auto') {
+    title = `${dev} + ${dnaLabel()}`;
+    note = t('eq.noteAuto', { c: deviceChar(selectedDevice) });
+    if (lastShift >= 0.5) note += t('eq.noteShift', { n: round05(lastShift) });
+    if (selectedDevice.measured) note += t('eq.noteMeasured', { src: selectedDevice.measured });
+  } else if (activePresetKey) {
+    title = `${dev} — ${t(`preset.${activePresetKey}.label`)}`;
+    note = t(`preset.${activePresetKey}.note`);
+  } else {
+    title = t('eq.custom', { dev });
+    note = t('eq.note');
+  }
+  if (abActive) title = `${abActive}: ${title}`;
+  $('profileTitle').textContent = title;
+  $('profileNote').textContent = note;
+}
+
+function updateSlidersUI(base5ForIos) {
+  const bands = PLATFORMS[currentPlatform].bands;
+  const parts = [];
+  currentGains.forEach((val, i) => {
+    const slider = $(`slider${i}`);
+    const badge = $(`db${i}`);
+    if (!slider || !badge) return;
+    slider.value = val;
+    badge.textContent = formatDb(val);
+    badge.classList.remove('neg', 'zero');
+    if (val < 0) badge.classList.add('neg');
+    else if (val === 0) badge.classList.add('zero');
+    parts.push(`${bands[i].label.replace(' ', '')}: ${formatDb(val)}`);
+  });
+  $('recipeText').textContent = parts.join('  |  ');
+
+  const iosHintEl = $('iosPresetHint');
+  if (currentPlatform === 'apple') {
+    const ref5 = base5ForIos || [currentGains[1] || 0, currentGains[3] || 0, currentGains[5] || 0, currentGains[7] || 0, currentGains[9] || 0];
+    iosHintEl.style.display = 'block';
+    iosHintEl.textContent = t('recipe.ios', { x: getIosApplePresetRecommendation(ref5) });
+  } else {
+    iosHintEl.style.display = 'none';
+  }
+}
+
+function renderBypassBtn() {
+  const btn = $('bypassBtn');
+  btn.classList.toggle('bypassed', isBypassed);
+  btn.textContent = isBypassed ? t('eq.off') : t('eq.on');
+  btn.setAttribute('aria-pressed', isBypassed ? 'true' : 'false');
+}
+
+function toggleBypass() {
+  isBypassed = !isBypassed;
+  renderBypassBtn();
+  syncAudioFilters();
+}
+
+function copyRecipe() {
+  const title = $('profileTitle').textContent;
+  const heading = $('recipeHeading').textContent;
+  const values = $('recipeText').textContent;
+  const iosHint = $('iosPresetHint');
+  let text = `${title}\n${heading}: ${values}`;
+  if (iosHint && iosHint.style.display !== 'none') text += `\n${iosHint.textContent}`;
+  copyText(text).then(() => {
+    const btn = $('copyBtn');
+    btn.textContent = t('recipe.copied');
+    setTimeout(() => { btn.textContent = t('recipe.copy'); }, 1800);
+  });
+}
+
+// Pano: modern API, olmazsa eski yöntem (http / eski tarayıcılar)
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    resolve();
+  });
+}
+
+// ==========================================
+// 5. A/B Karşılaştırma
+// ==========================================
+function currentShortLabel() {
+  const p = activePresetKey === 'auto' ? t('preset.auto')
+    : activePresetKey ? t(`preset.${activePresetKey}`) : t('custom.tag');
+  return `${platformName(currentPlatform).split(' / ')[0]} · ${p}`;
+}
+
+function saveAbSlot(slot) {
+  abSlots[slot] = {
+    platform: currentPlatform,
+    gains: [...currentGains],
+    preset: activePresetKey,
+    short: currentShortLabel()
+  };
+  abActive = slot;
+  updateAbUi();
+  toast(t('ab.savedTo', { s: slot }));
+}
+
+function applyAbSlot(slot) {
+  const s = abSlots[slot];
+  if (!s) { if (!abSlots.A || !abSlots.B) toast(t('ab.needBoth')); return; }
+  if (s.platform !== currentPlatform) { setPlatformUI(s.platform); buildAudioFilters(); }
+  activePresetKey = s.preset;
+  setActivePresetBtn(s.preset);
+  currentGains = [...s.gains];
+  abActive = slot;
+  refreshProfileText();
+  updateSlidersUI();
+  syncAudioFilters();
+  updateAbUi();
+}
+
+function updateAbUi() {
+  ['A', 'B'].forEach(slot => {
+    const btn = $('abSlot' + slot);
+    if (!btn) return;
+    btn.classList.toggle('active', abActive === slot);
+    btn.classList.toggle('filled', !!abSlots[slot]);
+    btn.setAttribute('aria-pressed', abActive === slot ? 'true' : 'false');
+    $('abLabel' + slot).textContent = abSlots[slot] ? abSlots[slot].short : t('ab.empty');
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  const k = e.key.toLowerCase();
+  if (k === 'a' || k === 'b') applyAbSlot(k.toUpperCase());
+});
+
+// ==========================================
+// 6. Canlı Test (Arama, MP3 ve Demo Ritim)
+// ==========================================
+const searchInput = $('searchInput');
+const searchResults = $('searchResults');
+const playBtn = $('playBtn');
+const trackTitleEl = $('trackTitle');
+const trackStatusEl = $('trackStatus');
+
+let trackInfo = { kind: 'none', raw: '', preview: false };
+let statusKey = 'test.hint';
+
+function renderTrackTexts() {
+  let title;
+  if (trackInfo.kind === 'none') title = t('test.none');
+  else if (trackInfo.kind === 'demo') title = t('test.demoTitle');
+  else title = trackInfo.raw + (trackInfo.preview ? ' ' + t('test.preview') : '');
+  trackTitleEl.textContent = title;
+  trackStatusEl.textContent = t(statusKey);
+}
+
+function setStatus(key) { statusKey = key; trackStatusEl.textContent = t(key); }
+
+searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchSongs(); });
+
+async function searchSongs() {
+  const q = searchInput.value.trim();
+  if (!q) return;
+  searchResults.style.display = 'grid';
+  searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.searching'))}</div>`;
+  try {
+    const data = await searchItunesJSONP(q, 6);
+    if (!data.results || !data.results.length) {
+      searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.noResult'))}</div>`;
+      return;
+    }
+    searchResults.innerHTML = '';
+    data.results.forEach(item => {
+      if (!item.previewUrl) return;
+      const div = document.createElement('div');
+      div.className = 'search-item';
+      div.tabIndex = 0;
+      div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
+      const go = () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName}`, true);
+      div.addEventListener('click', go);
+      div.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      searchResults.appendChild(div);
+    });
+  } catch (err) {
+    searchResults.innerHTML = `<div class="result-note error">${escapeHtml(t('test.connErr'))}</div>`;
+  }
+}
+
+let currentObjectUrl = null;
+function loadTrackUrl(url, title, isPreview) {
+  stopDemoBeat();
+  initAudio();
+  // Önceki yerel dosyanın blob URL'sini bırak (bellek sızıntısı olmasın)
+  if (currentObjectUrl && currentObjectUrl !== url) URL.revokeObjectURL(currentObjectUrl);
+  currentObjectUrl = url.startsWith('blob:') ? url : null;
+  audioEl.src = url;
+  trackInfo = { kind: 'track', raw: title, preview: !!isPreview };
+  statusKey = 'test.loading';
+  renderTrackTexts();
+  playBtn.disabled = false;
+  audioEl.load();
+  playAudio();
+}
+
+const dropzone = $('dropzone');
+const fileInput = $('fileInput');
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('over');
+  if (e.dataTransfer.files.length) loadTrackUrl(URL.createObjectURL(e.dataTransfer.files[0]), e.dataTransfer.files[0].name, false);
+});
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) loadTrackUrl(URL.createObjectURL(e.target.files[0]), e.target.files[0].name, false);
+});
+
+playBtn.addEventListener('click', () => {
+  if (!audioCtx) initAudio();
+  if (isPlaying) pauseAudio(); else playAudio();
+});
+
+function playAudio() {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  audioEl.play().then(() => {
+    isPlaying = true;
+    playBtn.textContent = '❚❚';
+    setStatus('test.playing');
+  }).catch(() => { setStatus('test.failed'); });
+}
+
+function pauseAudio() {
+  audioEl.pause();
+  isPlaying = false;
+  playBtn.textContent = '▶';
+  setStatus('test.paused');
+}
+
+audioEl.addEventListener('ended', () => { isPlaying = false; playBtn.textContent = '▶'; setStatus('test.ended'); });
+
+let demoInterval = null, isDemoPlaying = false, demoStep = 0;
+function renderDemoBtn() { $('demoBtn').textContent = isDemoPlaying ? t('test.demoStop') : t('test.demo'); }
+
+function toggleDemoBeat() {
+  if (isDemoPlaying) { stopDemoBeat(); return; }
+  if (isPlaying) pauseAudio();
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  isDemoPlaying = true;
+  renderDemoBtn();
+  trackInfo = { kind: 'demo', raw: '', preview: false };
+  statusKey = 'test.demoStatus';
+  renderTrackTexts();
+  demoStep = 0;
+  playDemoStep();
+  demoInterval = setInterval(playDemoStep, 220);
+}
+
+function stopDemoBeat() {
+  if (demoInterval) clearInterval(demoInterval);
+  demoInterval = null;
+  isDemoPlaying = false;
+  renderDemoBtn();
+}
+
+function playDemoStep() {
+  if (!audioCtx || !eqFilters.length) return;
+  const now = audioCtx.currentTime;
+  if (demoStep % 4 === 0) {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(125, now); osc.frequency.exponentialRampToValueAtTime(45, now + 0.16);
+    g.gain.setValueAtTime(0.8, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.23);
+  }
+  const notes = [330, 0, 440, 523.25, 0, 493.88, 440, 0];
+  const n = notes[demoStep % notes.length];
+  if (n > 0) {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(n, now);
+    g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g); g.connect(eqFilters[0]); osc.start(now); osc.stop(now + 0.2);
+  }
+  if (demoStep % 2 === 1) {
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.045, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource(); noise.buffer = buf;
+    const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    noise.connect(hp); hp.connect(g); g.connect(eqFilters[0]); noise.start(now);
+  }
+  demoStep++;
+}
+
+const canvas = $('visualizer'), canvasCtx = canvas.getContext('2d');
+function drawVisualizer() {
+  requestAnimationFrame(drawVisualizer);
+  if (!analyser) return;
+  const len = analyser.frequencyBinCount, data = new Uint8Array(len);
+  analyser.getByteFrequencyData(data);
+  // Boyut yalnızca değiştiğinde ayarlanır (her karede ayarlamak tuvali sıfırlar ve yavaştır)
+  const w = Math.round(canvas.clientWidth * window.devicePixelRatio);
+  const hgt = Math.round(canvas.clientHeight * window.devicePixelRatio);
+  if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; }
+  canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+  const barW = (canvas.width / len) * 1.8;
+  const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
+  grad.addColorStop(0, '#3F4451'); grad.addColorStop(0.75, '#D97736'); grad.addColorStop(1, '#F3F4F6');
+  canvasCtx.fillStyle = grad;
+  let x = 0;
+  for (let i = 0; i < len; i++) {
+    const h = (data[i] / 255) * canvas.height;
+    canvasCtx.fillRect(x, canvas.height - h, Math.max(2, barW - 2), h);
+    x += barW;
+  }
+}
+
+// ==========================================
+// 7. Durum yakalama / geri yükleme (kaydet, paylaş, geri yükle için ortak)
+// ==========================================
+function captureState() {
+  const st = {
+    v: 1,
+    d: selectedDevice.custom
+      ? { n: selectedDevice.model, k: selectedDevice.cat, o: selectedDevice.offsets }
+      : { i: selectedDevice.id },
+    s: selectedSongs.map(s => ({ t: s.title, a: s.artist, g: s.genreKey, w: s.artwork || '' })),
+    p: currentPlatform,
+    k: activePresetKey
+  };
+  if (activePresetKey === '') st.g = [...currentGains];
+  return st;
+}
+
+function restoreState(st) {
+  if (!st || typeof st !== 'object') return false;
+
+  // Cihaz
+  if (st.d && st.d.i) {
+    const dev = DEVICES_DB.find(x => x.id === st.d.i) || customDevices.find(x => x.id === st.d.i);
+    if (dev) selectedDevice = dev;
+  } else if (st.d && Array.isArray(st.d.o) && st.d.o.length === 5) {
+    const cat = GENERIC_BY_CAT[st.d.k] ? st.d.k : 'headphone';
+    const offsets = st.d.o.map(v => clamp(round05(Number(v) || 0), -9, 9));
+    const name = String(st.d.n || t('custom.defaultName')).slice(0, 40);
+    const id = 'custom_' + Math.abs(hashStr(name + cat + offsets.join(','))).toString(36);
+    const dev = { id, cat, brand: '', model: name, char: '', charEn: '', offsets, custom: true };
+    addCustomDevice(dev, false);
+    selectedDevice = customDevices.find(x => x.id === id) || dev;
+  }
+
+  // Şarkılar (en fazla 5, türler doğrulanır)
+  if (Array.isArray(st.s)) {
+    selectedSongs = st.s.slice(0, 5)
+      .filter(s => s && typeof s.t === 'string' && GENRE_OFFSETS[s.g])
+      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: /^https:\/\//.test(s.w || '') ? s.w : '', genreKey: s.g }));
+  }
+  renderSelectedSongs();
+
+  // DNA'yı güncelle (EQ'yu da hesaplar)
+  updateDNAFromSelectedQuiet();
+
+  // Platform + ayar
+  const plat = PLATFORMS[st.p] ? st.p : currentPlatform;
+  setPlatformUI(plat);
+  if (st.k === '' && Array.isArray(st.g) && st.g.length === PLATFORMS[plat].bands.length) {
+    markEdited();
+    activePresetKey = '';
+    setActivePresetBtn('');
+    currentGains = st.g.map(v => clamp(round05(Number(v) || 0), -12, 12));
+    refreshProfileText();
+    updateSlidersUI();
+    syncAudioFilters();
+  } else if (st.k && EQ_PRESETS[st.k]) {
+    applyEqPreset(st.k);
+  } else {
+    recalculateEQ();
+  }
+  buildAudioFilters();
+  renderDevices();
+  return true;
+}
+
+// restoreState içinde onStateChanged tetiklemeden DNA hesaplar
+function updateDNAFromSelectedQuiet() {
+  const saved = window.onStateChanged;
+  window.onStateChanged = null;
+  try { updateDNAFromSelected(); } finally { window.onStateChanged = saved; }
+}
+
+// ==========================================
+// 8. Dil değişimi ve başlatma
+// ==========================================
+function renderAll() {
+  renderDevices();
+  renderEqBands();
+  $('platformPath').textContent = t('plat.path.' + currentPlatform);
+  $('recipeHeading').textContent = t('recipe.heading', { p: platformName(currentPlatform) });
+  refreshProfileText();
+  updateSlidersUI();
+  renderSelectedSongs();
+  renderDNA();
+  renderBypassBtn();
+  renderDemoBtn();
+  renderTrackTexts();
+  applyMasterVolume();
+  updateAbUi();
+  const lb = $('langBtn');
+  if (lb) lb.textContent = t('lang.switch');
+  if (typeof renderProfiles === 'function') renderProfiles();
+}
+
+window.onLangChange = renderAll;
+
+function bindEvents() {
+  document.querySelectorAll('#catTabs .cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#catTabs .cat-tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      currentCat = tab.dataset.cat;
+      renderDevices();
+    });
+  });
+  brandSearchEl.addEventListener('input', renderDevices);
+
+  $('exampleBtn').addEventListener('click', fillExampleSongs);
+  $('analyzeBtn').addEventListener('click', updateDNAFromSelected);
+  $('clearSongsBtn').addEventListener('click', clearSongs);
+
+  $('bypassBtn').addEventListener('click', toggleBypass);
+  $('refreshBtn').addEventListener('click', recalculateEQ);
+  $('copyBtn').addEventListener('click', copyRecipe);
+
+  document.querySelectorAll('#platformTabs .platform-btn').forEach(b => {
+    b.addEventListener('click', () => selectPlatform(b.dataset.platform));
+  });
+  document.querySelectorAll('#eqPresets .eq-preset-btn').forEach(b => {
+    b.addEventListener('click', () => applyEqPreset(b.dataset.preset));
+  });
+
+  $('demoBtn').addEventListener('click', toggleDemoBeat);
+  $('searchBtn').addEventListener('click', searchSongs);
+  volIconBtn.addEventListener('click', toggleMuteMaster);
+
+  $('abSlotA').addEventListener('click', () => (abSlots.A ? applyAbSlot('A') : saveAbSlot('A')));
+  $('abSlotB').addEventListener('click', () => (abSlots.B ? applyAbSlot('B') : saveAbSlot('B')));
+  $('abSaveA').addEventListener('click', () => saveAbSlot('A'));
+  $('abSaveB').addEventListener('click', () => saveAbSlot('B'));
+
+  $('langBtn').addEventListener('click', () => setLang(getLang() === 'tr' ? 'en' : 'tr'));
+
+  bindCustomDeviceForm();
+}
+
+function initApp() {
+  applyMeasured();
+  applyI18n();
+  bindEvents();
+  setPlatformUI(currentPlatform);
+  renderDevices();
+  renderSelectedSongs();
+  recalculateEQ();
+  renderAll();
+}
