@@ -47,8 +47,53 @@
         <p class="hero-lead" data-i18n="lead">Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.</p>
         <div class="hero-actions">
           <a class="btn-hero" href="#cihaz" data-i18n="hero.cta">Kartını oluştur</a>
+          <button class="btn-hero-ghost" id="heroMatchBtn" type="button" data-i18n="match.invite">Arkadaşınla eşleş</button>
         </div>
         <p class="hero-note" data-i18n="hero.note">Hesap yok, ücretsiz, verin tarayıcında kalır.</p>
+      </div>
+    </section>
+
+    <!-- Vibe eşleşmesi: yalnızca #m= (davet) veya #v= (sonuç) linkiyle görünür -->
+    <section class="match" id="match" hidden aria-labelledby="matchKicker">
+      <div class="match-top">
+        <p class="match-kicker" id="matchKicker"></p>
+        <div class="match-score">
+          <span class="match-pct" id="matchPct">—</span>
+          <span class="match-label" id="matchLabel"></span>
+        </div>
+        <p class="match-vs" id="matchVs"></p>
+        <p class="match-breakdown" id="matchBreakdown"></p>
+      </div>
+
+      <div class="match-people">
+        <div class="match-person" id="matchPersonA"></div>
+        <div class="match-person" id="matchPersonB"></div>
+      </div>
+
+      <div class="match-curve-box">
+        <div class="match-curve-head">
+          <strong data-i18n="match.curve">Ses eğrisi</strong>
+          <span class="match-legend"><i class="lg-a"></i><span id="matchLegendA"></span><i class="lg-b"></i><span id="matchLegendB"></span></span>
+        </div>
+        <svg class="match-curve" id="matchCurve" viewBox="0 0 600 210" aria-hidden="true"></svg>
+      </div>
+
+      <div class="match-shared">
+        <strong data-i18n="match.shared">Ortak sanatçılar</strong>
+        <div class="match-chips" id="matchShared"></div>
+      </div>
+
+      <div class="match-nick-row" id="matchNickRow">
+        <label for="matchNick" data-i18n="match.yourNick">Senin takma adın</label>
+        <input type="text" class="text-input" id="matchNick" maxlength="20" data-i18n-ph="match.nickPh" autocomplete="off">
+      </div>
+      <p class="match-hint" id="matchHint" data-i18n="match.hintLive"></p>
+
+      <div class="match-actions">
+        <button class="btn-primary" id="matchShareBtn" type="button" data-i18n="match.shareResult">Sonucu paylaş</button>
+        <button class="btn-ghost" id="matchCardBtn" type="button" data-i18n="match.card">Sonuç kartını indir</button>
+        <a class="btn-ghost" id="matchEditLink" href="#muzik" data-i18n="match.edit">Şarkılarımı düzenle</a>
+        <button class="btn-ghost" id="matchCloseBtn" type="button" data-i18n="match.close">Kapat</button>
       </div>
     </section>
 
@@ -196,6 +241,7 @@
           <button class="btn-primary" id="shareCardBtn" type="button" data-i18n="act.card">Paylaşım Kartı</button>
           <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
           <button class="btn-ghost" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
+          <button class="btn-accent" id="matchInviteBtn" type="button" data-i18n="match.invite">Arkadaşınla eşleş</button>
         </div>
 
         <!-- Kayıtlı profiller -->
@@ -334,6 +380,20 @@
     <div class="import-status" id="importStatus" role="status"></div>
   </dialog>
 
+  <!-- Vibe eşleşmesi daveti -->
+  <dialog id="matchDialog" class="import-dialog match-dialog" aria-labelledby="matchDlgTitle">
+    <div class="import-head">
+      <strong id="matchDlgTitle" data-i18n="match.dlgTitle">Vibe eşleşme linki</strong>
+      <button type="button" class="btn-ghost btn-small" id="matchDlgClose" data-i18n="imp.close">Kapat</button>
+    </div>
+    <div class="import-pane">
+      <p class="custom-hint" data-i18n="match.dlgBody"></p>
+      <label class="match-dlg-label" for="matchDlgNick" data-i18n="match.nickLabel">Takma ad</label>
+      <input type="text" class="text-input" id="matchDlgNick" maxlength="20" data-i18n-ph="match.nickPh" autocomplete="off">
+      <button type="button" class="btn-primary" id="matchDlgCopy" data-i18n="match.copy">Davet linkini kopyala</button>
+    </div>
+  </dialog>
+
   <!-- 16 yaş onayı (ilk girişte) -->
   <dialog id="ageGate" class="age-gate" aria-labelledby="ageTitle">
     <button type="button" class="age-lang" id="ageLang" data-i18n="lang.switch">English</button>
@@ -365,6 +425,7 @@
   <script src="js/storage.js"></script>
   <script src="js/share.js"></script>
   <script src="js/import.js"></script>
+  <script src="js/match.js"></script>
   <script src="js/boot.js"></script>
   <script src="js/age.js"></script>
 </body>
