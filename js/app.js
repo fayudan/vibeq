@@ -421,12 +421,12 @@ function renderDNA() {
   $('dnaMatchCount').textContent = t('dna.count', { n: dnaState.total });
 
   $('dnaBars').innerHTML = dnaState.genres.map(g =>
-    `<div style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color};" title="${escapeHtml(genreName(g.key))} %${g.pct}"></div>`
+    `<div style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color};" title="${escapeHtml(genreName(g.key))} ${g.pct}%"></div>`
   ).join('');
 
   $('dnaTags').innerHTML = dnaState.genres.map(g => {
     const c = GENRE_OFFSETS[g.key].color;
-    return `<span class="dna-tag" style="border-color:${c}55;color:${c};">${escapeHtml(genreName(g.key))} %${g.pct}</span>`;
+    return `<span class="dna-tag" style="border-color:${c}55;color:${c};">${escapeHtml(genreName(g.key))} ${g.pct}%</span>`;
   }).join('');
 
   dnaResult.classList.add('visible');
@@ -803,7 +803,7 @@ function renderLiveCard() {
   $('lcBars').innerHTML = genres.map(g =>
     `<span style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color}"></span>`).join('');
   $('lcTags').innerHTML = genres.map(g =>
-    `<span><i style="background:${GENRE_OFFSETS[g.key].color}"></i>${escapeHtml(genreName(g.key))} %${g.pct}</span>`).join('');
+    `<span><i style="background:${GENRE_OFFSETS[g.key].color}"></i>${escapeHtml(genreName(g.key))} ${g.pct}%</span>`).join('');
 
   const svg = $('lcCurve');
   const W = 300, top = 14, bottom = 96;
@@ -833,6 +833,7 @@ function queueVisuals() {
     renderEqCurve();
     renderLiveCard();
     if (typeof renderMatch === 'function') renderMatch();
+    if (typeof renderWizard === 'function') renderWizard();
   });
 }
 
@@ -1370,7 +1371,6 @@ function bindEvents() {
   $('abSaveA').addEventListener('click', () => saveAbSlot('A'));
   $('abSaveB').addEventListener('click', () => saveAbSlot('B'));
 
-  $('langBtn').addEventListener('click', () => setLang(getLang() === 'tr' ? 'en' : 'tr'));
 
   bindCustomDeviceForm();
   bindEqCurve();

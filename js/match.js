@@ -13,7 +13,7 @@ let matchMode = null; // null | 'invite' | 'result'
 let matchA = null;    // { n, dn, s: [{ t, a, g }] }
 let matchB = null;    // yalnızca 'result' modunda
 
-function fmtPct(p) { return getLang() === 'tr' ? '%' + p : p + '%'; }
+function fmtPct(p) { return p + '%'; }
 
 function getNick() {
   try { return (localStorage.getItem(MATCH_NICK_KEY) || '').trim().slice(0, 20); } catch (e) { return ''; }
@@ -217,7 +217,7 @@ function enterMatch(info, scroll) {
   const nick = $('matchNick');
   if (nick) nick.value = getNick();
   renderMatch();
-  if (scroll) $('match').scrollIntoView({ block: 'start' });
+  if (scroll && typeof wizGo === 'function') wizGo('match');
 }
 
 function closeMatch() {
@@ -230,7 +230,7 @@ function closeMatch() {
 function openInviteDialog() {
   if (!selectedSongs.length) {
     toast(t('match.needSongs'));
-    $('muzik').scrollIntoView({ block: 'start' });
+    if (typeof wizGo === 'function') wizGo('music');
     return;
   }
   const dlg = $('matchDialog');
@@ -354,7 +354,7 @@ async function renderMatchCard(a, b, nameA, nameB, r) {
 
 // ---------- Başlatma ----------
 function initMatch() {
-  $('heroMatchBtn').addEventListener('click', openInviteDialog);
+  if ($('heroMatchBtn')) $('heroMatchBtn').addEventListener('click', openInviteDialog);
   $('matchInviteBtn').addEventListener('click', openInviteDialog);
   $('matchDlgCopy').addEventListener('click', copyInvite);
   $('matchDlgClose').addEventListener('click', () => $('matchDialog').close());
@@ -366,5 +366,5 @@ function initMatch() {
 
   // Yalnızca eşleşme linkleri moda girer; #cihaz gibi gezinme bağlantıları dokunmaz
   window.addEventListener('hashchange', () => enterMatch(readMatchHash(), true));
-  enterMatch(readMatchHash(), true);
+  enterMatch(readMatchHash(), false); // açılış ekranını initWizard seçer
 }

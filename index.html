@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VibEQ — Müzik DNA & Cihaza Özel Ekolayzır</title>
-  <meta name="description" content="Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.">
+  <title>VibEQ — Music DNA & Device-Aware Equalizer</title>
+  <meta name="description" content="Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.">
   <meta name="theme-color" content="#5B2BFF">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VibEQ — Music DNA & Device-Aware Equalizer">
-  <meta property="og:description" content="Your device + your 5 favorite songs = your sound. Free, no account. / Cihazın + 5 şarkın = senin sesin.">
+  <meta property="og:description" content="Your device + your 5 favorite songs = your sound. Free, no account.">
   <meta property="og:image" content="https://fayudan.github.io/vibeq/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,159 +20,158 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-screen="welcome">
 
-  <header class="site-header">
-    <div class="header-top">
-      <a class="logo" href="#top" aria-label="VibEQ">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="2.5" fill="#E8FF5A"/><rect x="10" y="4" width="5" height="22" rx="2.5" fill="#FF5CA8"/><rect x="18" y="9" width="5" height="17" rx="2.5" fill="#FF7A1A"/><rect x="26" y="15" width="3" height="11" rx="1.5" fill="#B8F2FF"/></svg>
-        <span class="badge">vibeq</span>
-      </a>
-      <nav class="step-nav" data-i18n-aria="nav.label" aria-label="Adımlar">
-        <a href="#cihaz" data-i18n="nav.device">Cihaz</a>
-        <a href="#muzik" data-i18n="nav.music">Müzik</a>
-        <a href="#eq" data-i18n="nav.eq">EQ</a>
-        <a href="#dinle" data-i18n="nav.listen">Dinle</a>
-      </nav>
-      <button class="lang-btn" id="langBtn" type="button" data-i18n="lang.switch" aria-label="Language">English</button>
-    </div>
+  <header class="wiz-top">
+    <button class="logo" id="wizHome" type="button" aria-label="VibEQ home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="2.5" fill="#E8FF5A"/><rect x="10" y="4" width="5" height="22" rx="2.5" fill="#FF5CA8"/><rect x="18" y="9" width="5" height="17" rx="2.5" fill="#FF7A1A"/><rect x="26" y="15" width="3" height="11" rx="1.5" fill="#B8F2FF"/></svg>
+      <span class="badge">vibeq</span>
+    </button>
+    <nav class="wiz-steps" id="wizSteps" data-i18n-aria="nav.label" aria-label="Steps">
+      <button type="button" data-step="device"><b>1</b> <span data-i18n="wiz.step.device">Device</span></button>
+      <button type="button" data-step="music"><b>2</b> <span data-i18n="wiz.step.music">Music</span></button>
+      <button type="button" data-step="profile"><b>3</b> <span data-i18n="wiz.step.profile">Profile</span></button>
+      <button type="button" data-step="eq"><b>4</b> <span data-i18n="wiz.step.eq">EQ</span></button>
+      <button type="button" data-step="listen"><b>5</b> <span data-i18n="wiz.step.listen">Listen</span></button>
+      <button type="button" data-step="share"><b>6</b> <span data-i18n="wiz.step.share">Share</span></button>
+    </nav>
+    <button class="match-pill" id="matchPill" type="button" data-go="match" hidden></button>
   </header>
 
-  <main class="flow" id="top">
+  <main class="wiz" id="wiz">
+    <div class="wiz-screens">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-copy">
-        <h1 data-i18n="h1">Cihazın + 5 şarkın = senin sesin.</h1>
-        <p class="hero-lead" data-i18n="lead">Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.</p>
+      <!-- Welcome -->
+      <section class="screen screen-welcome is-active" data-screen="welcome" aria-labelledby="heroTitle">
+        <h1 id="heroTitle" data-i18n="h1">Your device + 5 songs = your sound.</h1>
+        <p class="hero-lead" data-i18n="lead">Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.</p>
         <div class="hero-actions">
-          <a class="btn-hero" href="#cihaz" data-i18n="hero.cta">Kartını oluştur</a>
-          <button class="btn-hero-ghost" id="heroMatchBtn" type="button" data-i18n="match.invite">Arkadaşınla eşleş</button>
+          <button class="btn-hero" type="button" data-go="device" data-i18n="wiz.start">Start</button>
+          <button class="btn-hero-ghost" id="wizResume" type="button" data-go="eq" data-i18n="wiz.resume" hidden>Pick up where you left off</button>
         </div>
-        <p class="hero-note" data-i18n="hero.note">Hesap yok, ücretsiz, verin tarayıcında kalır.</p>
-      </div>
-    </section>
+        <p class="hero-note" data-i18n="hero.note">No account, free, your data stays in your browser.</p>
+        <footer class="site-footer">
+          <p data-i18n="foot.privacy"></p>
+          <p data-i18n="foot.accuracy"></p>
+          <p data-i18n="foot.notAffiliated"></p>
+          <p data-i18n="foot.age"></p>
+          <p><span id="autoeqNote" data-i18n="foot.autoeq" hidden></span><span id="autoeqSep" hidden> <a href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noopener">AutoEq</a> · </span><a href="https://github.com/fayudan/vibeq" target="_blank" rel="noopener" data-i18n="foot.source">Open source on GitHub</a></p>
+        </footer>
+      </section>
 
-    <!-- Vibe eşleşmesi: yalnızca #m= (davet) veya #v= (sonuç) linkiyle görünür -->
-    <section class="match" id="match" hidden aria-labelledby="matchKicker">
-      <div class="match-top">
-        <p class="match-kicker" id="matchKicker"></p>
-        <div class="match-score">
-          <span class="match-pct" id="matchPct">—</span>
-          <span class="match-label" id="matchLabel"></span>
+      <!-- Vibe match: only via #m= (invite) or #v= (result) links -->
+      <section class="screen match" id="match" data-screen="match" hidden aria-labelledby="matchKicker">
+        <div class="match-top">
+          <p class="match-kicker" id="matchKicker"></p>
+          <div class="match-score">
+            <span class="match-pct" id="matchPct">—</span>
+            <span class="match-label" id="matchLabel"></span>
+          </div>
+          <p class="match-vs" id="matchVs"></p>
+          <p class="match-breakdown" id="matchBreakdown"></p>
         </div>
-        <p class="match-vs" id="matchVs"></p>
-        <p class="match-breakdown" id="matchBreakdown"></p>
-      </div>
-
-      <div class="match-people">
-        <div class="match-person" id="matchPersonA"></div>
-        <div class="match-person" id="matchPersonB"></div>
-      </div>
-
-      <div class="match-curve-box">
-        <div class="match-curve-head">
-          <strong data-i18n="match.curve">Ses eğrisi</strong>
-          <span class="match-legend"><i class="lg-a"></i><span id="matchLegendA"></span><i class="lg-b"></i><span id="matchLegendB"></span></span>
+        <div class="match-people">
+          <div class="match-person" id="matchPersonA"></div>
+          <div class="match-person" id="matchPersonB"></div>
         </div>
-        <svg class="match-curve" id="matchCurve" viewBox="0 0 600 210" aria-hidden="true"></svg>
-      </div>
+        <div class="match-curve-box">
+          <div class="match-curve-head">
+            <strong data-i18n="match.curve">Sound curve</strong>
+            <span class="match-legend"><i class="lg-a"></i><span id="matchLegendA"></span><i class="lg-b"></i><span id="matchLegendB"></span></span>
+          </div>
+          <svg class="match-curve" id="matchCurve" viewBox="0 0 600 210" aria-hidden="true"></svg>
+        </div>
+        <div class="match-shared">
+          <strong data-i18n="match.shared">Shared artists</strong>
+          <div class="match-chips" id="matchShared"></div>
+        </div>
+        <div class="match-nick-row" id="matchNickRow">
+          <label for="matchNick" data-i18n="match.yourNick">Your nickname (optional)</label>
+          <input type="text" class="text-input" id="matchNick" maxlength="20" data-i18n-ph="match.nickPh" autocomplete="off">
+        </div>
+        <p class="match-hint" id="matchHint" data-i18n="match.hintLive"></p>
+        <div class="match-actions">
+          <button class="btn-primary" id="matchShareBtn" type="button" data-i18n="match.shareResult">Copy result link</button>
+          <button class="btn-ghost" id="matchCardBtn" type="button" data-i18n="match.card">Download result card</button>
+          <button class="btn-ghost" id="matchEditLink" type="button" data-go="music" data-i18n="match.edit">Edit my songs</button>
+          <button class="btn-ghost" id="matchCloseBtn" type="button" data-i18n="match.close">Close</button>
+        </div>
+      </section>
 
-      <div class="match-shared">
-        <strong data-i18n="match.shared">Ortak sanatçılar</strong>
-        <div class="match-chips" id="matchShared"></div>
-      </div>
-
-      <div class="match-nick-row" id="matchNickRow">
-        <label for="matchNick" data-i18n="match.yourNick">Senin takma adın</label>
-        <input type="text" class="text-input" id="matchNick" maxlength="20" data-i18n-ph="match.nickPh" autocomplete="off">
-      </div>
-      <p class="match-hint" id="matchHint" data-i18n="match.hintLive"></p>
-
-      <div class="match-actions">
-        <button class="btn-primary" id="matchShareBtn" type="button" data-i18n="match.shareResult">Sonucu paylaş</button>
-        <button class="btn-ghost" id="matchCardBtn" type="button" data-i18n="match.card">Sonuç kartını indir</button>
-        <a class="btn-ghost" id="matchEditLink" href="#muzik" data-i18n="match.edit">Şarkılarımı düzenle</a>
-        <button class="btn-ghost" id="matchCloseBtn" type="button" data-i18n="match.close">Kapat</button>
-      </div>
-    </section>
-
-    <!-- 1. Cihaz -->
-    <section class="step step-device" id="cihaz" aria-labelledby="devTitle">
-      <div class="step-intro">
-        <div class="step-num" aria-hidden="true">1</div>
-        <h2 class="section-title" id="devTitle" data-i18n="dev.title">Cihazını seç</h2>
-        <p class="step-desc" data-i18n="dev.desc"></p>
-        <span class="section-sub" id="deviceCountLabel"></span>
-      </div>
-
-      <div class="step-body">
+      <!-- 1. Device -->
+      <section class="screen" id="cihaz" data-screen="device" aria-labelledby="devTitle">
+        <div class="screen-head">
+          <h2 id="devTitle" data-i18n="dev.title">Pick your device</h2>
+          <p class="step-desc" data-i18n="dev.desc"></p>
+        </div>
         <div class="cat-tabs" id="catTabs">
-          <button class="cat-tab active" data-cat="all" data-i18n="cat.all">Tümü</button>
-          <button class="cat-tab" data-cat="headphone" data-i18n="cat.headphone">Kulaklık</button>
-          <button class="cat-tab" data-cat="car" data-i18n="cat.car">Araba</button>
-          <button class="cat-tab" data-cat="phone" data-i18n="cat.phone">Telefon & Tablet</button>
-          <button class="cat-tab" data-cat="speaker" data-i18n="cat.speaker">Hoparlör</button>
+          <button class="cat-tab active" data-cat="all" data-i18n="cat.all">All</button>
+          <button class="cat-tab" data-cat="headphone" data-i18n="cat.headphone">Headphones</button>
+          <button class="cat-tab" data-cat="car" data-i18n="cat.car">Car</button>
+          <button class="cat-tab" data-cat="phone" data-i18n="cat.phone">Phone & Tablet</button>
+          <button class="cat-tab" data-cat="speaker" data-i18n="cat.speaker">Speaker</button>
           <button class="cat-tab" data-cat="laptop" data-i18n="cat.laptop">Laptop & TV</button>
         </div>
-
-        <input type="search" class="brand-search" id="brandSearch" data-i18n-ph="dev.search" placeholder="Marka veya model ara..." autocomplete="off">
-
+        <div class="search-line">
+          <input type="search" class="brand-search" id="brandSearch" data-i18n-ph="dev.search" placeholder="Search brand or model..." autocomplete="off">
+          <span class="section-sub" id="deviceCountLabel"></span>
+        </div>
         <div class="device-list" id="deviceList"></div>
-
         <details class="custom-device" id="customDevice">
-          <summary data-i18n="custom.summary">Modelini bulamadın mı? Kendi cihazını tanımla</summary>
+          <summary data-i18n="custom.summary">Can't find your model? Define your own device</summary>
           <div class="custom-form">
             <div class="custom-row">
-              <input type="text" class="text-input" id="customName" data-i18n-ph="custom.name" placeholder="Cihaz adı" maxlength="40">
-              <select class="text-input" id="customCat" aria-label="Cihaz türü">
-                <option value="headphone" data-i18n="cat.headphone">Kulaklık</option>
-                <option value="car" data-i18n="cat.car">Araba</option>
-                <option value="phone" data-i18n="cat.phone">Telefon & Tablet</option>
-                <option value="speaker" data-i18n="cat.speaker">Hoparlör</option>
+              <input type="text" class="text-input" id="customName" data-i18n-ph="custom.name" placeholder="Device name" maxlength="40">
+              <select class="text-input" id="customCat" aria-label="Device type">
+                <option value="headphone" data-i18n="cat.headphone">Headphones</option>
+                <option value="car" data-i18n="cat.car">Car</option>
+                <option value="phone" data-i18n="cat.phone">Phone & Tablet</option>
+                <option value="speaker" data-i18n="cat.speaker">Speaker</option>
                 <option value="laptop" data-i18n="cat.laptop">Laptop & TV</option>
               </select>
             </div>
-            <p class="custom-hint" data-i18n="custom.hint">Cihazın hangi bölgeyi fazla (+) ya da az (−) veriyor?</p>
-            <label class="custom-slider"><span data-i18n="custom.bass">Bas</span>
+            <p class="custom-hint" data-i18n="custom.hint"></p>
+            <label class="custom-slider"><span data-i18n="custom.bass">Bass</span>
               <input type="range" id="customBass" min="-6" max="6" step="0.5" value="0"><output id="customBassOut">0</output></label>
-            <label class="custom-slider"><span data-i18n="custom.mid">Orta / Vokal</span>
+            <label class="custom-slider"><span data-i18n="custom.mid">Mids / Vocals</span>
               <input type="range" id="customMid" min="-6" max="6" step="0.5" value="0"><output id="customMidOut">0</output></label>
-            <label class="custom-slider"><span data-i18n="custom.treble">Tiz</span>
+            <label class="custom-slider"><span data-i18n="custom.treble">Treble</span>
               <input type="range" id="customTreble" min="-6" max="6" step="0.5" value="0"><output id="customTrebleOut">0</output></label>
-            <button class="btn-primary" id="customAddBtn" type="button" data-i18n="custom.add">Cihazı Ekle</button>
+            <button class="btn-primary" id="customAddBtn" type="button" data-i18n="custom.add">Add Device</button>
           </div>
         </details>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. Müzik -->
-    <section class="step step-music" id="muzik" aria-labelledby="songTitle">
-      <div class="step-intro">
-        <div class="step-num" aria-hidden="true">2</div>
-        <h2 class="section-title"><span id="songTitle" data-i18n="song.title">Müzik zevkini ekle</span> <span id="songCountBadge" class="count-badge">(0/5)</span></h2>
-        <p class="step-desc" data-i18n="song.desc"></p>
-      </div>
-
-      <div class="step-body">
-        <div class="song-search-row">
-          <div class="autocomplete-wrap" id="autocompleteWrap">
-            <input type="text" class="song-search-input" id="dnaSongInput" data-i18n-ph="song.placeholder" placeholder="Şarkı veya sanatçı yazmaya başla..." autocomplete="off">
-            <div class="autocomplete-dropdown" id="acDropdown"></div>
-          </div>
-          <span class="head-actions">
-            <button class="btn-ghost" type="button" id="importBtn" data-i18n="song.import">İçe Aktar</button>
-            <button class="btn-ghost" type="button" id="exampleBtn" data-i18n="song.example">Örnek Ekle</button>
-          </span>
+      <!-- 2. Music -->
+      <section class="screen" id="muzik" data-screen="music" aria-labelledby="songTitle">
+        <div class="screen-head">
+          <h2><span id="songTitle" data-i18n="song.title">Add your songs</span> <span id="songCountBadge" class="count-badge">(0/5)</span></h2>
+          <p class="step-desc" data-i18n="song.desc"></p>
         </div>
-
+        <div class="autocomplete-wrap" id="autocompleteWrap">
+          <input type="text" class="song-search-input" id="dnaSongInput" data-i18n-ph="song.placeholder" placeholder="Start typing a song or artist..." autocomplete="off">
+          <div class="autocomplete-dropdown" id="acDropdown"></div>
+        </div>
+        <div class="link-row">
+          <button class="link-btn" type="button" id="importBtn" data-i18n="song.import">Import</button>
+          <button class="link-btn" type="button" id="exampleBtn" data-i18n="song.example">Add Examples</button>
+          <button class="link-btn" id="clearSongsBtn" type="button" data-i18n="song.clear">Clear List</button>
+          <button id="analyzeBtn" type="button" hidden data-i18n="song.analyze">Refresh Analysis</button>
+        </div>
         <div class="selected-songs-list" id="selectedSongsList"></div>
+      </section>
 
-        <div class="dna-actions">
-          <button class="btn-primary" id="analyzeBtn" type="button" data-i18n="song.analyze">Analizi Yenile</button>
-          <button class="btn-ghost" id="clearSongsBtn" type="button" data-i18n="song.clear">Listeyi Temizle</button>
+      <!-- 3. Profile -->
+      <section class="screen" id="profil" data-screen="profile" aria-labelledby="profileStepTitle">
+        <div class="screen-head">
+          <h2 id="profileStepTitle" data-i18n="profile.title">Your music profile</h2>
+          <p class="step-desc" data-i18n="profile.desc"></p>
         </div>
-
+        <div class="persona">
+          <p class="persona-kicker" data-i18n="story.personaKicker">Your sound persona</p>
+          <p class="persona-name" id="profPersona"></p>
+          <p class="persona-desc" id="profPersonaDesc"></p>
+        </div>
         <div class="dna-result" id="dnaResult">
           <div class="dna-title">
             <span id="dnaHeadline"></span>
@@ -181,87 +180,131 @@
           <div class="dna-bars" id="dnaBars"></div>
           <div class="dna-tags" id="dnaTags"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 3. EQ -->
-    <section class="step step-eq" id="eq" aria-labelledby="eqTitle">
-      <div class="step-intro">
-        <div class="step-num" aria-hidden="true">3</div>
-        <h2 class="section-title" id="eqTitle" data-i18n="eq.title">EQ'nu ayarla</h2>
-        <p class="step-desc" data-i18n="eq.desc"></p>
-      </div>
-
-      <div class="step-body" aria-live="polite">
-        <div class="eq-header">
+      <!-- 4. EQ -->
+      <section class="screen" id="eq" data-screen="eq" aria-labelledby="eqTitle">
+        <div class="screen-head">
+          <h2 id="eqTitle" data-i18n="eq.title">Tune your EQ</h2>
+          <p class="step-desc" data-i18n="eq.desc"></p>
+        </div>
+        <div class="eq-header" aria-live="polite">
           <div class="eq-summary">
             <h3 id="profileTitle"></h3>
             <p id="profileNote"></p>
           </div>
-          <div class="eq-header-actions">
-            <button class="btn-toggle" id="bypassBtn" type="button">EQ: AÇIK</button>
-            <button class="btn-ghost" id="refreshBtn" type="button" data-i18n="eq.refresh">Profili Yenile</button>
-          </div>
+          <button id="refreshBtn" type="button" hidden data-i18n="eq.refresh">Reset to My Profile</button>
         </div>
-
-        <div class="platform-bar">
-          <div class="platform-tabs" id="platformTabs">
-            <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify (6 Bant)</button>
-            <button class="platform-btn" data-platform="ytmusic" data-i18n="plat.ytmusic">YouTube Music / Android EQ (5 Bant)</button>
-            <button class="platform-btn" data-platform="apple" data-i18n="plat.apple">Apple Music (Mac 10 Bant / iOS)</button>
-          </div>
-          <span class="platform-path" id="platformPath"></span>
+        <div class="platform-tabs" id="platformTabs">
+          <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify</button>
+          <button class="platform-btn" data-platform="ytmusic" data-i18n="plat.ytmusic">YouTube · Android</button>
+          <button class="platform-btn" data-platform="apple" data-i18n="plat.apple">Apple Music</button>
         </div>
-
         <div class="eq-stage">
+          <div class="eq-stage-top">
+            <button class="btn-toggle" id="bypassBtn" type="button">EQ: ON</button>
+          </div>
           <svg class="eq-curve" id="eqCurve" aria-hidden="true"></svg>
           <div class="eq-grid" id="eqGrid"></div>
           <p class="eq-drag-hint" data-i18n="eq.dragHint"></p>
         </div>
-
         <div class="eq-presets" id="eqPresets">
-          <button class="eq-preset-btn active" data-preset="auto" data-i18n="preset.auto">Senin Profilin</button>
-          <button class="eq-preset-btn" data-preset="balanced" data-i18n="preset.balanced">Dengeli (Flat)</button>
-          <button class="eq-preset-btn" data-preset="bass" data-i18n="preset.bass">Yüksek Bas</button>
-          <button class="eq-preset-btn" data-preset="vocal" data-i18n="preset.vocal">Net Vokal</button>
-          <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Kristal Tiz & Sahne</button>
-          <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Gece Modu</button>
+          <button class="eq-preset-btn active" data-preset="auto" data-i18n="preset.auto">Your Profile</button>
+          <button class="eq-preset-btn" data-preset="balanced" data-i18n="preset.balanced">Flat</button>
+          <button class="eq-preset-btn" data-preset="bass" data-i18n="preset.bass">Bass</button>
+          <button class="eq-preset-btn" data-preset="vocal" data-i18n="preset.vocal">Vocals</button>
+          <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Treble</button>
+          <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Night</button>
         </div>
-
         <div class="recipe-box">
           <div class="recipe-info">
             <strong id="recipeHeading"></strong>
+            <span class="platform-path" id="platformPath"></span>
             <div class="recipe-values" id="recipeText"></div>
             <div class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></div>
           </div>
-          <button class="btn-ghost" id="copyBtn" type="button" data-i18n="recipe.copy">Ayarları Kopyala</button>
+          <button class="btn-primary" id="copyBtn" type="button" data-i18n="recipe.copy">Copy Settings</button>
         </div>
+      </section>
 
-        <div class="action-row">
-          <button class="btn-primary" id="shareCardBtn" type="button" data-i18n="act.card">Paylaşım Kartı</button>
-          <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Link Kopyala</button>
-          <button class="btn-ghost" id="saveProfileBtn" type="button" data-i18n="act.save">Profili Kaydet</button>
-          <button class="btn-accent" id="matchInviteBtn" type="button" data-i18n="match.invite">Arkadaşınla eşleş</button>
-          <button class="btn-ghost" id="storyOpenBtn" type="button" data-i18n="story.open">Hikâye kartları</button>
+      <!-- 5. Listen -->
+      <section class="screen" id="dinle" data-screen="listen" aria-labelledby="testTitle">
+        <div class="screen-head">
+          <h2 id="testTitle" data-i18n="test.title">Hear it</h2>
+          <p class="step-desc" data-i18n="test.desc"></p>
         </div>
+        <div class="player-bar">
+          <button class="btn-play" id="playBtn" type="button" disabled aria-label="Play / Pause">▶</button>
+          <div class="player-meta">
+            <div class="player-title" id="trackTitle"></div>
+            <div class="player-sub" id="trackStatus"></div>
+          </div>
+          <div class="volume-control">
+            <button class="vol-icon-btn" id="volIconBtn" type="button" data-i18n-title="test.muteTitle">VOL</button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
+            <span class="vol-pct" id="volPct">80%</span>
+          </div>
+        </div>
+        <div class="visualizer-mini"><canvas id="visualizer"></canvas></div>
+        <div class="demo-row">
+          <button class="btn-accent" id="demoBtn" type="button" data-i18n="test.demo">Play Live Demo Beat</button>
+        </div>
+        <div class="search-box">
+          <input type="text" class="text-input" id="searchInput" data-i18n-ph="test.searchPh" placeholder="Search a song to test..." autocomplete="off">
+          <button class="btn-primary" id="searchBtn" type="button" data-i18n="test.search">Search</button>
+        </div>
+        <div class="dropzone-mini" id="dropzone" role="button" tabindex="0">
+          <input type="file" id="fileInput" accept="audio/*" style="display:none">
+          <span data-i18n="test.drop">Pick or drop your own MP3/WAV file</span>
+        </div>
+        <div class="search-results" id="searchResults" style="display:none;"></div>
+        <details class="fold" id="abFold">
+          <summary data-i18n="ab.title">A/B Compare</summary>
+          <div class="ab-bar" id="abBar">
+            <div class="ab-head">
+              <span class="ab-hint" data-i18n="ab.hint"></span>
+            </div>
+            <div class="ab-controls">
+              <div class="ab-toggle" role="group" aria-label="A/B">
+                <button type="button" class="ab-slot" id="abSlotA" data-slot="A"><b>A</b><small id="abLabelA"></small></button>
+                <button type="button" class="ab-slot" id="abSlotB" data-slot="B"><b>B</b><small id="abLabelB"></small></button>
+              </div>
+              <button type="button" class="btn-ghost btn-small" id="abSaveA" data-i18n="ab.saveA">Save current to A</button>
+              <button type="button" class="btn-ghost btn-small" id="abSaveB" data-i18n="ab.saveB">Save current to B</button>
+            </div>
+          </div>
+        </details>
+      </section>
 
-        <!-- Kayıtlı profiller -->
+      <!-- 6. Share -->
+      <section class="screen" id="paylas" data-screen="share" aria-labelledby="shareTitle">
+        <div class="screen-head">
+          <h2 id="shareTitle" data-i18n="share.title">Share</h2>
+          <p class="step-desc" data-i18n="share.desc"></p>
+        </div>
+        <div class="share-actions">
+          <button class="btn-accent share-main" id="shareCardBtn" type="button" data-i18n="share.download">Download card</button>
+          <button class="btn-ghost" id="storyOpenBtn" type="button" data-i18n="story.open">Story cards</button>
+          <button class="btn-ghost" id="copyLinkBtn" type="button" data-i18n="act.link">Copy Link</button>
+          <button class="btn-ghost" id="matchInviteBtn" type="button" data-i18n="match.invite">Match with a friend</button>
+        </div>
         <div class="profiles" id="profilesCard" aria-labelledby="profTitle">
-          <div class="section-head">
-            <h3 class="profiles-title" id="profTitle" data-i18n="prof.title">Profillerim</h3>
-            <span class="section-sub" data-i18n="prof.sub">Bu tarayıcıda saklanır, hesap gerekmez.</span>
-          </div>
+          <h3 class="profiles-title" id="profTitle" data-i18n="share.saveTitle">Save this profile</h3>
           <div class="profile-save">
-            <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profil adı" maxlength="40">
-            <button class="btn-accent" id="profileSaveBtn" type="button" data-i18n="prof.save">Kaydet</button>
+            <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profile name" maxlength="40">
+            <button class="btn-primary" id="profileSaveBtn" type="button" data-i18n="prof.save">Save</button>
+            <button id="saveProfileBtn" type="button" hidden data-i18n="act.save">Save Profile</button>
           </div>
-          <div class="profile-list" id="profileList"></div>
+          <details class="fold">
+            <summary><span data-i18n="prof.title">My Profiles</span> <span class="section-sub" data-i18n="prof.sub"></span></summary>
+            <div class="profile-list" id="profileList"></div>
+          </details>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- Canlı paylaşım kartı: masaüstünde sağda yapışkan, mobilde 3. adımın altında -->
-    <aside class="live-card-rail" data-i18n-aria="card.label" aria-label="Canlı paylaşım kartı">
+    <!-- Live share card: beside every step on desktop, only on Share on phones -->
+    <aside class="live-card-rail" data-i18n-aria="card.label" aria-label="Live share card">
       <div class="live-card-sticky">
         <div class="live-card" id="liveCard">
           <div class="lc-device" id="lcDevice"></div>
@@ -273,90 +316,27 @@
           <ol class="lc-songs" id="lcSongs"></ol>
           <div class="lc-foot" id="lcFoot"></div>
         </div>
-        <div class="rail-actions">
-          <button class="btn-card" id="liveCardBtn" type="button" data-i18n="card.download">Kartı indir</button>
-          <button class="btn-card btn-card-alt" id="storyRailBtn" type="button" data-i18n="story.open">Hikâye kartları</button>
-        </div>
       </div>
     </aside>
 
-    <!-- 4. Dinle -->
-    <section class="step step-listen" id="dinle" aria-labelledby="testTitle">
-      <div class="step-intro">
-        <div class="step-num" aria-hidden="true">4</div>
-        <h2 class="section-title" id="testTitle" data-i18n="test.title">Kulağınla dene</h2>
-        <p class="step-desc" data-i18n="test.desc"></p>
+    <nav class="wiz-nav" id="wizNav" aria-label="Step navigation">
+      <button class="btn-ghost" id="wizBack" type="button" data-i18n="wiz.back">Back</button>
+      <span class="wiz-count" id="wizCount"></span>
+      <div class="wiz-next-wrap">
+        <button class="link-btn" id="wizSkip" type="button" data-i18n="wiz.skipSongs" hidden>Continue without songs</button>
+        <button class="btn-primary" id="wizNext" type="button" data-i18n="wiz.next">Next</button>
       </div>
-
-      <div class="step-body">
-        <div class="test-sources">
-          <div class="search-box">
-            <input type="text" class="text-input" id="searchInput" data-i18n-ph="test.searchPh" placeholder="Test etmek için şarkı ara..." autocomplete="off">
-            <button class="btn-accent" id="searchBtn" type="button" data-i18n="test.search">Ara</button>
-          </div>
-          <div class="dropzone-mini" id="dropzone" role="button" tabindex="0">
-            <input type="file" id="fileInput" accept="audio/*" style="display:none">
-            <span data-i18n="test.drop">Kendi MP3/WAV dosyanı seç veya sürükle</span>
-          </div>
-        </div>
-
-        <div class="search-results" id="searchResults" style="display:none;"></div>
-
-        <div class="player-bar">
-          <button class="btn-play" id="playBtn" type="button" disabled aria-label="Play / Pause">▶</button>
-          <div class="player-meta">
-            <div class="player-title" id="trackTitle"></div>
-            <div class="player-sub" id="trackStatus"></div>
-          </div>
-          <div class="volume-control">
-            <button class="vol-icon-btn" id="volIconBtn" type="button" data-i18n-title="test.muteTitle">SES</button>
-            <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
-            <span class="vol-pct" id="volPct">80%</span>
-          </div>
-        </div>
-
-        <div class="visualizer-mini"><canvas id="visualizer"></canvas></div>
-
-        <div class="demo-row">
-          <button class="btn-ghost" id="demoBtn" type="button" data-i18n="test.demo">Canlı Demo Ritim Çal</button>
-        </div>
-
-        <div class="ab-bar" id="abBar">
-          <div class="ab-head">
-            <strong data-i18n="ab.title">A/B Karşılaştırma</strong>
-            <span class="ab-hint" data-i18n="ab.hint"></span>
-          </div>
-          <div class="ab-controls">
-            <div class="ab-toggle" role="group" aria-label="A/B">
-              <button type="button" class="ab-slot" id="abSlotA" data-slot="A"><b>A</b><small id="abLabelA"></small></button>
-              <button type="button" class="ab-slot" id="abSlotB" data-slot="B"><b>B</b><small id="abLabelB"></small></button>
-            </div>
-            <button type="button" class="btn-ghost btn-small" id="abSaveA" data-i18n="ab.saveA">Mevcudu A'ya kaydet</button>
-            <button type="button" class="btn-ghost btn-small" id="abSaveB" data-i18n="ab.saveB">Mevcudu B'ye kaydet</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    </nav>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p data-i18n="foot.privacy"></p>
-      <p data-i18n="foot.accuracy"></p>
-      <p data-i18n="foot.notAffiliated"></p>
-      <p data-i18n="foot.age"></p>
-      <p><span id="autoeqNote" data-i18n="foot.autoeq" hidden></span><span id="autoeqSep" hidden> <a href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noopener">AutoEq</a> · </span><a href="https://github.com/fayudan/vibeq" target="_blank" rel="noopener" data-i18n="foot.source">Açık kaynak — GitHub</a></p>
-    </div>
-  </footer>
-
-  <!-- Şarkı içe aktarma penceresi -->
+  <!-- Import dialog -->
   <dialog id="importDialog" class="import-dialog">
     <div class="import-head">
-      <strong data-i18n="imp.title">Şarkıları İçe Aktar</strong>
-      <button type="button" class="btn-ghost btn-small" id="importClose" data-i18n="imp.close">Kapat</button>
+      <strong data-i18n="imp.title">Import Songs</strong>
+      <button type="button" class="btn-ghost btn-small" id="importClose" data-i18n="imp.close">Close</button>
     </div>
     <div class="import-tabs" id="importTabs">
-      <button type="button" class="cat-tab active" data-tab="paste" data-i18n="imp.tab.paste">Liste yapıştır</button>
+      <button type="button" class="cat-tab active" data-tab="paste" data-i18n="imp.tab.paste">Paste a list</button>
       <button type="button" class="cat-tab" data-tab="lb" data-i18n="imp.tab.lb">ListenBrainz</button>
       <button type="button" class="cat-tab" data-tab="lfm" id="tabLfm" data-i18n="imp.tab.lfm" hidden>Last.fm</button>
       <button type="button" class="cat-tab" data-tab="sp" id="tabSp" data-i18n="imp.tab.sp" hidden>Spotify</button>
@@ -365,76 +345,75 @@
     <div class="import-pane" data-pane="paste">
       <p class="custom-hint" data-i18n="imp.pasteHelp"></p>
       <textarea class="text-input" id="importPaste" rows="5" data-i18n-ph="imp.pastePh"></textarea>
-      <button type="button" class="btn-primary" data-run="paste" data-i18n="imp.run">İçe Aktar</button>
+      <button type="button" class="btn-primary" data-run="paste" data-i18n="imp.run">Import</button>
     </div>
     <div class="import-pane" data-pane="lb" hidden>
       <p class="custom-hint" data-i18n="imp.lbHelp"></p>
       <input type="text" class="text-input" id="importLb" data-i18n-ph="imp.userPh" autocomplete="off">
-      <button type="button" class="btn-primary" data-run="lb" data-i18n="imp.run">İçe Aktar</button>
+      <button type="button" class="btn-primary" data-run="lb" data-i18n="imp.run">Import</button>
     </div>
     <div class="import-pane" data-pane="lfm" hidden>
       <p class="custom-hint" data-i18n="imp.lfmHelp"></p>
       <input type="text" class="text-input" id="importLfm" data-i18n-ph="imp.userPh" autocomplete="off">
-      <button type="button" class="btn-primary" data-run="lfm" data-i18n="imp.run">İçe Aktar</button>
+      <button type="button" class="btn-primary" data-run="lfm" data-i18n="imp.run">Import</button>
     </div>
     <div class="import-pane" data-pane="sp" hidden>
       <p class="custom-hint" data-i18n="imp.spHelp"></p>
-      <button type="button" class="btn-primary" id="spotifyLoginBtn" data-i18n="imp.spBtn">Spotify ile Giriş Yap</button>
+      <button type="button" class="btn-primary" id="spotifyLoginBtn" data-i18n="imp.spBtn">Sign in with Spotify</button>
     </div>
     <div class="import-status" id="importStatus" role="status"></div>
   </dialog>
 
-  <!-- Vibe eşleşmesi daveti -->
+  <!-- Vibe match invite -->
   <dialog id="matchDialog" class="import-dialog match-dialog" aria-labelledby="matchDlgTitle">
     <div class="import-head">
-      <strong id="matchDlgTitle" data-i18n="match.dlgTitle">Vibe eşleşme linki</strong>
-      <button type="button" class="btn-ghost btn-small" id="matchDlgClose" data-i18n="imp.close">Kapat</button>
+      <strong id="matchDlgTitle" data-i18n="match.dlgTitle">Vibe match link</strong>
+      <button type="button" class="btn-ghost btn-small" id="matchDlgClose" data-i18n="imp.close">Close</button>
     </div>
     <div class="import-pane">
       <p class="custom-hint" data-i18n="match.dlgBody"></p>
-      <label class="match-dlg-label" for="matchDlgNick" data-i18n="match.nickLabel">Takma ad</label>
+      <label class="match-dlg-label" for="matchDlgNick" data-i18n="match.nickLabel">Nickname (optional)</label>
       <input type="text" class="text-input" id="matchDlgNick" maxlength="20" data-i18n-ph="match.nickPh" autocomplete="off">
-      <button type="button" class="btn-primary" id="matchDlgCopy" data-i18n="match.copy">Davet linkini kopyala</button>
+      <button type="button" class="btn-primary" id="matchDlgCopy" data-i18n="match.copy">Copy invite link</button>
     </div>
   </dialog>
 
-  <!-- 9:16 hikâye kartları izleyicisi -->
-  <dialog id="storyDialog" class="story-dialog" data-i18n-aria="story.open" aria-label="Hikâye kartları">
+  <!-- 9:16 story viewer -->
+  <dialog id="storyDialog" class="story-dialog" data-i18n-aria="story.open" aria-label="Story cards">
     <div class="story-frame">
       <div class="story-progress" id="storyProgress"></div>
       <div class="story-top">
         <span class="story-count" id="storyCount"></span>
-        <button type="button" class="story-x" id="storyClose" data-i18n-aria="story.close" aria-label="Kapat">×</button>
+        <button type="button" class="story-x" id="storyClose" data-i18n-aria="story.close" aria-label="Close">×</button>
       </div>
       <div class="story-stage" id="storyStage">
         <img id="storyImg" alt="">
-        <button type="button" class="story-nav prev" id="storyPrev" data-i18n-aria="story.prev" aria-label="Önceki"><span aria-hidden="true">‹</span></button>
-        <button type="button" class="story-nav next" id="storyNext" data-i18n-aria="story.next" aria-label="Sonraki"><span aria-hidden="true">›</span></button>
+        <button type="button" class="story-nav prev" id="storyPrev" data-i18n-aria="story.prev" aria-label="Previous card"><span aria-hidden="true">‹</span></button>
+        <button type="button" class="story-nav next" id="storyNext" data-i18n-aria="story.next" aria-label="Next card"><span aria-hidden="true">›</span></button>
       </div>
       <div class="story-actions">
-        <button type="button" class="btn-accent" id="storyDownload" data-i18n="story.download">Bu kartı indir</button>
-        <button type="button" class="btn-ghost" id="storyShareAll" data-i18n="story.shareAll">Hepsini paylaş</button>
+        <button type="button" class="btn-accent" id="storyDownload" data-i18n="story.download">Download this card</button>
+        <button type="button" class="btn-ghost" id="storyShareAll" data-i18n="story.shareAll">Share all</button>
       </div>
     </div>
   </dialog>
 
-  <!-- 16 yaş onayı (ilk girişte) -->
+  <!-- 16+ age check (first visit) -->
   <dialog id="ageGate" class="age-gate" aria-labelledby="ageTitle">
-    <button type="button" class="age-lang" id="ageLang" data-i18n="lang.switch">English</button>
     <div id="ageAsk">
       <div class="age-num" aria-hidden="true">16+</div>
-      <h2 id="ageTitle" data-i18n="age.title">VibEQ 16 yaş ve üzeri içindir.</h2>
+      <h2 id="ageTitle" data-i18n="age.title">VibEQ is for ages 16 and up.</h2>
       <p data-i18n="age.body"></p>
       <div class="age-actions">
-        <button type="button" class="btn-primary" id="ageYes" data-i18n="age.yes">16 yaşında ya da büyüğüm</button>
-        <button type="button" class="btn-ghost" id="ageNo" data-i18n="age.no">16 yaşından küçüğüm</button>
+        <button type="button" class="btn-primary" id="ageYes" data-i18n="age.yes">I'm 16 or older</button>
+        <button type="button" class="btn-ghost" id="ageNo" data-i18n="age.no">I'm under 16</button>
       </div>
     </div>
     <div id="ageBlocked" hidden>
       <div class="age-num" aria-hidden="true">16+</div>
       <p class="age-blocked-text" data-i18n="age.blocked"></p>
       <div class="age-actions">
-        <button type="button" class="btn-ghost" id="ageBack" data-i18n="age.back">Geri dön</button>
+        <button type="button" class="btn-ghost" id="ageBack" data-i18n="age.back">Go back</button>
       </div>
     </div>
   </dialog>
@@ -451,6 +430,7 @@
   <script src="js/import.js"></script>
   <script src="js/match.js"></script>
   <script src="js/story.js"></script>
+  <script src="js/wizard.js"></script>
   <script src="js/boot.js"></script>
   <script src="js/age.js"></script>
 </body>
