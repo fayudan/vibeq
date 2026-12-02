@@ -21,7 +21,11 @@
 
   const s = document.createElement('script');
   s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
+  // Sabit sürüm + bütünlük kontrolü: dosya değişirse tarayıcı çalıştırmaz.
+  // GoatCounter yeni sürüm çıkarırsa: curl -s https://gc.zgo.at/count.vN.js | openssl dgst -sha384 -binary | openssl base64 -A
+  s.src = 'https://gc.zgo.at/count.v4.js';
+  s.integrity = 'sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+';
+  s.crossOrigin = 'anonymous';
   s.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
   s.addEventListener('load', () => {
     queue.splice(0).forEach(ev => { try { window.goatcounter.count(ev); } catch (e) {} });
