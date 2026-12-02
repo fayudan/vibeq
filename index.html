@@ -216,6 +216,18 @@
           <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Treble</button>
           <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Night</button>
         </div>
+
+        <!-- Her bant ne işe yarar? (js/bands.js) -->
+        <details class="fold band-fold" id="bandFold">
+          <summary data-i18n="bands.title">What does each band do?</summary>
+          <div class="band-body">
+            <div class="band-table" id="bandTable"></div>
+            <div class="band-fixes">
+              <h4 data-i18n="bands.fixesTitle">Quick fixes</h4>
+              <div class="fix-grid" id="bandFixes"></div>
+            </div>
+          </div>
+        </details>
         <!-- Ayarı müzik uygulamasına taşıma rehberi (js/apply.js) -->
         <div class="apply-box" id="applyBox">
           <div class="ios-box" id="iosBox" hidden>
@@ -468,6 +480,7 @@
   <script src="js/match.js"></script>
   <script src="js/story.js"></script>
   <script src="js/apply.js"></script>
+  <script src="js/bands.js"></script>
   <script src="js/wizard.js"></script>
   <script src="js/boot.js"></script>
   <script src="js/age.js"></script>

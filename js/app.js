@@ -696,6 +696,7 @@ function renderEqBands() {
   grid.classList.toggle('ten-bands', bands.length === 10);
   grid.style.setProperty('--bands', bands.length);
   focusBand = -1; // kaydırıcılar yeniden oluşturulurken odak kaybolur
+  pickedBand = -1; // bant düzeni değişti; tablodaki seçim geçersiz
   grid.innerHTML = '';
 
   bands.forEach((b, i) => {
@@ -705,7 +706,7 @@ function renderEqBands() {
     div.innerHTML = `
       <div class="eq-db" id="db${i}">0 dB</div>
       <div class="slider-box"><input type="range" id="slider${i}" min="-12" max="12" step="0.5" value="0" aria-label="${escapeHtml(b.label + ' ' + desc)}"></div>
-      <div class="eq-freq"><strong>${b.label}</strong><span>${escapeHtml(desc)}</span></div>
+      <button type="button" class="eq-freq" data-band="${i}" aria-label="${escapeHtml(t('bands.what', { b: b.label }))}"><strong>${b.label}</strong><span>${escapeHtml(desc)}</span></button>
     `;
     grid.appendChild(div);
 
@@ -715,6 +716,8 @@ function renderEqBands() {
     slider.addEventListener('input', (e) => setBandGain(i, e.target.value));
     slider.addEventListener('focus', () => { focusBand = i; queueVisuals(); });
     slider.addEventListener('blur', () => { if (focusBand === i) focusBand = -1; queueVisuals(); });
+    // Bant adına dokununca "bu bant ne işe yarar" tablosunda o satır açılır (js/bands.js)
+    div.querySelector('.eq-freq').addEventListener('click', () => { if (typeof pickBand === 'function') pickBand(i); });
   });
   queueVisuals();
 }
@@ -741,6 +744,7 @@ const CURVE_PAD = 30;
 const eqCurveEl = $('eqCurve');
 let dragBand = -1;
 let focusBand = -1;
+let pickedBand = -1; // bant rehberinde seçili bant (js/bands.js)
 
 // Noktalardan yumuşak (Catmull-Rom → Bezier) SVG yol tanımı.
 // share.js'deki PNG kartı da aynı tanımı Path2D ile çizer.
@@ -783,7 +787,7 @@ function renderEqCurve() {
   const lines = [top, mid, bottom].map(y => `<line x1="0" x2="${w}" y1="${y}" y2="${y}"/>`).join('');
   const r = Math.max(6, Math.min(11, w / (pts.length || 1) / 3.2));
   const dots = pts.map((p, i) => {
-    const cls = 'eq-handle' + (i === dragBand ? ' drag' : '') + (i === focusBand ? ' focus' : '');
+    const cls = 'eq-handle' + (i === dragBand ? ' drag' : '') + (i === focusBand || i === pickedBand ? ' focus' : '');
     return `<circle class="${cls}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}"/>`;
   }).join('');
   svg.classList.toggle('bypassed', isBypassed);
@@ -874,6 +878,7 @@ function queueVisuals() {
     if (typeof renderMatch === 'function') renderMatch();
     if (typeof renderWizard === 'function') renderWizard();
     if (typeof renderApplyGuide === 'function') renderApplyGuide();
+    if (typeof renderBandGuide === 'function') renderBandGuide();
   });
 }
 
