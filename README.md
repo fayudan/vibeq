@@ -2,7 +2,7 @@
 
 Pick your headphones, car, phone, speaker or laptop and add the 5 songs you play most. VibEQ combines your device's sound character with your music taste and suggests an equalizer setting for Spotify, YouTube Music / Android and Apple Music. Hear it live on the page, compare two settings with A/B, then share a card, 9:16 story cards or a vibe match link with friends.
 
-**Live:** https://fayudan.github.io/vibeq/ (for ages 16 and up)
+**Live:** https://vibeqaudio.com/ (for ages 16 and up)
 
 ## How it works
 
@@ -70,7 +70,7 @@ Values are dB corrections: positive means the device is weak in that range, so t
 If a key in `js/config.js` is empty, that tab is hidden.
 
 - **Last.fm**: get a free API key at https://www.last.fm/api/account/create and put it in `lastfmApiKey`.
-- **Spotify**: create an app at https://developer.spotify.com/dashboard, add the site address as a Redirect URI (e.g. `https://fayudan.github.io/vibeq/`) and put the client ID in `spotifyClientId`. Sign-in uses PKCE in the browser, no secret needed. Spotify limits apps in development mode to a few users; public use needs Spotify's extended quota approval.
+- **Spotify**: create an app at https://developer.spotify.com/dashboard, add the site address as a Redirect URI (e.g. `https://vibeqaudio.com/`) and put the client ID in `spotifyClientId`. Sign-in uses PKCE in the browser, no secret needed. Spotify limits apps in development mode to a few users; public use needs Spotify's extended quota approval.
 
 ## Measurement-based profiles
 
@@ -92,6 +92,20 @@ To match a new device, add its AutoEq model name to the `QUERIES` list in `tools
 ## Publishing (GitHub Pages)
 
 Repo settings → **Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)`. The site opens at `https://<user>.github.io/vibeq/`. Update `og:url` and `og:image` in `index.html` to your own address for link previews.
+
+### Custom domain (vibeqaudio.com)
+
+The `CNAME` file tells GitHub Pages to serve the site at `vibeqaudio.com`; old `fayudan.github.io/vibeq` links redirect there automatically. DNS at the registrar:
+
+| Type | Name | Value |
+|---|---|---|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | fayudan.github.io |
+
+On Cloudflare, keep these records "DNS only" (grey cloud) so GitHub can issue the HTTPS certificate. Then turn on **Enforce HTTPS** in the Pages settings.
 
 ## Notes
 
