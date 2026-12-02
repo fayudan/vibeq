@@ -255,6 +255,11 @@
       'foot.accuracy': 'Device profiles are approximations; measurement-based ones are marked. Results vary from person to person, so fine-tune by ear.',
       'foot.notAffiliated': 'Brand and model names are used only to identify devices; VibEQ is not affiliated with these brands.',
       'foot.source': 'Open source on GitHub',
+      'contact.title': 'Ideas, complaints or found a bug?',
+      'contact.body': 'Write to us, we read every message.',
+      'contact.suggest': 'Suggestion',
+      'contact.complain': 'Complaint',
+      'contact.bug': 'Bug report',
       'foot.autoeq': 'Devices marked Measured use smoothed corrections derived from the AutoEq project (MIT), based on oratory1990, crinacle, HypetheSonics and Rtings measurements.',
 
       'measured.badge': 'Measured',
