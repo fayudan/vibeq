@@ -17,6 +17,10 @@ No install: open `index.html` in a browser (or publish with GitHub Pages). The s
 
 The live share card stays next to every step on desktop and fills up as you go.
 
+### Car EQ
+
+Pick a car and the EQ step switches to that car's own sound menu instead of Spotify / YouTube Music / Apple Music: the curve uses the car's controls (Bass / Mid / Treble, Bass / Treble, or Tesla's 5 bands) and the guide shows the menu path and the number to set on each control in the car's own scale. Layouts and scales come from owner's manuals where they could be confirmed (for example Honda −6…+6, Mazda 19 steps, older Toyota −5…+5, Tesla in dB); otherwise the guide assumes −5…+5 and says so. Edit `CAR_EQ` and `CAR_EQ_OF` at the end of `data/devices.js` to add or correct a car.
+
 ### Vibe match
 
 "Match with a friend" copies a link that carries your nickname (optional), device name and songs. Your friend keeps their own settings and sees a live match score as they pick their device and songs: 60% Music DNA overlap, 25% taste curve, 15% shared artists and songs. The result link holds both profiles, so both people see the same result. No server involved.
