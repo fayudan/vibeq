@@ -122,12 +122,13 @@ function downloadText(fileName, text) {
 }
 
 async function sendToPhone() {
+  if (typeof trackEvent === 'function') trackEvent('send-to-phone');
   const url = buildShareUrl();
   if (navigator.share) {
     try { await navigator.share({ url, text: t('apply.sendText') }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  copyText(url).then(() => toast(t('apply.linkCopied')));
+  copyText(url).then(ok => { if (ok) toast(t('apply.linkCopied')); });
 }
 
 function openAdvTab(name) {
@@ -142,10 +143,11 @@ function bindApplyUi() {
   document.querySelectorAll('#advTabs [data-adv]').forEach(b => b.addEventListener('click', () => openAdvTab(b.dataset.adv)));
   $('advFold').addEventListener('toggle', () => { if ($('advFold').open) $('apoText').textContent = apoFileText(); });
   // Wavelet dosya adını gösterim adı olarak kullanır
-  $('dlWaveletBtn').addEventListener('click', () => downloadText('VibEQ.txt', graphicEqLine() + '\n'));
-  $('dlApoBtn').addEventListener('click', () => downloadText('VibEQ.txt', apoFileText()));
+  $('dlWaveletBtn').addEventListener('click', () => { trackEvent('wavelet-download'); downloadText('VibEQ.txt', graphicEqLine() + '\n'); });
+  $('dlApoBtn').addEventListener('click', () => { trackEvent('apo-download'); downloadText('VibEQ.txt', apoFileText()); });
   $('copyApoBtn').addEventListener('click', () => {
-    copyText(apoFileText()).then(() => {
+    copyText(apoFileText()).then((ok) => {
+      if (!ok) return;
       const btn = $('copyApoBtn');
       btn.textContent = t('apply.textCopied');
       setTimeout(() => { btn.textContent = t('apply.copyText'); }, 1800);

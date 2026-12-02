@@ -27,7 +27,13 @@ Pick a car and the EQ step switches to that car's own sound menu instead of Spot
 
 ## Privacy
 
-No accounts, cookies or analytics. Profiles and custom devices live only in the browser's `localStorage`. The only outgoing requests are the iTunes search (songs and covers) and the import service you choose.
+No accounts and no cookies. Profiles and custom devices live only in the browser's `localStorage`. Outgoing requests: the iTunes search (songs and covers), the import service you choose, and anonymous usage counting.
+
+### Analytics
+
+VibEQ counts visits and a few feature events with [GoatCounter](https://www.goatcounter.com/): no cookies, no personal data, no cross-site tracking. What is sent: the page path (never the `#` part of the URL, so share and match data stay private), browser type, screen size, country, and event names such as `step-eq`, `card-download` or `match-invite`. Event names never contain user input.
+
+To turn it on, create a site at goatcounter.com and put its code in `js/config.js` (`goatcounterCode: "vibeq"` for vibeq.goatcounter.com). Leave it empty to disable counting entirely. Counting is skipped on `file://` and localhost.
 
 ## Project layout
 

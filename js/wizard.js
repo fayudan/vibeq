@@ -12,6 +12,8 @@ function wizGo(name, opts = {}) {
   if (name === 'match' && (typeof matchMode === 'undefined' || !matchMode)) name = 'device';
   const idx = wizIndex(name);
   if (idx > wizMax) wizMax = idx;
+  // Aynı ekranı tekrar saymamak için yalnızca ekran değişince
+  if (name !== wizScreen || opts.push === false) trackEvent('step-' + name);
   wizScreen = name;
 
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('is-active', s.dataset.screen === name));
