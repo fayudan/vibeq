@@ -129,6 +129,7 @@ function renderDevices() {
 }
 
 function selectDevice(d) {
+  if (typeof trackEvent === 'function' && (!selectedDevice || selectedDevice.cat !== d.cat)) trackEvent('device-' + d.cat);
   selectedDevice = d;
   applyCarMode();
   renderDevices();
@@ -1022,34 +1023,46 @@ function toggleBypass() {
 }
 
 function copyRecipe() {
+  if (typeof trackEvent === 'function') trackEvent('copy-values');
   const title = $('profileTitle').textContent;
   const heading = $('recipeHeading').textContent;
   const values = $('recipeText').textContent;
   const iosHint = $('iosPresetHint');
   let text = `${title}\n${heading}: ${values}`;
   if (iosHint && iosHint.style.display !== 'none') text += `\n${iosHint.textContent}`;
-  copyText(text).then(() => {
+  copyText(text).then((ok) => {
+    if (!ok) return;
     const btn = $('copyBtn');
     btn.textContent = t('recipe.copied');
     setTimeout(() => { btn.textContent = t('recipe.copy'); }, 1800);
   });
 }
 
-// Pano: modern API, olmazsa eski yöntem (http / eski tarayıcılar)
+// Pano: modern API → olmazsa eski yöntem → o da olmazsa metni elle kopyalamak için göster.
+// Asla hata fırlatmaz: kopyalandıysa true, kullanıcıya elle kopyalatıldıysa false döner.
+// (Instagram / TikTok gibi uygulama içi tarayıcılar panoya yazmayı sık sık reddeder.)
 function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text);
-  }
-  return new Promise((resolve) => {
+  const legacy = () => {
     const ta = document.createElement('textarea');
     ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0;';
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (e) {}
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
-    resolve();
-  });
+    return ok;
+  };
+  const manual = () => {
+    try { window.prompt(t('copy.manual'), text); } catch (e) {}
+    return false;
+  };
+  const viaApi = (navigator.clipboard && window.isSecureContext)
+    ? navigator.clipboard.writeText(text).then(() => true, () => false)
+    : Promise.resolve(false);
+  return viaApi.then(ok => ok || legacy() || manual());
 }
 
 // ==========================================

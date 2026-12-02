@@ -212,6 +212,7 @@ function enterMatch(info, scroll) {
   if (!info) return;
   if (info.mode === 'bad') { toast(t('match.bad')); return; }
   matchMode = info.mode;
+  trackEvent(info.mode === 'invite' ? 'match-invite-opened' : 'match-result-opened');
   matchA = info.a;
   matchB = info.mode === 'result' ? info.b : null;
   const nick = $('matchNick');
@@ -239,21 +240,24 @@ function openInviteDialog() {
 }
 
 function copyInvite() {
+  if (typeof trackEvent === 'function') trackEvent('match-invite');
   setNick($('matchDlgNick').value);
   if ($('matchNick')) $('matchNick').value = getNick();
-  copyText(inviteUrl()).then(() => {
-    toast(t('match.copied'));
+  copyText(inviteUrl()).then((ok) => {
+    if (ok) toast(t('match.copied'));
     $('matchDialog').close();
   });
   queueVisuals();
 }
 
 function copyResult() {
+  if (typeof trackEvent === 'function') trackEvent('match-result-link');
   if (!computeMatch(...matchPeople())) return;
-  copyText(resultUrl()).then(() => toast(t('match.resultCopied')));
+  copyText(resultUrl()).then(ok => { if (ok) toast(t('match.resultCopied')); });
 }
 
 async function shareMatchCard() {
+  if (typeof trackEvent === 'function') trackEvent('match-card');
   const [a, b] = matchPeople();
   const r = computeMatch(a, b);
   if (!r) return;

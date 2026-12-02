@@ -344,6 +344,7 @@ async function showStory(i) {
 }
 
 async function openStories() {
+  if (typeof trackEvent === 'function') trackEvent('stories-open');
   storyClearCache();
   storySlides = buildStorySlides();
   const dlg = $('storyDialog');
@@ -364,6 +365,7 @@ async function downloadStory() {
 }
 
 async function shareAllStories() {
+  if (typeof trackEvent === 'function') trackEvent('stories-share-all');
   const btn = $('storyShareAll');
   btn.disabled = true;
   toast(t('story.making'));

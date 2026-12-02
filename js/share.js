@@ -32,8 +32,9 @@ function readShareHash() {
 }
 
 function copyShareLink() {
+  if (typeof trackEvent === 'function') trackEvent('copy-link');
   const url = buildShareUrl();
-  copyText(url).then(() => toast(t('act.linkCopied')));
+  copyText(url).then(ok => { if (ok) toast(t('act.linkCopied')); });
 }
 
 // ---------- Görsel kart ----------
@@ -252,6 +253,7 @@ async function deliverCanvas(canvas, fileName, shareText, url) {
 }
 
 async function shareCard() {
+  if (typeof trackEvent === 'function') trackEvent('card-download');
   const btn = $('shareCardBtn');
   btn.disabled = true;
   toast(t('act.cardMaking'));

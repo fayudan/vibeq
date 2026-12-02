@@ -40,6 +40,7 @@ function getProfiles() {
 }
 
 function saveProfile(name) {
+  if (typeof trackEvent === 'function') trackEvent('profile-save');
   const list = getProfiles();
   if (list.length >= MAX_PROFILES) { toast(t('prof.limit')); return false; }
   const state = captureState();

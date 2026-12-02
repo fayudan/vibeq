@@ -26,14 +26,18 @@ async function resolveSong(artist, title) {
 async function importSongList(list) {
   const items = list.filter(x => x && x.title).slice(0, 5);
   if (!items.length) { setImportStatus(t('imp.none'), true); return false; }
+  // Mevcut liste silinmez: yeni şarkılar boş yerlere eklenir (en fazla 5, tekrarlar atlanır)
+  if (selectedSongs.length >= 5) { setImportStatus(t('imp.full'), true); return false; }
   setImportStatus(t('imp.working'));
   const songs = await Promise.all(items.map(x => resolveSong(x.artist || '', x.title)));
-  selectedSongs = [];
-  songs.forEach(s => addSongToDNA(s, { batch: true, silent: true }));
+  let added = 0;
+  songs.forEach(s => { if (addSongToDNA(s, { batch: true, silent: true })) added++; });
+  if (!added) { setImportStatus(t('imp.nothingNew'), true); return false; }
   renderSelectedSongs();
   updateDNAFromSelected();
   setImportStatus('');
-  toast(t('imp.done', { n: selectedSongs.length }));
+  const skipped = songs.length - added;
+  toast(skipped ? t('imp.donePartial', { n: added, m: skipped }) : (added === 1 ? t('imp.doneOne') : t('imp.done', { n: added })));
   return true;
 }
 
