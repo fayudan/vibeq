@@ -47,23 +47,39 @@ d('generic_hp', 'headphone', 'Genel', 'Diğer kulaklık (bilinmeyen model)', 'N�
 d('generic_iem', 'headphone', 'Genel', 'Diğer kulak içi (bilinmeyen model)', 'Hafif bas takviyesi', 'Mild bass reinforcement', [2.0, 0.5, 0.0, 1.0, 1.0]);
 
 // ---------- ARABALAR ----------
+// Her arabanın kendi ses menüsü (kontroller, kademe aralığı) dosyanın sonundaki CAR_EQ'de.
 d('bmw_hk', 'car', 'BMW', 'Harman Kardon / Standart', 'Net sahne, derin alt bas', 'Clear stage, deep sub-bass', [3.0, -1.0, 0.5, 2.0, 2.5]);
+d('mini_hk', 'car', 'Mini', 'Harman Kardon / Standart', 'Canlı bas, parlak tiz', 'Lively bass, bright treble', [3.0, -0.5, 0.5, 2.0, 2.5]);
 d('merc_burm', 'car', 'Mercedes-Benz', 'Burmester Ses Sistemi', 'Kristal tiz, lüks denge', 'Crystal treble, refined balance', [3.5, 0.0, 0.0, 1.0, 1.5]);
+d('merc_std', 'car', 'Mercedes-Benz', 'Standard Sound System', 'Dengeli, hafif yumuşak tiz', 'Balanced, slightly soft treble', [4.0, -0.5, 0.0, 1.5, 2.0]);
 d('audi_bo', 'car', 'Audi', 'Bang & Olufsen / Standart', 'Yüksek detay, keskin tiz', 'High detail, sharp treble', [3.5, -0.5, 0.5, 1.5, 1.5]);
-d('vw_beats', 'car', 'Volkswagen / Skoda', 'Beats / Canton / Standart', 'Sıcak mid, yol gürültüsü telafisi', 'Warm mids, road-noise compensation', [4.0, -1.5, 0.5, 2.5, 2.5]);
+d('vw_beats', 'car', 'Volkswagen', 'Beats / Standart', 'Sıcak mid, yol gürültüsü telafisi', 'Warm mids, road-noise compensation', [4.0, -1.5, 0.5, 2.5, 2.5]);
+d('skoda_canton', 'car', 'Skoda', 'Canton / Standard', 'Sıcak mid, sakin tiz', 'Warm mids, relaxed treble', [4.0, -1.0, 0.5, 2.0, 2.0]);
 d('seat_cupra', 'car', 'Seat / Cupra', 'Sennheiser / Beats / Standart', 'Dengeli, hafif parlak', 'Balanced, slightly bright', [3.5, -1.0, 0.5, 2.0, 2.0]);
-d('toyota_jbl', 'car', 'Toyota / Honda', 'JBL / Standart Sistem', 'Orta frekans ağırlıklı', 'Mid-frequency heavy', [4.5, -1.0, -0.5, 2.5, 3.0]);
+d('toyota_jbl', 'car', 'Toyota', 'JBL / Standart Sistem', 'Orta frekans ağırlıklı', 'Mid-frequency heavy', [4.5, -1.0, -0.5, 2.5, 3.0]);
 d('lexus_ml', 'car', 'Lexus', 'Mark Levinson / Standart', 'Geniş sahne, düzgün bas', 'Wide stage, smooth bass', [2.5, 0.0, 0.5, 1.0, 1.5]);
-d('nissan_mazda', 'car', 'Nissan / Mazda / Suzuki', 'Bose / Standart', 'Dolgun mid, zayıf alt bas', 'Full mids, weak low end', [4.5, -1.0, 0.0, 2.0, 3.0]);
-d('renault_fiat', 'car', 'Renault / Fiat / Peugeot', 'Focal / Arkamys / Standart', 'Zayıf sub-bas telafisi', 'Compensates weak sub-bass', [5.0, -1.5, 0.0, 2.5, 3.5]);
-d('citroen_opel', 'car', 'Citroën / Opel / Dacia', 'Standart / Bluetooth Radyo', 'Dar bant, bas ve tiz eksik', 'Narrow band, bass and treble lacking', [5.5, -1.0, 0.0, 3.0, 4.0]);
+d('honda_std', 'car', 'Honda', 'Bose / Standard', 'Dolgun orta, sınırlı alt bas', 'Full mids, limited low end', [4.5, -1.0, -0.5, 2.0, 2.5]);
+d('nissan_mazda', 'car', 'Nissan', 'Bose / Standart', 'Dolgun mid, zayıf alt bas', 'Full mids, weak low end', [4.5, -1.0, 0.0, 2.0, 3.0]);
+d('mazda_bose', 'car', 'Mazda', 'Bose / Standard', 'Sıcak, dolgun mid', 'Warm, full mids', [4.0, -1.0, 0.0, 2.0, 2.5]);
+d('suzuki_std', 'car', 'Suzuki', 'Standard', 'İnce bas, sert tiz', 'Thin bass, harsh treble', [5.0, -1.0, 0.0, 1.5, 2.0]);
+d('hyundai_std', 'car', 'Hyundai', 'Bose / Standard', 'Yol sesi için bas+tiz', 'Bass+treble for road noise', [4.0, -1.0, 0.5, 2.0, 2.5]);
+d('kia_std', 'car', 'Kia', 'Harman Kardon / Standard', 'Canlı bas, parlak tiz', 'Lively bass, bright treble', [3.5, -1.0, 0.5, 2.0, 2.5]);
+d('ford_bo', 'car', 'Ford', 'B&O / Standart', 'Yol sesi için bas+tiz', 'Bass+treble for road noise', [4.0, -1.0, 0.5, 2.0, 2.5]);
+d('renault_fiat', 'car', 'Renault', 'Bose / Arkamys / Standart', 'Zayıf sub-bas telafisi', 'Compensates weak sub-bass', [5.0, -1.5, 0.0, 2.5, 3.5]);
+d('dacia_std', 'car', 'Dacia', 'Media Display / Standard', 'Temel sistem, bas eksik', 'Basic system, lacks bass', [5.5, -1.0, 0.0, 3.0, 3.5]);
+d('peugeot_focal', 'car', 'Peugeot', 'Focal / Standard', 'Detaylı tiz, sıkı bas', 'Detailed treble, tight bass', [4.0, -1.0, 0.5, 1.5, 2.0]);
+d('citroen_opel', 'car', 'Citroën', 'Standart / Bluetooth Radyo', 'Dar bant, bas ve tiz eksik', 'Narrow band, bass and treble lacking', [5.5, -1.0, 0.0, 3.0, 4.0]);
+d('opel_std', 'car', 'Opel', 'Standard / IntelliLink', 'Dar bant, bas ve tiz eksik', 'Narrow band, bass and treble lacking', [5.0, -1.0, 0.0, 2.5, 3.5]);
+d('fiat_std', 'car', 'Fiat', 'Uconnect / Standard', 'Dar bant, zayıf bas', 'Narrow band, weak bass', [5.5, -1.0, 0.0, 2.5, 3.0]);
+d('jeep_alfa', 'car', 'Jeep / Alfa Romeo', 'Alpine / Harman Kardon / Standard', 'Güçlü bas, öne çıkan orta', 'Strong bass, forward mids', [3.0, -1.0, 0.0, 2.0, 2.5]);
 d('volvo_bw', 'car', 'Volvo', 'Bowers & Wilkins', 'Stüdyo kalitesi, geniş dinamik', 'Studio quality, wide dynamics', [2.5, 0.0, 0.5, 1.0, 1.5]);
 d('tesla_audio', 'car', 'Tesla', 'Premium Immersive Audio', 'Güçlü sub, çevresel ses', 'Strong sub, immersive', [2.0, -0.5, 0.5, 1.5, 2.0]);
 d('togg_meridian', 'car', 'Togg', 'Meridian Ses Sistemi', 'Temiz vokal, dengeli bas', 'Clean vocals, balanced bass', [3.0, 0.0, 0.5, 1.5, 2.0]);
-d('ford_bo', 'car', 'Ford / Hyundai / Kia', 'B&O / Bose / Standart', 'Yol sesi için bas+tiz', 'Bass+treble for road noise', [4.0, -1.0, 0.5, 2.0, 2.5]);
-d('porsche_jlr', 'car', 'Porsche / Land Rover / Jaguar', 'Burmester / Bose / Meridian', 'Hassas, geniş sahne', 'Refined, wide stage', [2.5, 0.0, 0.5, 1.0, 1.5]);
-d('mini_hk', 'car', 'Mini', 'Harman Kardon / Standart', 'Canlı bas, parlak tiz', 'Lively bass, bright treble', [3.0, -0.5, 0.5, 2.0, 2.5]);
-d('chinese_ev', 'car', 'MG / BYD / Chery / Geely', 'Standart / Dynaudio', 'Bas yüklü, boğuk orta', 'Bass-heavy, muddy mids', [1.5, -1.5, 0.5, 2.0, 2.5]);
+d('togg_std', 'car', 'Togg', 'Standard Sound System', 'Dengeli, temiz orta', 'Balanced, clean mids', [3.5, -0.5, 0.5, 1.5, 2.0]);
+d('porsche_jlr', 'car', 'Porsche', 'Burmester / Bose', 'Hassas, geniş sahne', 'Refined, wide stage', [2.5, 0.0, 0.5, 1.0, 1.5]);
+d('landrover_jag', 'car', 'Land Rover / Jaguar', 'Meridian / Standard', 'Hassas, geniş sahne', 'Refined, wide stage', [2.5, 0.0, 0.5, 1.0, 1.5]);
+d('byd_dyn', 'car', 'BYD', 'Dynaudio / Standard', 'Bas yüklü, parlak tiz', 'Bass-heavy, bright treble', [1.5, -1.0, 0.5, 1.5, 2.0]);
+d('chinese_ev', 'car', 'MG / Chery / Geely', 'Standart / Dynaudio', 'Bas yüklü, boğuk orta', 'Bass-heavy, muddy mids', [1.5, -1.5, 0.5, 2.0, 2.5]);
 d('generic_car', 'car', 'Genel', 'Diğer araç (bilinmeyen sistem)', 'Yol gürültüsü için güvenli başlangıç', 'Safe start for road noise', [4.0, -1.0, 0.0, 2.0, 2.5]);
 
 // ---------- TELEFON & TABLET ----------
@@ -120,9 +136,9 @@ const MODEL_EN = {
   generic_car: 'Other car (unknown system)', generic_phone: 'Other phone / tablet',
   generic_bt_spk: 'Other speaker (unknown model)', generic_laptop: 'Other laptop / TV',
   merc_burm: 'Burmester Sound System', audi_bo: 'Bang & Olufsen / Standard', bmw_hk: 'Harman Kardon / Standard',
-  vw_beats: 'Beats / Canton / Standard', seat_cupra: 'Sennheiser / Beats / Standard', toyota_jbl: 'JBL / Standard System',
-  lexus_ml: 'Mark Levinson / Standard', nissan_mazda: 'Bose / Standard', renault_fiat: 'Focal / Arkamys / Standard',
-  citroen_opel: 'Standard / Bluetooth Radio', togg_meridian: 'Meridian Sound System', ford_bo: 'B&O / Bose / Standard',
+  vw_beats: 'Beats / Standard', seat_cupra: 'Sennheiser / Beats / Standard', toyota_jbl: 'JBL / Standard System',
+  lexus_ml: 'Mark Levinson / Standard', nissan_mazda: 'Bose / Standard', renault_fiat: 'Bose / Arkamys / Standard',
+  citroen_opel: 'Standard / Bluetooth Radio', togg_meridian: 'Meridian Sound System', ford_bo: 'B&O / Standard',
   mini_hk: 'Harman Kardon / Standard', chinese_ev: 'Standard / Dynaudio',
   iphone_se: 'iPhone SE / Older Models', pixel_spk: 'Pixel Series Speaker', huawei_spk: 'Stereo Speaker',
   oppo_vivo: 'Stereo / Mono Speaker', sony_motorola: 'Stereo Speaker', samsung_a: 'Galaxy A / M Series',
@@ -134,3 +150,57 @@ DEVICES_DB.forEach(x => {
   if (MODEL_EN[x.id]) x.modelEn = MODEL_EN[x.id];
   if (x.brand === 'Genel') x.brandEn = 'Generic';
 });
+
+// ---------- Araç ses sistemlerinin kendi EQ menüleri ----------
+// Araba seçilince EQ adımı müzik uygulaması yerine arabanın kendi menüsünü gösterir.
+//   bands: arabanın ekranındaki kontroller; freq = eğrinin o kontrole eşlendiği yaklaşık frekans
+//   max:   kademe aralığı (±max). null = resmi kaynaktan doğrulanamadı; arayüz ±5 varsayar ve not gösterir
+//   unit:  'step' (birimsiz kademe) | 'dB' (Tesla gibi dB gösterenler)
+//   src:   aralığı / düzeni doğrulayan kaynak (yoksa genel düzen)
+const CAR_BMT = [{ label: 'Bass', freq: 100 }, { label: 'Mid', freq: 1000 }, { label: 'Treble', freq: 10000 }];
+const CAR_BT = [{ label: 'Bass', freq: 100 }, { label: 'Treble', freq: 10000 }];
+const CAR_EQ = {
+  generic: { name: 'Car sound settings', path: 'Settings › Sound › Tone (Bass / Mid / Treble)', bands: CAR_BMT, max: null, unit: 'step' },
+  toyota: { name: 'Toyota multimedia', path: 'Audio › Sound › Bass / Mid / Treble', bands: CAR_BMT, max: 5, unit: 'step',
+    note: 'Older Toyota systems use −5 to +5; newer ones may use a wider scale.',
+    src: 'https://www.manualsdir.com/manuals/746437/toyota-2011-rav4.html?page=292' },
+  honda: { name: 'Honda Display Audio', path: 'Menu › Sound Settings › Bass / Mid / Treble', bands: CAR_BMT, max: 6, unit: 'step',
+    src: 'https://owners.honda.com/static/pdfs/2026/Passport/2026_Passport_Customized_Settings.PDF' },
+  mazda: { name: 'Mazda Connect', path: 'Settings › Audio Settings › Bass / Treble', bands: CAR_BT, max: 9, unit: 'step',
+    note: 'Set the Equalizer preset to Flat first.',
+    src: 'https://owners-manual.mazda.com/gen/en/mzdconnect/mzdconnect_v1/contents/34050300.html' },
+  hyundai_kia: { name: 'Hyundai / Kia infotainment', path: 'Setup › Sound › Tone (Bass / Mid / Treble)', bands: CAR_BMT, max: null, unit: 'step',
+    src: 'https://ownersmanual.kia.com/ivi/ccNC_Lite/AV/EUR/English/Settings_sound.html' },
+  ford: { name: 'Ford SYNC', path: 'Settings › Sound › Bass / Midrange / Treble', bands: CAR_BMT, max: null, unit: 'step',
+    src: 'https://www.ford.com/support/how-tos/sync/sync-4/sync-4-settings-overview' },
+  renault: { name: 'Renault OpenR Link / Easy Link', path: 'Settings › Audio › Bass / Medium / Treble', bands: CAR_BMT, max: null, unit: 'step',
+    note: 'If you see Arkamys presets, pick Manual first.',
+    src: 'https://ie.e-guide.renault.com/eng/openR-link/Audio-settings' },
+  stellantis: { name: 'Peugeot / Citroën / Opel touchscreen', path: 'Settings › Audio settings › Tone (Bass / Treble)', bands: CAR_BT, max: null, unit: 'step',
+    note: 'Set Ambience to None first: picking an ambience resets bass and treble.',
+    src: 'https://www.manualslib.com/manual/1215413/Peugeot-208.html?page=266' },
+  mercedes: { name: 'Mercedes-Benz MBUX', path: 'Sound › Equalizer › Treble / Mid / Bass', bands: CAR_BMT, max: null, unit: 'step',
+    src: 'https://manualslib.com/manual/2035384/Mercedes-Benz-Glc-Series.html?page=281' },
+  audi: { name: 'Audi MMI', path: 'Menu › Sound › Treble / Bass', bands: CAR_BT, max: null, unit: 'step',
+    note: 'Settings apply to the audio source that is playing.',
+    src: 'https://www.manualesaudi.com/AudiA4/A42017/en_GB/ba/page_00636.htm' },
+  bmw: { name: 'BMW iDrive', path: 'Settings › General settings › Sound › Treble / Bass', bands: CAR_BT, max: null, unit: 'step',
+    note: 'Leave the separate Equalizer flat so it does not stack with these.',
+    src: 'https://www.manualslib.com/manual/2307796/Bmw-X3-2021.html?page=34' },
+  volvo: { name: 'Volvo infotainment', path: 'Settings › Sound › Tone › Bass / Treble', bands: CAR_BT, max: null, unit: 'step',
+    src: 'https://volvocars.com/ie/support/car/xc40/article/d4d7195c8551aaaec0a801517a2e7b9d' },
+  tesla: { name: 'Tesla audio', path: 'Media player › Audio settings › Tone',
+    bands: [{ label: 'Bass', freq: 80 }, { label: 'Bass/Mid', freq: 250 }, { label: 'Mid', freq: 1000 }, { label: 'Mid/Treble', freq: 3500 }, { label: 'Treble', freq: 10000 }],
+    max: null, unit: 'dB', src: 'https://tesla.relayto.com/e/tesla-model-3-owner-s-manual-qyx4ldbb/fCUY44OL88' }
+};
+const CAR_EQ_OF = {
+  toyota_jbl: 'toyota', honda_std: 'honda', mazda_bose: 'mazda',
+  hyundai_std: 'hyundai_kia', kia_std: 'hyundai_kia', ford_bo: 'ford', renault_fiat: 'renault',
+  peugeot_focal: 'stellantis', citroen_opel: 'stellantis', opel_std: 'stellantis',
+  merc_burm: 'mercedes', merc_std: 'mercedes', audi_bo: 'audi', bmw_hk: 'bmw', mini_hk: 'bmw',
+  volvo_bw: 'volvo', tesla_audio: 'tesla'
+};
+function carEqFor(dev) {
+  const key = dev && CAR_EQ_OF[dev.id];
+  return CAR_EQ[key] || CAR_EQ.generic;
+}

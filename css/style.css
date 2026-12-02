@@ -780,3 +780,7 @@ body[data-screen="share"] .screen .btn-primary:hover { background: var(--lemon);
   .as-track { height: 110px; }
 }
 .adv-pane .apply-steps { flex: none; }
+
+/* ---------- Araç modu: yalnızca arabanın kendi EQ rehberi ---------- */
+body.car-mode #platformTabs, body.car-mode #advFold { display: none !important; }
+.car-note { font-size: 0.88rem; line-height: 1.45; color: #3A2D57; background: rgba(91, 43, 255, 0.07); border-radius: 12px; padding: 10px 12px; }

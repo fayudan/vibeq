@@ -130,6 +130,7 @@ function renderDevices() {
 
 function selectDevice(d) {
   selectedDevice = d;
+  applyCarMode();
   renderDevices();
   recalculateEQ();
   if (typeof onStateChanged === 'function') onStateChanged();
@@ -137,7 +138,7 @@ function selectDevice(d) {
 
 function removeCustomDevice(id) {
   customDevices = customDevices.filter(d => d.id !== id);
-  if (selectedDevice.id === id) selectedDevice = DEVICES_DB[0];
+  if (selectedDevice.id === id) { selectedDevice = DEVICES_DB[0]; applyCarMode(); }
   if (typeof saveCustomDevices === 'function') saveCustomDevices();
   renderDevices();
   recalculateEQ();
@@ -513,6 +514,43 @@ const PLATFORMS = {
 };
 
 function platformName(p) { return p === 'ytmusic' ? t('plat.name.ytmusic') : PLATFORMS[p].name; }
+
+// ---------- Araç modu ----------
+// Araba seçilince müzik uygulaması sekmeleri gizlenir; EQ arabanın kendi menüsüne
+// (data/devices.js içindeki CAR_EQ) göre kurulur: bantlar = arabanın kontrolleri.
+let lastAppPlatform = 'spotify';
+function isCarMode() { return !!selectedDevice && selectedDevice.cat === 'car'; }
+
+function syncCarPlatform() {
+  const prof = carEqFor(selectedDevice);
+  PLATFORMS.car = { name: prof.name, car: prof, bands: prof.bands.map(b => ({ freq: b.freq, label: b.label, desc: '' })) };
+}
+syncCarPlatform();
+
+function applyCarMode() {
+  const car = isCarMode();
+  document.body.classList.toggle('car-mode', car);
+  if (car) {
+    if (currentPlatform !== 'car') lastAppPlatform = currentPlatform;
+    syncCarPlatform();
+    setPlatformUI('car');
+  } else if (currentPlatform === 'car') {
+    setPlatformUI(lastAppPlatform || 'spotify');
+  }
+  buildAudioFilters();
+}
+
+// Arabanın ekranında gösterilecek değer. Kademeli sistemlerde ±10 dB, arabanın tam
+// aralığına (doğrulanmadıysa ±5) eşlenir; dB gösteren sistemlerde dB olarak kalır.
+function carValue(db, prof) {
+  if (prof.unit === 'dB') return clamp(round05(db), -12, 12);
+  const max = prof.max || 5;
+  return clamp(Math.round((db / 10) * max), -max, max);
+}
+function formatCar(v, prof) {
+  const s = (v > 0 ? '+' : '') + v;
+  return prof.unit === 'dB' ? s + ' dB' : s;
+}
 
 let audioCtx = null;
 const audioEl = new Audio();
@@ -943,7 +981,12 @@ function updateSlidersUI(base5ForIos) {
     badge.classList.remove('neg', 'zero');
     if (val < 0) badge.classList.add('neg');
     else if (val === 0) badge.classList.add('zero');
-    parts.push(`${bands[i].label.replace(' ', '')}: ${formatDb(val)}`);
+    if (currentPlatform === 'car') {
+      const prof = PLATFORMS.car.car;
+      parts.push(`${bands[i].label}: ${formatCar(carValue(val, prof), prof)}`);
+    } else {
+      parts.push(`${bands[i].label.replace(' ', '')}: ${formatDb(val)}`);
+    }
   });
   $('recipeText').textContent = parts.join('  |  ');
 
@@ -1028,6 +1071,8 @@ function saveAbSlot(slot) {
 function applyAbSlot(slot) {
   const s = abSlots[slot];
   if (!s) { if (!abSlots.A || !abSlots.B) toast(t('ab.needBoth')); return; }
+  // Araba ile müzik uygulaması arasında bant düzeni farklı; karışmasın
+  if ((s.platform === 'car') !== isCarMode()) { toast(t('ab.modeMismatch')); return; }
   if (s.platform !== currentPlatform) { setPlatformUI(s.platform); buildAudioFilters(); }
   activePresetKey = s.preset;
   setActivePresetBtn(s.preset);
@@ -1200,6 +1245,7 @@ function restoreState(st) {
     addCustomDevice(dev, false);
     selectedDevice = customDevices.find(x => x.id === id) || dev;
   }
+  applyCarMode();
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
@@ -1213,7 +1259,9 @@ function restoreState(st) {
   updateDNAFromSelectedQuiet();
 
   // Platform + ayar
-  const plat = PLATFORMS[st.p] ? st.p : currentPlatform;
+  let plat = PLATFORMS[st.p] ? st.p : currentPlatform;
+  if (isCarMode()) plat = 'car';
+  else if (plat === 'car') plat = lastAppPlatform || 'spotify';
   setPlatformUI(plat);
   if (st.k === '' && Array.isArray(st.g) && st.g.length === PLATFORMS[plat].bands.length) {
     markEdited();
