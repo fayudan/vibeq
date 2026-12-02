@@ -1247,6 +1247,12 @@ function captureState() {
   return st;
 }
 
+// Paylaşılan linkteki kapak resmi yalnızca Apple'ın resim sunucusundan olabilir;
+// yoksa linki hazırlayan kişi kendi sunucusuna istek attırıp açanın IP'sini görebilirdi.
+function isAppleArtwork(u) {
+  return typeof u === 'string' && u.length < 500 && /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(u);
+}
+
 function restoreState(st) {
   if (!st || typeof st !== 'object') return false;
 
@@ -1269,7 +1275,7 @@ function restoreState(st) {
   if (Array.isArray(st.s)) {
     selectedSongs = st.s.slice(0, 5)
       .filter(s => s && typeof s.t === 'string' && GENRE_OFFSETS[s.g])
-      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: /^https:\/\//.test(s.w || '') ? s.w : '', genreKey: s.g }));
+      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: isAppleArtwork(s.w) ? s.w : '', genreKey: s.g }));
   }
   renderSelectedSongs();
 
