@@ -58,7 +58,11 @@ function applyMeasured() {
   if (typeof MEASURED !== 'undefined') {
     DEVICES_DB.forEach(dv => {
       const m = MEASURED[dv.id];
-      if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) { dv.offsets = m.o; dv.measured = m.src || 'AutoEq'; n++; }
+      if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) {
+        dv.offsets = m.o; dv.measured = m.src || 'AutoEq'; n++;
+        // 10 noktalı ayrıntılı eğri varsa EQ hesabı onu kullanır (js/eqfit.js)
+        if (Array.isArray(m.c) && m.c.length >= 8 && m.c.every(p => Array.isArray(p) && p.every(Number.isFinite))) dv.curve = m.c;
+      }
     });
   }
   // Alt bilgideki AutoEq notu yalnızca gerçekten ölçüme dayalı cihaz varsa görünür
@@ -134,6 +138,7 @@ function selectDevice(d) {
   applyCarMode();
   renderDevices();
   recalculateEQ();
+  if (typeof renderCalib === 'function') renderCalib();
   if (typeof onStateChanged === 'function') onStateChanged();
 }
 
@@ -234,15 +239,64 @@ function searchItunesJSONP(term, limit = 6) {
   });
 }
 
+// iTunes türü (+ sanatçı adı ipuçları) → VibEQ tür anahtarı.
+// Sıra önemli: daha özel eşleşmeler önce gelir ("indie pop" rock değil pop, "k-pop" pop).
+const GENRE_RULES = [
+  ['classical', ['classical', 'klasik', 'soundtrack', 'film', 'score', 'opera', 'instrumental', 'new age', 'ambient']],
+  ['edm', ['electronic', 'electronica', 'dance', 'house', 'techno', 'trance', 'dubstep', 'edm', 'drum', 'bass music', 'electro']],
+  ['hiphop', ['hip-hop', 'hip hop', 'rap', 'trap', 'drill', 'r&b', 'rnb', 'soul', 'reggaeton', 'urbano', 'latin urban', 'afrobeats', 'grime']],
+  ['rock', ['metal', 'hard rock', 'punk', 'grunge', 'rock', 'alternative', 'indie rock', 'emo', 'hardcore']],
+  ['acoustic', ['jazz', 'blues', 'acoustic', 'singer/songwriter', 'singer', 'folk', 'country', 'halk', 'türk sanat', 'turkish classical', 'arabesk', 'fantezi', 'bossa', 'lounge', 'easy listening', 'world', 'worldwide']],
+  ['pop', ['pop', 'k-pop', 'j-pop', 'türkçe pop', 'turkish pop', 'latin', 'disco', 'funk']]
+];
+const ARTIST_HINTS = [
+  ['hiphop', ['travis', 'kendrick', 'ezhel', 'motive', 'sagopa', 'ceza', 'uzi', 'lvbel', 'drake', 'eminem', 'cakal', 'çakal', 'blok3', 'semicenk', 'ufo361']],
+  ['rock', ['arctic', 'duman', 'mor ve ötesi', 'metallica', 'manga', 'şebnem ferah', 'teoman', 'linkin', 'nirvana', 'ac/dc']],
+  ['edm', ['daft punk', 'fred again', 'tiesto', 'tiësto', 'avicii', 'calvin harris', 'david guetta', 'skrillex', 'martin garrix']],
+  ['acoustic', ['sezen', 'cem adrian', 'zeki müren', 'müslüm', 'neşet ertaş', 'barış manço', 'norah jones', 'ed sheeran']],
+  ['classical', ['ludovico', 'mozart', 'hans zimmer', 'beethoven', 'chopin', 'bach', 'yiruma']]
+];
 function mapItunesGenreToKey(rawGenre, text) {
   const g = (rawGenre || '').toLowerCase();
   const x = (text || '').toLowerCase();
-  if (g.includes('hip-hop') || g.includes('rap') || x.includes('travis') || x.includes('kendrick') || x.includes('ezhel') || x.includes('motive') || x.includes('sagopa') || x.includes('ceza')) return 'hiphop';
-  if (g.includes('rock') || g.includes('metal') || g.includes('alternative') || x.includes('arctic') || x.includes('duman') || x.includes('mor ve ötesi') || x.includes('metallica')) return 'rock';
-  if (g.includes('electronic') || g.includes('dance') || g.includes('house') || g.includes('techno') || x.includes('daft punk') || x.includes('fred again') || x.includes('tiesto')) return 'edm';
-  if (g.includes('jazz') || g.includes('acoustic') || g.includes('singer') || g.includes('folk') || x.includes('sezen') || x.includes('cem adrian')) return 'acoustic';
-  if (g.includes('classical') || g.includes('soundtrack') || x.includes('ludovico') || x.includes('mozart')) return 'classical';
+  for (const [key, words] of ARTIST_HINTS) if (words.some(w => x.includes(w))) return key;
+  if (g.includes('indie pop') || g.includes('k-pop') || g.includes('j-pop')) return 'pop';
+  for (const [key, words] of GENRE_RULES) if (words.some(w => g.includes(w))) return key;
   return 'pop';
+}
+
+// Last.fm etiketleri (config.js'te lastfmApiKey varsa): şarkının en çok kullanılan
+// etiketlerinden türü daha isabetli bulur; ağırlıklı oylama yapılır.
+async function lastfmGenreFor(song) {
+  const key = (window.VIBEEQ_CONFIG || {}).lastfmApiKey;
+  if (!key || !song.artist || !song.title) return null;
+  const q = (m, extra) => `https://ws.audioscrobbler.com/2.0/?method=${m}&artist=${encodeURIComponent(song.artist)}${extra}&api_key=${encodeURIComponent(key)}&autocorrect=1&format=json`;
+  const read = async (url) => {
+    const r = await fetch(url);
+    const d = await r.json();
+    return (d && d.toptags && d.toptags.tag) || [];
+  };
+  let tags = [];
+  try { tags = await read(q('track.gettoptags', `&track=${encodeURIComponent(song.title)}`)); } catch (e) {}
+  if (tags.length < 3) { try { tags = tags.concat(await read(q('artist.gettoptags', ''))); } catch (e) {} }
+  const votes = {};
+  tags.slice(0, 12).forEach((tg, i) => {
+    const name = String(tg.name || '').toLowerCase();
+    const k = GENRE_RULES.find(([, words]) => words.some(w => name === w || name.includes(w)));
+    if (k) votes[k[0]] = (votes[k[0]] || 0) + (Number(tg.count) || (12 - i));
+  });
+  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+
+// Şarkı eklendikten sonra türü arka planda Last.fm ile netleştir
+function refineSongGenre(song) {
+  lastfmGenreFor(song).then(k => {
+    if (!k || k === song.genreKey || !selectedSongs.includes(song)) return;
+    song.genreKey = k;
+    renderSelectedSongs();
+    updateDNAFromSelected();
+  }).catch(() => {});
 }
 
 // iTunes sonucunu uygulamanın şarkı biçimine çevir
@@ -355,6 +409,7 @@ function addSongToDNA(song, opts = {}) {
   if (selectedSongs.some(s => s.title === song.title && s.artist === song.artist)) return false;
   selectedSongs.push(song);
   if (!opts.batch) { renderSelectedSongs(); updateDNAFromSelected(); }
+  refineSongGenre(song);
   return true;
 }
 
@@ -660,22 +715,6 @@ const EQ_PRESETS = {
 
 // 5 referans frekanstaki eğriyi platformun bantlarına taşır
 // (logaritmik frekans ekseninde doğrusal ara değerleme; uçlarda sabit).
-function curveToBands(g5, bands) {
-  const logF = FREQUENCIES.map(f => Math.log(f));
-  return bands.map(b => {
-    const x = Math.log(b.freq);
-    let v;
-    if (x <= logF[0]) v = g5[0];
-    else if (x >= logF[logF.length - 1]) v = g5[g5.length - 1];
-    else {
-      let i = 0;
-      while (x > logF[i + 1]) i++;
-      const tt = (x - logF[i]) / (logF[i + 1] - logF[i]);
-      v = g5[i] + (g5[i + 1] - g5[i]) * tt;
-    }
-    return clamp(round05(v), -12, 12);
-  });
-}
 
 function getIosApplePresetRecommendation(gains5) {
   if (activePresetKey !== 'auto' && EQ_PRESETS[activePresetKey]) {
@@ -925,7 +964,7 @@ function applyEqPreset(key) {
   if (!p) return;
 
   const base5 = [...p.gains];
-  currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
+  currentGains = fitBandsToTarget(target5(base5), PLATFORMS[currentPlatform].bands);
   refreshProfileText();
   updateSlidersUI(base5);
   syncAudioFilters();
@@ -936,17 +975,13 @@ function recalculateEQ() {
   markEdited();
   activePresetKey = 'auto';
   setActivePresetBtn('auto');
-  const raw5 = FREQUENCIES.map((_, i) => selectedDevice.offsets[i] + userDnaOffsets[i]);
-
-  // Cihaz ve tür ofsetleri çoğunlukla artı olduğu için toplam eğri yukarı kayar
-  // (ör. +10 dB) ve ses bozulur. Eğrinin ortalaması artıdaysa o kadar aşağı
-  // kaydırılır: biçim aynı kalır, genel ses seviyesi yükselmez.
-  const mean = raw5.reduce((a, b) => a + b, 0) / raw5.length;
-  const shift = Math.max(0, mean);
+  // Hedef eğri = cihaz düzeltmesi + (hafifletilmiş) tür zevki + kulakla ince ayar.
+  // Ortalaması artıdaysa aşağı kaydırılır: biçim aynı kalır, ses seviyesi yükselmez.
+  // Kaydırıcılar, bantların örtüşmesi hesaba katılarak hedefe en yakın duyulan eğriyi
+  // verecek şekilde hesaplanır (js/eqfit.js).
+  const { target, shift, raw5 } = buildTarget(selectedDevice, userDnaOffsets, getCalib());
   lastShift = shift;
-  const base5 = raw5.map(v => clamp(round05(v - shift), -12, 12));
-
-  currentGains = curveToBands(base5, PLATFORMS[currentPlatform].bands);
+  currentGains = fitBandsToTarget(target, PLATFORMS[currentPlatform].bands);
   refreshProfileText();
   // iOS hazır ayar önerisi eğrinin biçimine bakar; kaydırılmamış değerle hesaplanır
   updateSlidersUI(raw5);
@@ -1331,6 +1366,7 @@ function renderAll() {
   const lb = $('langBtn');
   if (lb) lb.textContent = t('lang.switch');
   if (typeof renderProfiles === 'function') renderProfiles();
+  if (typeof renderCalib === 'function') renderCalib();
   // Dil değişince diğer modüllerin metinlerini de yenile
   ['renderBandGuide', 'renderApplyGuide', 'renderShop', 'renderWizard', 'renderProfileScreen'].forEach(fn => {
     if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
@@ -1341,6 +1377,7 @@ function renderAll() {
 window.onLangChange = () => { if (typeof syncCarPlatform === 'function') syncCarPlatform(); renderAll(); };
 
 function bindEvents() {
+  if (typeof bindCalib === 'function') bindCalib();
   const lb = $('langBtn');
   if (lb) {
     lb.textContent = t('lang.switch');

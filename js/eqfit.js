@@ -1,0 +1,166 @@
+// VibEQ — hedef eğriden EQ kaydırıcı değerlerini hesaplayan motor.
+//
+// Neden: Uygulamaların ekolayzır bantları birbirine taşar. Yan yana iki banda +3 dB verince
+// aradaki frekans +3 değil +4–5 dB yükselir. Bu yüzden hedef eğriyi bant frekanslarında
+// "okuyup" kaydırıcılara yazmak duyulan eğriyi hedeften saptırır.
+// Burada her bandın gerçek filtre tepkisi (canlı dinlemede kullanılan Web Audio
+// biquad filtreleriyle aynı tür ve Q) hesaplanır ve kaydırıcı değerleri, TOPLAM tepki
+// hedef eğriye en yakın olacak şekilde en küçük kareler yöntemiyle bulunur.
+
+const FIT_SR = 48000;
+const FIT_MIN_F = 25, FIT_MAX_F = 16000, FIT_POINTS = 64;
+// Hesap ızgarası: log-frekansta eşit aralıklı noktalar
+const FIT_GRID = Array.from({ length: FIT_POINTS }, (_, i) =>
+  FIT_MIN_F * Math.pow(FIT_MAX_F / FIT_MIN_F, i / (FIT_POINTS - 1)));
+// Kulağın en hassas olduğu ve ölçümlerin en güvenilir olduğu bölgeye daha çok ağırlık
+const FIT_WEIGHT = FIT_GRID.map(f => (f < 40 ? 0.4 : f > 10000 ? 0.3 : 1));
+
+// Tür zevki cihaz düzeltmesinin üstüne daha hafif bir katman olarak eklenir
+const GENRE_WEIGHT = 0.6, GENRE_LIMIT = 4;
+// Sonuç eğride tek bir bölgenin aşırı yükselmesini önle
+const TARGET_MAX_BOOST = 9;
+
+// Canlı dinleme ile aynı filtre yapısı (app.js › buildAudioFilters)
+function bandFilterSpec(bands, idx) {
+  if (idx === 0) return { type: 'lowshelf', f: bands[idx].freq };
+  if (idx === bands.length - 1) return { type: 'highshelf', f: bands[idx].freq };
+  return { type: 'peaking', f: bands[idx].freq, q: bands.length === 10 ? 1.4 : 1.1 };
+}
+
+// RBJ "Audio EQ Cookbook" biquad katsayıları → f frekansında dB tepki
+function biquadDb(spec, gainDb, f) {
+  if (!gainDb) return 0;
+  const A = Math.pow(10, gainDb / 40);
+  const w0 = 2 * Math.PI * Math.min(spec.f, FIT_SR / 2 - 100) / FIT_SR;
+  const cw = Math.cos(w0), sw = Math.sin(w0);
+  let b0, b1, b2, a0, a1, a2;
+  if (spec.type === 'peaking') {
+    const alpha = sw / (2 * spec.q);
+    b0 = 1 + alpha * A; b1 = -2 * cw; b2 = 1 - alpha * A;
+    a0 = 1 + alpha / A; a1 = -2 * cw; a2 = 1 - alpha / A;
+  } else {
+    // Web Audio raf filtreleri S = 1 eğimini kullanır
+    const alpha = sw / 2 * Math.sqrt(2);
+    const k = 2 * Math.sqrt(A) * alpha;
+    if (spec.type === 'lowshelf') {
+      b0 = A * ((A + 1) - (A - 1) * cw + k); b1 = 2 * A * ((A - 1) - (A + 1) * cw); b2 = A * ((A + 1) - (A - 1) * cw - k);
+      a0 = (A + 1) + (A - 1) * cw + k; a1 = -2 * ((A - 1) + (A + 1) * cw); a2 = (A + 1) + (A - 1) * cw - k;
+    } else {
+      b0 = A * ((A + 1) + (A - 1) * cw + k); b1 = -2 * A * ((A - 1) + (A + 1) * cw); b2 = A * ((A + 1) + (A - 1) * cw - k);
+      a0 = (A + 1) - (A - 1) * cw + k; a1 = 2 * ((A - 1) - (A + 1) * cw); a2 = (A + 1) - (A - 1) * cw - k;
+    }
+  }
+  const w = 2 * Math.PI * f / FIT_SR;
+  const c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+  const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2);
+  const dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+  return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
+}
+
+// Verilen kaydırıcı değerlerinin toplam (duyulan) tepkisi, ızgara üzerinde
+function bandsResponse(bands, gains, grid = FIT_GRID) {
+  const specs = bands.map((_, i) => bandFilterSpec(bands, i));
+  return grid.map(f => specs.reduce((s, sp, i) => s + biquadDb(sp, gains[i] || 0, f), 0));
+}
+
+// Log-frekansta doğrusal ara değer: points = [[Hz, dB], ...] (artan sırada)
+function interpCurve(points, f) {
+  if (f <= points[0][0]) return points[0][1];
+  const last = points[points.length - 1];
+  if (f >= last[0]) return last[1];
+  let i = 0;
+  while (f > points[i + 1][0]) i++;
+  const t = Math.log(f / points[i][0]) / Math.log(points[i + 1][0] / points[i][0]);
+  return points[i][1] + (points[i + 1][1] - points[i][1]) * t;
+}
+
+// Küçük doğrusal sistem: M x = v (Gauss eliminasyonu, kısmi pivot)
+function solveLinear(M, v) {
+  const n = v.length, a = M.map((r, i) => r.concat([v[i]]));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+    [a[c], a[p]] = [a[p], a[c]];
+    if (Math.abs(a[c][c]) < 1e-12) continue;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const k = a[r][c] / a[c][c];
+      for (let j = c; j <= n; j++) a[r][j] -= k * a[c][j];
+    }
+  }
+  return a.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]));
+}
+
+// Hedef eğriye (ızgaradaki dB değerleri) en yakın kaydırıcı değerleri.
+// Gauss–Newton: her adımda 1 dB'lik bant tepkileriyle doğrusallaştırıp düzeltme çöz.
+function fitBandsToTarget(target, bands, opts = {}) {
+  const n = bands.length, limit = opts.limit || 12, lambda = opts.lambda == null ? 0.03 : opts.lambda;
+  // 12 kHz üstündeki bantlar (ölçümlerin en az güvenilir olduğu "hava" bölgesi) ±4 dB ile sınırlı
+  const lim = bands.map(b => (b.freq >= 12000 ? Math.min(4, limit) : limit));
+  const specs = bands.map((_, i) => bandFilterSpec(bands, i));
+  // Başlangıç: hedefi bant frekanslarında oku
+  let g = bands.map((b, i) => clamp(interpCurve(FIT_GRID.map((f, j) => [f, target[j]]), b.freq), -lim[i], lim[i]));
+  for (let iter = 0; iter < 8; iter++) {
+    const cur = bandsResponse(bands, g);
+    // Jacobian: her bandın mevcut kazanç etrafındaki 1 dB'lik değişimi
+    const J = FIT_GRID.map((f, j) => specs.map((sp, k) => biquadDb(sp, g[k] + 0.5, f) - biquadDb(sp, g[k] - 0.5, f)));
+    const AtA = Array.from({ length: n }, () => new Array(n).fill(0));
+    const Atr = new Array(n).fill(0);
+    FIT_GRID.forEach((_, j) => {
+      const w = FIT_WEIGHT[j], r = target[j] - cur[j];
+      for (let a = 0; a < n; a++) {
+        Atr[a] += w * J[j][a] * r;
+        for (let b = 0; b < n; b++) AtA[a][b] += w * J[j][a] * J[j][b];
+      }
+    });
+    for (let a = 0; a < n; a++) AtA[a][a] += lambda * FIT_POINTS;
+    const step = solveLinear(AtA, Atr);
+    let moved = 0;
+    g = g.map((v, i) => { const nv = clamp(v + step[i], -lim[i], lim[i]); moved += Math.abs(nv - v); return nv; });
+    if (moved < 0.01) break;
+  }
+  return g.map((v, i) => clamp(round05(v), -lim[i], lim[i]));
+}
+
+// Uydurmanın kalitesi: duyulan eğri ile hedef arasındaki ağırlıklı ortalama sapma (dB)
+function fitError(target, bands, gains) {
+  const cur = bandsResponse(bands, gains);
+  let s = 0, w = 0;
+  FIT_GRID.forEach((_, j) => { s += FIT_WEIGHT[j] * Math.abs(target[j] - cur[j]); w += FIT_WEIGHT[j]; });
+  return s / w;
+}
+
+// ---------- Hedef eğri ----------
+// Cihaz düzeltmesi: ölçümlü cihazlarda 10 noktalı eğri, diğerlerinde 5 referans nokta
+function deviceCurvePoints(dev) {
+  if (dev && Array.isArray(dev.curve) && dev.curve.length >= 5) return dev.curve;
+  const o = (dev && dev.offsets) || [0, 0, 0, 0, 0];
+  return FREQUENCIES.map((f, i) => [f, o[i] || 0]);
+}
+
+// Kulakla ince ayar (kalibrasyon) eğrisi: bas / vokal / tiz cevapları (−2..+2 adım)
+function calibCurvePoints(c) {
+  c = c || {};
+  const b = (c.bass || 0) * 1.5, m = (c.mid || 0) * 1.25, tr = (c.treble || 0) * 1.5;
+  return [[25, b], [120, b], [350, b * 0.3], [800, m * 0.4], [1800, m], [3500, m * 0.6 + tr * 0.3], [7000, tr], [18000, tr]];
+}
+
+// Hedef eğri (ızgarada dB). shift: ortalamayı yukarı taşımamak için uygulanan aşağı kaydırma.
+function buildTarget(dev, genre5, calib) {
+  const devPts = deviceCurvePoints(dev);
+  const genrePts = FREQUENCIES.map((f, i) => [f, clamp((genre5 && genre5[i]) || 0, -GENRE_LIMIT, GENRE_LIMIT) * GENRE_WEIGHT]);
+  const calPts = calibCurvePoints(calib);
+  const raw = FIT_GRID.map(f => interpCurve(devPts, f) + interpCurve(genrePts, f) + interpCurve(calPts, f));
+  // Ortalama artıdaysa eğriyi o kadar aşağı kaydır (ses seviyesi yükselmesin, bozulma olmasın)
+  let sw = 0, s = 0;
+  FIT_GRID.forEach((f, j) => { if (f >= 40 && f <= 12000) { s += raw[j]; sw++; } });
+  const shift = Math.max(0, s / sw);
+  const target = raw.map(v => Math.min(TARGET_MAX_BOOST, v - shift));
+  return { target, shift, raw5: FREQUENCIES.map(f => interpCurve(FIT_GRID.map((x, j) => [x, raw[j]]), f)) };
+}
+
+// 5 noktalı bir eğriyi (hazır ayarlar) hedef ızgaraya çevir
+function target5(g5) {
+  const pts = FREQUENCIES.map((f, i) => [f, g5[i] || 0]);
+  return FIT_GRID.map(f => interpCurve(pts, f));
+}
