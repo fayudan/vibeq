@@ -378,6 +378,17 @@
       'persona.night.name': '3AM Mode',
       'persona.night.desc': 'Low volume, soft edges, still vibing.',
       'persona.nofilter.name': 'No Filter',
+      'faq.title': 'FAQ',
+      'faq.q1': "Where is the EQ in Spotify?",
+      'faq.q1a': "On your phone: Settings \u203a Audio Quality (or Playback) \u203a Equalizer. VibEQ shows the exact sliders and values for your app.",
+      'faq.q2': "My car has no EQ menu. What now?",
+      'faq.q2a': "Most cars still have Bass / Mid / Treble under Sound or Tone settings. If yours has none, use the EQ in your music app on the phone instead.",
+      'faq.q3': "Is VibEQ free?",
+      'faq.q3a': "Yes. No account, no subscription. Some product links on the Share screen are affiliate links that keep it free.",
+      'faq.q4': "Is my data stored?",
+      'faq.q4a': "No. Your device, songs and profiles stay in your own browser. Nothing is saved on a server.",
+      'faq.q5': "Are the device values measured?",
+      'faq.q5a': "Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear.",
       'persona.nofilter.desc': 'Raw and honest. Music exactly as it was made.',
     }
   };

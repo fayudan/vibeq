@@ -80,6 +80,21 @@ d('porsche_jlr', 'car', 'Porsche', 'Burmester / Bose', 'Hassas, geniş sahne', '
 d('landrover_jag', 'car', 'Land Rover / Jaguar', 'Meridian / Standard', 'Hassas, geniş sahne', 'Refined, wide stage', [2.5, 0.0, 0.5, 1.0, 1.5]);
 d('byd_dyn', 'car', 'BYD', 'Dynaudio / Standard', 'Bas yüklü, parlak tiz', 'Bass-heavy, bright treble', [1.5, -1.0, 0.5, 1.5, 2.0]);
 d('chinese_ev', 'car', 'MG / Chery / Geely', 'Standart / Dynaudio', 'Bas yüklü, boğuk orta', 'Bass-heavy, muddy mids', [1.5, -1.5, 0.5, 2.0, 2.5]);
+// Model bazlı standart (fabrika) sistemler — yaklaşık karakter değerleri, ölçüm değil
+d('hyundai_i20', 'car', 'Hyundai', 'i10 / i20 / Bayon (Standard)', 'İnce bas, sert üst orta', 'Thin bass, edgy upper mids', [5.0, -1.0, 0.0, 1.5, 2.5]);
+d('hyundai_tucson', 'car', 'Hyundai', 'Tucson / Kona / Elantra (Standard)', 'Dolgun orta, sınırlı alt bas', 'Full mids, limited low end', [4.0, -1.0, 0.0, 2.0, 2.5]);
+d('kia_ceed', 'car', 'Kia', 'Picanto / Rio / Stonic (Standard)', 'İnce bas, dar sahne', 'Thin bass, narrow stage', [5.0, -1.0, 0.0, 2.0, 2.5]);
+d('kia_sportage', 'car', 'Kia', 'Ceed / Sportage / Niro (Standard)', 'Dengeli, hafif boğuk orta', 'Balanced, slightly muddy mids', [4.0, -1.5, 0.5, 2.0, 2.0]);
+d('renault_clio', 'car', 'Renault', 'Clio / Captur / Taliant (Standard)', 'İnce bas, parlak orta', 'Thin bass, bright mids', [5.0, -1.0, -0.5, 2.0, 3.0]);
+d('renault_megane', 'car', 'Renault', 'Megane / Austral / Kadjar (Standard)', 'Dolgun orta, yumuşak tiz', 'Full mids, soft treble', [4.5, -1.5, 0.0, 2.0, 3.0]);
+d('fiat_egea', 'car', 'Fiat', 'Egea / Tipo (Standard)', 'Dar bant, zayıf bas ve tiz', 'Narrow band, weak bass and treble', [5.5, -1.0, -0.5, 2.5, 3.5]);
+d('fiat_500', 'car', 'Fiat', '500 / Panda / Doblo (Standard)', 'Küçük hoparlör, bas eksik', 'Small speakers, lacks bass', [6.0, -0.5, -0.5, 2.0, 3.0]);
+d('vw_polo', 'car', 'Volkswagen', 'Polo / T-Cross / Taigo (Standard)', 'İnce bas, temiz orta', 'Thin bass, clean mids', [4.5, -1.0, 0.0, 1.5, 2.5]);
+d('vw_golf', 'car', 'Volkswagen', 'Golf / Passat / T-Roc / Tiguan (Standard)', 'Dengeli, hafif sıcak', 'Balanced, slightly warm', [3.5, -1.0, 0.5, 1.5, 2.0]);
+d('ford_focus', 'car', 'Ford', 'Fiesta / Focus / Puma (Standard)', 'Orta ağırlıklı, tiz az', 'Mid-heavy, light treble', [4.0, -1.5, -0.5, 2.0, 3.0]);
+d('ford_courier', 'car', 'Ford', 'Courier / Connect / Kuga (Standard)', 'Yol sesi için bas+tiz', 'Bass+treble for road noise', [4.5, -1.0, 0.0, 2.0, 3.0]);
+d('peugeot_208', 'car', 'Peugeot', '208 / 2008 / 308 / 3008 (Standard)', 'Parlak, bas eksik', 'Bright, lacks bass', [5.0, -1.0, 0.0, 1.5, 2.0]);
+d('opel_corsa', 'car', 'Opel', 'Corsa / Astra / Mokka (Standard)', 'Dar bant, ince bas', 'Narrow band, thin bass', [5.0, -1.0, 0.0, 2.0, 3.0]);
 d('generic_car', 'car', 'Genel', 'Diğer araç (bilinmeyen sistem)', 'Yol gürültüsü için güvenli başlangıç', 'Safe start for road noise', [4.0, -1.0, 0.0, 2.0, 2.5]);
 
 // ---------- TELEFON & TABLET ----------
@@ -189,6 +204,9 @@ const CAR_EQ = {
     src: 'https://www.manualslib.com/manual/2307796/Bmw-X3-2021.html?page=34' },
   volvo: { name: 'Volvo infotainment', path: 'Settings › Sound › Tone › Bass / Treble', bands: CAR_BT, max: null, unit: 'step',
     src: 'https://volvocars.com/ie/support/car/xc40/article/d4d7195c8551aaaec0a801517a2e7b9d' },
+  vw: { name: 'Volkswagen infotainment', path: 'Settings › Sound › Tone (Bass / Mid / Treble)', bands: CAR_BMT, max: null, unit: 'step',
+    note: 'If there is an Equalizer preset, set it to Neutral first.' },
+  fiat: { name: 'Fiat Uconnect', path: 'Settings › Audio › Equalizer (Bass / Mid / Treble)', bands: CAR_BMT, max: null, unit: 'step' },
   tesla: { name: 'Tesla audio', path: 'Media player › Audio settings › Tone',
     bands: [{ label: 'Bass', freq: 80 }, { label: 'Bass/Mid', freq: 250 }, { label: 'Mid', freq: 1000 }, { label: 'Mid/Treble', freq: 3500 }, { label: 'Treble', freq: 10000 }],
     max: null, unit: 'dB', src: 'https://tesla.relayto.com/e/tesla-model-3-owner-s-manual-qyx4ldbb/fCUY44OL88' }
@@ -198,7 +216,12 @@ const CAR_EQ_OF = {
   hyundai_std: 'hyundai_kia', kia_std: 'hyundai_kia', ford_bo: 'ford', renault_fiat: 'renault',
   peugeot_focal: 'stellantis', citroen_opel: 'stellantis', opel_std: 'stellantis',
   merc_burm: 'mercedes', merc_std: 'mercedes', audi_bo: 'audi', bmw_hk: 'bmw', mini_hk: 'bmw',
-  volvo_bw: 'volvo', tesla_audio: 'tesla'
+  volvo_bw: 'volvo', tesla_audio: 'tesla',
+  hyundai_i20: 'hyundai_kia', hyundai_tucson: 'hyundai_kia', kia_ceed: 'hyundai_kia', kia_sportage: 'hyundai_kia',
+  renault_clio: 'renault', renault_megane: 'renault', ford_focus: 'ford', ford_courier: 'ford',
+  peugeot_208: 'stellantis', opel_corsa: 'stellantis',
+  vw_beats: 'vw', vw_polo: 'vw', vw_golf: 'vw', skoda_canton: 'vw', seat_cupra: 'vw',
+  fiat_std: 'fiat', fiat_egea: 'fiat', fiat_500: 'fiat'
 };
 function carEqFor(dev) {
   const key = dev && CAR_EQ_OF[dev.id];

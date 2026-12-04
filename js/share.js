@@ -218,8 +218,11 @@ async function renderShareCard() {
   ctx.fillStyle = '#fff'; ctx.font = `700 26px ${FONT}`;
   ctx.fillText(shareHost(), 72, H - 64);
   ctx.fillStyle = CARD.lilac; ctx.font = `500 26px ${FONT}`;
-  const tag = t('card.tagline');
-  ctx.fillText(tag, W - 72 - ctx.measureText(tag).width, H - 64);
+  // Sağ altta vibeqaudio.com'a giden küçük QR
+  const QR = 124;
+  if (typeof drawQr === 'function') drawQr(ctx, 'https://vibeqaudio.com', W - 72 - QR, H - 26 - QR, QR);
+  const tag = fitText(ctx, t('card.tagline'), W - 72 - QR - 28 - 72 - 300);
+  ctx.fillText(tag, W - 72 - QR - 28 - ctx.measureText(tag).width, H - 64);
 
   return c;
 }

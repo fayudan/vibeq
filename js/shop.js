@@ -8,11 +8,20 @@ const SHOP_ITEMS = {
   laptop: [['shop.lp1', 'usb desktop speakers'], ['shop.hp3', 'usb c dac headphone amp'], ['shop.hp1', 'wireless over-ear headphones']]
 };
 
+// Türkiye'deki ziyaretçi mi? (saat dilimi ya da tarayıcı dili)
+function isTurkeyVisitor() {
+  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Istanbul') return true; } catch (e) {}
+  return (navigator.languages || [navigator.language || '']).some(l => /^tr\b/i.test(l || ''));
+}
+
 function shopLink(query) {
   const cfg = window.VIBEEQ_CONFIG || {};
-  const u = new URL('https://' + (cfg.shopDomain || 'www.amazon.com') + '/s');
+  // TR kodu tanımlıysa Türkiye'deki ziyaretçiler amazon.com.tr'ye; değilse herkes varsayılan mağazaya
+  const tr = !!cfg.affiliateTagTR && isTurkeyVisitor();
+  const u = new URL('https://' + (tr ? 'www.amazon.com.tr' : (cfg.shopDomain || 'www.amazon.com')) + '/s');
   u.searchParams.set('k', query);
-  if (cfg.affiliateTag) u.searchParams.set('tag', cfg.affiliateTag);
+  const tag = tr ? cfg.affiliateTagTR : cfg.affiliateTag;
+  if (tag) u.searchParams.set('tag', tag);
   return u.toString();
 }
 
