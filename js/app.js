@@ -1256,7 +1256,8 @@ function isAppleArtwork(u) {
   return typeof u === 'string' && u.length < 500 && /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(u);
 }
 
-function restoreState(st) {
+// source: 'link' (paylaşım linki), 'own' (son durum / Spotify dönüşü), boş = kayıtlı profil
+function restoreState(st, source) {
   if (!st || typeof st !== 'object') return false;
 
   // Cihaz
@@ -1274,8 +1275,12 @@ function restoreState(st) {
   }
   applyCarMode();
 
-  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir)
-  if (typeof setCalibFor === 'function') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null);
+  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir).
+  // Link: yalnızca bu oturumda görünür, açan kişinin kayıtlı ince ayarı silinmez / ezilmez.
+  // Son durum: ince ayar zaten kendi kaydında duruyor, dokunulmaz.
+  if (typeof setCalibFor === 'function' && source !== 'own') {
+    setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source !== 'link');
+  }
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {

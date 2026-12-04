@@ -9,7 +9,7 @@
   // Öncelik: paylaşım linki > Spotify dönüşü > son kullanılan durum
   let start = 'welcome';
   const shared = readShareHash();
-  if (shared && restoreState(shared)) {
+  if (shared && restoreState(shared, 'link')) {
     toast(t('link.loaded'));
     start = 'eq';
   } else if (new URLSearchParams(location.search).has('code') || new URLSearchParams(location.search).has('error')) {
@@ -17,7 +17,7 @@
     start = 'music';
   } else {
     const last = lsGet(LS.last, null);
-    if (last) restoreState(last);
+    if (last) restoreState(last, 'own');
   }
 
   // Vibe eşleşmesi linki (#m= davet, #v= sonuç); kullanıcının kendi profili korunur
