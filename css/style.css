@@ -841,3 +841,12 @@ body.car-mode #platformTabs, body.car-mode #advFold { display: none !important; 
 .faq h3 { margin: 0 0 4px; }
 .faq-item > summary { font-weight: 700; }
 .faq-item p { margin: 0; line-height: 1.5; }
+
+/* Dil seçici (TR / EN) */
+.lang-btn {
+  min-height: 38px; min-width: 44px; padding: 6px 12px; border-radius: 999px;
+  border: 2px solid currentColor; background: transparent; color: inherit;
+  font: 800 0.9rem var(--font); cursor: pointer;
+}
+.lang-btn:hover { background: rgba(0, 0, 0, 0.08); }
+@media (max-width: 720px) { .lang-btn { min-height: 32px; min-width: 38px; padding: 4px 8px; font-size: 0.8rem; } }
