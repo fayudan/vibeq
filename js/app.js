@@ -265,52 +265,6 @@ function mapItunesGenreToKey(rawGenre, text) {
   return 'pop';
 }
 
-// Last.fm etiketleri (config.js'te lastfmApiKey varsa): şarkının en çok kullanılan
-// etiketlerinden türü daha isabetli bulur; ağırlıklı oylama yapılır.
-async function lastfmGenreFor(song) {
-  const key = (window.VIBEEQ_CONFIG || {}).lastfmApiKey;
-  if (!key || !song.artist || !song.title) return null;
-  const q = (m, extra) => `https://ws.audioscrobbler.com/2.0/?method=${m}&artist=${encodeURIComponent(song.artist)}${extra}&api_key=${encodeURIComponent(key)}&autocorrect=1&format=json`;
-  const read = async (url) => {
-    const r = await fetch(url);
-    const d = await r.json();
-    return (d && d.toptags && d.toptags.tag) || [];
-  };
-  let tags = [];
-  try { tags = await read(q('track.gettoptags', `&track=${encodeURIComponent(song.title)}`)); } catch (e) {}
-  if (tags.length < 3) { try { tags = tags.concat(await read(q('artist.gettoptags', ''))); } catch (e) {} }
-  const votes = {};
-  tags.slice(0, 12).forEach((tg, i) => {
-    const name = String(tg.name || '').toLowerCase();
-    const k = GENRE_RULES.find(([, words]) => words.some(w => name === w || name.includes(w)));
-    if (k) votes[k[0]] = (votes[k[0]] || 0) + (Number(tg.count) || (12 - i));
-  });
-  const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-  return best ? best[0] : null;
-}
-
-// Şarkı eklendikten sonra türü arka planda Last.fm ile netleştir
-function refineSongGenre(song) {
-  lastfmGenreFor(song).then(k => {
-    if (!k || k === song.genreKey || !selectedSongs.includes(song)) return;
-    song.genreKey = k;
-    renderSelectedSongs();
-    updateDNAFromSelected();
-  }).catch(() => {});
-}
-
-// iTunes sonucunu uygulamanın şarkı biçimine çevir
-function itunesToSong(item) {
-  const gKey = mapItunesGenreToKey(item.primaryGenreName, `${item.artistName} ${item.trackName}`);
-  return {
-    id: item.trackId || Date.now() + Math.random(),
-    title: item.trackName,
-    artist: item.artistName,
-    artwork: item.artworkUrl60 || item.artworkUrl100 || '',
-    genreKey: gKey
-  };
-}
-
 const dnaSongInput = $('dnaSongInput');
 const acDropdown = $('acDropdown');
 const selectedSongsList = $('selectedSongsList');
@@ -409,7 +363,6 @@ function addSongToDNA(song, opts = {}) {
   if (selectedSongs.some(s => s.title === song.title && s.artist === song.artist)) return false;
   selectedSongs.push(song);
   if (!opts.batch) { renderSelectedSongs(); updateDNAFromSelected(); }
-  refineSongGenre(song);
   return true;
 }
 
