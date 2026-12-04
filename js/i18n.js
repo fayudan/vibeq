@@ -266,7 +266,7 @@
       'shop.title.speaker': 'Level up your speaker setup',
       'shop.title.laptop': 'Level up your desk sound',
       'shop.sub': 'Your EQ is set. These upgrades take it further.',
-      'shop.note': 'Affiliate links: we may earn a small commission at no extra cost to you. It keeps VibEQ free.',
+      'shop.note': 'As an Amazon Associate I earn from qualifying purchases. It keeps VibEQ free.',
       'shop.hp1': 'Over-ear wireless headphones', 'shop.hp1.why': 'Deeper bass and a wider stage than earbuds',
       'shop.hp2': 'In-ear monitors (IEM)', 'shop.hp2.why': 'Studio-level detail for the price',
       'shop.hp3': 'USB-C DAC / headphone amp', 'shop.hp3.why': 'Cleaner signal, more headroom for EQ boosts',
