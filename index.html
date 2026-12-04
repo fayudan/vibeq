@@ -33,6 +33,54 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where is the EQ in Spotify?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On your phone: Settings › Playback › Equalizer. VibEQ shows the exact sliders and values for your app."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "My car has no EQ menu. What now?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most cars still have Bass / Mid / Treble under Sound or Tone settings. If yours has none, use the EQ in your music app on the phone instead."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is VibEQ free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. No account, no subscription. Some product links on the Share screen are affiliate links that keep it free."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Your device, songs and profiles stay in your own browser. Nothing is saved on a server."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are the device values measured?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear."
+        }
+      }
+    ]
+  }
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +117,30 @@
           <button class="btn-hero-ghost" id="wizResume" type="button" data-go="eq" data-i18n="wiz.resume" hidden>Pick up where you left off</button>
         </div>
         <p class="hero-note" data-i18n="hero.note">No account, free, your data stays in your browser.</p>
+        <!-- Sık sorulan sorular (FAQPage şeması <head> içinde) -->
+        <section class="faq" aria-labelledby="faqTitle">
+          <h3 id="faqTitle" data-i18n="faq.title">FAQ</h3>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q1">Where is the EQ in Spotify?</summary>
+            <p data-i18n="faq.q1a">On your phone: Settings › Playback › Equalizer. VibEQ shows the exact sliders and values for your app.</p>
+          </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q2">My car has no EQ menu. What now?</summary>
+            <p data-i18n="faq.q2a">Most cars still have Bass / Mid / Treble under Sound or Tone settings. If yours has none, use the EQ in your music app on the phone instead.</p>
+          </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q3">Is VibEQ free?</summary>
+            <p data-i18n="faq.q3a">Yes. No account, no subscription. Some product links on the Share screen are affiliate links that keep it free.</p>
+          </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q4">Is my data stored?</summary>
+            <p data-i18n="faq.q4a">No. Your device, songs and profiles stay in your own browser. Nothing is saved on a server.</p>
+          </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q5">Are the device values measured?</summary>
+            <p data-i18n="faq.q5a">Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear.</p>
+          </details>
+        </section>
         <!-- İletişim: öneri, şikâyet, hata bildirimi (e-posta) -->
         <div class="contact contact-welcome" aria-labelledby="contactTitleWelcome">
           <h3 id="contactTitleWelcome" data-i18n="contact.title">Ideas, complaints or found a bug?</h3>
@@ -523,6 +595,7 @@
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/share.js"></script>
+  <script src="js/qr.js"></script>
   <script src="js/import.js"></script>
   <script src="js/match.js"></script>
   <script src="js/story.js"></script>

@@ -225,8 +225,17 @@ function storyPersonaCard() {
 
   const desc = storyLines(ctx, t(`persona.${key}.desc`), 60, 500, IW, 4);
   const descTop = storyLinesUp(ctx, desc, STORY_P, chipY - 72, 80, 60, 500, CARD.ink);
-  const name = storyLines(ctx, t(`persona.${key}.name`), 258, 800, IW, 3);
-  storyLinesUp(ctx, name, STORY_P - 6, descTop - 70, 222, 258, 800, CARD.violet);
+  // Uzun adlar ("Main Character") kesilmesin: her kelime ve en fazla 3 satır sığana kadar küçült
+  const nameText = t(`persona.${key}.name`);
+  let nameSize = 258, name;
+  for (;;) {
+    name = storyLines(ctx, nameText, nameSize, 800, IW, 99);
+    const widest = Math.max(...name.map(l => ctx.measureText(l).width));
+    if ((widest <= IW && name.length <= 3) || nameSize <= 120) break;
+    nameSize -= 8;
+  }
+  name = name.slice(0, 3);
+  storyLinesUp(ctx, name, STORY_P - 6, descTop - 70, Math.round(nameSize * 0.86), nameSize, 800, CARD.violet);
   return c;
 }
 
