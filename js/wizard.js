@@ -22,6 +22,7 @@ function wizGo(name, opts = {}) {
   window.scrollTo(0, 0);
 
   renderWizard();
+  if (name === 'share' && typeof renderShop === 'function') renderShop();
   queueVisuals(); // gizliyken genişliği 0 olan EQ eğrisi yeniden çizilsin
 
   if (opts.focus !== false) {
