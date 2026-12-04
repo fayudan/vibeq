@@ -59,3 +59,23 @@ function bindCalib() {
   document.getElementById('calibReset').addEventListener('click', resetCalib);
   renderCalib();
 }
+
+// Paylaşım linki / profil için kısa biçim: [bas, vokal, tiz]; hiç ayar yoksa null
+function calibToArr(c) {
+  c = c || getCalib();
+  const a = CALIB_ROWS.map(r => c[r] || 0);
+  return a.some(v => v) ? a : null;
+}
+
+// Link ya da profilden gelen ince ayarı ilgili cihaz için uygula (değerler doğrulanır)
+function setCalibFor(devId, arr) {
+  if (!devId) return;
+  if (!Array.isArray(arr)) { delete calibStore[devId]; }
+  else {
+    const c = {};
+    CALIB_ROWS.forEach((r, i) => { const v = clamp(Math.round(Number(arr[i]) || 0), -2, 2); if (v) c[r] = v; });
+    if (Object.keys(c).length) calibStore[devId] = c; else delete calibStore[devId];
+  }
+  try { localStorage.setItem(CALIB_KEY, JSON.stringify(calibStore)); } catch (e) {}
+  renderCalib();
+}
