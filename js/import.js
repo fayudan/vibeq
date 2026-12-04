@@ -134,7 +134,7 @@ async function handleSpotifyCallback() {
   if (!code || !clientId || !verifier || !okState) { toast(t('imp.spError')); return false; }
 
   try {
-    if (ret) restoreState(ret);
+    if (ret) restoreState(ret, 'own');
     const tok = await fetchJson('https://accounts.spotify.com/api/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

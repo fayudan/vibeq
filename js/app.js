@@ -132,8 +132,11 @@ function renderDevices() {
   });
 }
 
+// İlk seçim de sayılsın: varsayılan cihaz (DEVICES_DB[0]) kullanıcının seçimi değildir
+let deviceChosen = false;
 function selectDevice(d) {
-  if (typeof trackEvent === 'function' && (!selectedDevice || selectedDevice.cat !== d.cat)) trackEvent('device-' + d.cat);
+  if (typeof trackEvent === 'function' && (!deviceChosen || !selectedDevice || selectedDevice.cat !== d.cat)) trackEvent('device-' + d.cat);
+  deviceChosen = true;
   selectedDevice = d;
   applyCarMode();
   renderDevices();
@@ -282,12 +285,15 @@ const acDropdown = $('acDropdown');
 const selectedSongsList = $('selectedSongsList');
 let acTimer = null;
 let acFirst = null; // Enter ile seçilecek ilk öneri
+let acSeq = 0;      // her yazışta artar; geç gelen eski arama cevabı yok sayılır
 
 function closeAc() { acDropdown.classList.remove('open'); acFirst = null; }
 
 dnaSongInput.addEventListener('input', () => {
   const q = dnaSongInput.value.trim();
   clearTimeout(acTimer);
+  const seq = ++acSeq;
+  acFirst = null; // eski önerinin Enter ile yanlışlıkla eklenmesin
 
   if (q.length < 2) { acDropdown.innerHTML = ''; closeAc(); return; }
 
@@ -297,6 +303,7 @@ dnaSongInput.addEventListener('input', () => {
 
     try {
       const data = await searchItunesJSONP(q, 6);
+      if (seq !== acSeq) return; // bu arada başka bir şey yazıldı
 
       if (!data.results || !data.results.length) {
         renderManualOption(q, t('song.manual', { q }), t('song.notFound'));
@@ -323,6 +330,9 @@ dnaSongInput.addEventListener('input', () => {
         acDropdown.appendChild(row);
       });
     } catch (err) {
+      if (seq !== acSeq) return;
+      // Ağ hatası dışındaki hatalar da buraya düşer (#24'teki eksik fonksiyon gibi); konsolda görünsün
+      console.error(err);
       renderManualOption(q, t('song.manualOffline', { q }), t('song.offline'));
     }
   }, 280);
@@ -1145,20 +1155,24 @@ function setStatus(key) { statusKey = key; trackStatusEl.textContent = t(key); }
 
 searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchSongs(); });
 
+let searchSeq = 0; // geç gelen eski arama cevabı yeni sonuçları ezmesin
 async function searchSongs() {
   const q = searchInput.value.trim();
   if (!q) return;
+  const seq = ++searchSeq;
   searchResults.style.display = 'grid';
   searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.searching'))}</div>`;
   try {
     const data = await searchItunesJSONP(q, 6);
-    if (!data.results || !data.results.length) {
+    if (seq !== searchSeq) return;
+    // Yalnızca önizlemesi olan sonuçlar çalınabilir; hiçbiri yoksa "sonuç yok" de
+    const playable = (data.results || []).filter(item => item.previewUrl);
+    if (!playable.length) {
       searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.noResult'))}</div>`;
       return;
     }
     searchResults.innerHTML = '';
-    data.results.forEach(item => {
-      if (!item.previewUrl) return;
+    playable.forEach(item => {
       const div = document.createElement('div');
       div.className = 'search-item';
       div.tabIndex = 0;
@@ -1169,6 +1183,8 @@ async function searchSongs() {
       searchResults.appendChild(div);
     });
   } catch (err) {
+    if (seq !== searchSeq) return;
+    console.error(err);
     searchResults.innerHTML = `<div class="result-note error">${escapeHtml(t('test.connErr'))}</div>`;
   }
 }
@@ -1189,16 +1205,23 @@ playBtn.addEventListener('click', () => {
   if (isPlaying) pauseAudio(); else playAudio();
 });
 
+let playSeq = 0; // hızlı art arda parça seçiminde eski play() sonucu durumu bozmasın
 function playAudio() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  const seq = ++playSeq;
   audioEl.play().then(() => {
+    if (seq !== playSeq) return;
     isPlaying = true;
     playBtn.textContent = '❚❚';
     setStatus('test.playing');
-  }).catch(() => { setStatus('test.failed'); });
+  }).catch(() => {
+    if (seq !== playSeq) return;
+    setStatus('test.failed');
+  });
 }
 
 function pauseAudio() {
+  playSeq++; // bekleyen play() sonucu duraklatmayı geri almasın
   audioEl.pause();
   isPlaying = false;
   playBtn.textContent = '▶';
@@ -1256,7 +1279,8 @@ function isAppleArtwork(u) {
   return typeof u === 'string' && u.length < 500 && /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(u);
 }
 
-function restoreState(st) {
+// source: 'link' (paylaşım linki), 'own' (son durum / Spotify dönüşü), boş = kayıtlı profil
+function restoreState(st, source) {
   if (!st || typeof st !== 'object') return false;
 
   // Cihaz
@@ -1274,8 +1298,12 @@ function restoreState(st) {
   }
   applyCarMode();
 
-  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir)
-  if (typeof setCalibFor === 'function') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null);
+  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir).
+  // Link: yalnızca bu oturumda görünür, açan kişinin kayıtlı ince ayarı silinmez / ezilmez.
+  // Son durum: ince ayar zaten kendi kaydında duruyor, dokunulmaz.
+  if (typeof setCalibFor === 'function' && source !== 'own') {
+    setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source !== 'link');
+  }
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {

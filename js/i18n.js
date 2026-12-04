@@ -201,6 +201,7 @@
       'prof.defaultName': '{dev}',
       'prof.confirmDelete': 'Delete this profile?',
       'prof.limit': 'You can store up to 20 profiles. Delete one first.',
+      'prof.saveFailed': "Couldn't save: this browser isn't allowing storage (full or private mode).",
       'prof.restored': 'Your last settings were restored.',
       'link.loaded': 'Shared profile loaded.',
 
@@ -680,6 +681,7 @@
       "prof.defaultName": "{dev}",
       "prof.confirmDelete": "Bu profil silinsin mi?",
       "prof.limit": "En fazla 20 profil saklanabilir. Önce birini sil.",
+      "prof.saveFailed": "Kaydedilemedi: bu tarayıcı kayda izin vermiyor (hafıza dolu ya da gizli sekme).",
       "prof.restored": "Son ayarların geri yüklendi.",
       "link.loaded": "Paylaşılan profil yüklendi.",
       "test.title": "Kulağınla dene",
