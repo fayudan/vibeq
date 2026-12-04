@@ -53,6 +53,8 @@ function saveProfile(name) {
     toast(t('prof.saved'));
     return true;
   }
+  // Tarayıcı hafızası dolu ya da gizli sekmede kayıt engelli
+  toast(t('prof.saveFailed'));
   return false;
 }
 

@@ -73,6 +73,8 @@ function renderWizard() {
   }
 
   if (wizScreen === 'profile') renderProfileScreen();
+  // Hoş geldin ekranındaki "Kaldığın yerden devam et": şarkı eklenip geri dönülünce de görünsün
+  if (wizScreen === 'welcome') $('wizResume').hidden = !selectedSongs.length;
 
   const pill = $('matchPill');
   const r = (typeof matchMode !== 'undefined' && matchMode) ? computeMatch(...matchPeople()) : null;
