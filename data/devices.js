@@ -223,7 +223,33 @@ const CAR_EQ_OF = {
   vw_beats: 'vw', vw_polo: 'vw', vw_golf: 'vw', skoda_canton: 'vw', seat_cupra: 'vw',
   fiat_std: 'fiat', fiat_egea: 'fiat', fiat_500: 'fiat'
 };
+// Türkçe arayüz için araç menü adları (menüler Türkçe araçlarda bu adlarla görünür)
+const CAR_BAND_TR = { 'Bass': 'Bas', 'Mid': 'Orta', 'Treble': 'Tiz', 'Bass/Mid': 'Bas/Orta', 'Mid/Treble': 'Orta/Tiz' };
+const CAR_EQ_TR = {
+  generic: { name: 'Araç ses ayarları', path: 'Ayarlar › Ses › Ton (Bas / Orta / Tiz)' },
+  toyota: { path: 'Audio › Ses › Bas / Orta / Tiz', note: 'Eski Toyota sistemleri −5 ile +5 arası kullanır; yeniler daha geniş olabilir.' },
+  honda: { path: 'Menü › Ses Ayarları › Bas / Orta / Tiz' },
+  mazda: { path: 'Ayarlar › Ses Ayarları › Bas / Tiz', note: 'Önce Ekolayzer hazır ayarını Düz (Flat) yap.' },
+  hyundai_kia: { name: 'Hyundai / Kia multimedya', path: 'Kurulum › Ses › Ton (Bas / Orta / Tiz)' },
+  ford: { path: 'Ayarlar › Ses › Bas / Orta / Tiz' },
+  renault: { path: 'Ayarlar › Ses › Bas / Orta / Tiz', note: 'Arkamys hazır ayarları görürsen önce Manuel seç.' },
+  stellantis: { name: 'Peugeot / Citroën / Opel dokunmatik ekran', path: 'Ayarlar › Ses ayarları › Ton (Bas / Tiz)', note: 'Önce Ambiyans ayarını Yok yap: ambiyans seçmek bas ve tizi sıfırlar.' },
+  mercedes: { path: 'Ses › Ekolayzer › Tiz / Orta / Bas' },
+  audi: { path: 'Menü › Ses › Tiz / Bas', note: 'Ayarlar o an çalan ses kaynağına uygulanır.' },
+  bmw: { path: 'Ayarlar › Genel ayarlar › Ses › Tiz / Bas', note: 'Ayrı Ekolayzeri düz bırak ki bunlarla üst üste binmesin.' },
+  volvo: { path: 'Ayarlar › Ses › Ton › Bas / Tiz' },
+  vw: { name: 'Volkswagen multimedya', path: 'Ayarlar › Ses › Ton (Bas / Orta / Tiz)', note: 'Ekolayzer hazır ayarı varsa önce Nötr yap.' },
+  fiat: { path: 'Ayarlar › Ses › Ekolayzer (Bas / Orta / Tiz)' },
+  tesla: { name: 'Tesla ses', path: 'Medya oynatıcı › Ses ayarları › Ton' }
+};
 function carEqFor(dev) {
-  const key = dev && CAR_EQ_OF[dev.id];
-  return CAR_EQ[key] || CAR_EQ.generic;
+  const key = (dev && CAR_EQ_OF[dev.id]) || 'generic';
+  const prof = CAR_EQ[key] || CAR_EQ.generic;
+  if (typeof getLang !== 'function' || getLang() !== 'tr') return prof;
+  // Kopya döndür; ama "genel profil mi?" kontrolleri için base referansı koru
+  const tr = CAR_EQ_TR[key] || {};
+  return Object.assign({}, prof, tr, {
+    base: prof,
+    bands: prof.bands.map(b => Object.assign({}, b, { label: CAR_BAND_TR[b.label] || b.label, key: b.label }))
+  });
 }

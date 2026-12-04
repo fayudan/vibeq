@@ -26,7 +26,7 @@ const CAR_FIXES = [
 ];
 
 function bandZone(band) {
-  if (currentPlatform === 'car') return CAR_ZONE_BY_LABEL[band.label] || 'carMid';
+  if (currentPlatform === 'car') return CAR_ZONE_BY_LABEL[band.key || band.label] || 'carMid';
   return BAND_ZONES.find(([, top]) => band.freq < top)[0];
 }
 

@@ -51,7 +51,7 @@ function renderCarGuide() {
   if (prof.unit === 'dB') notes.push(t('apply.car.unitDb'));
   else if (prof.max) notes.push(t('apply.car.scaleKnown', { max: prof.max }));
   else notes.push(t('apply.car.scaleUnknown'));
-  if (prof === CAR_EQ.generic) notes.push(t('apply.car.generic'));
+  if ((prof.base || prof) === CAR_EQ.generic) notes.push(t('apply.car.generic'));
   $('carNote').textContent = notes.join(' ');
 }
 

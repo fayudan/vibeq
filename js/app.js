@@ -524,7 +524,7 @@ function isCarMode() { return !!selectedDevice && selectedDevice.cat === 'car'; 
 
 function syncCarPlatform() {
   const prof = carEqFor(selectedDevice);
-  PLATFORMS.car = { name: prof.name, car: prof, bands: prof.bands.map(b => ({ freq: b.freq, label: b.label, desc: '' })) };
+  PLATFORMS.car = { name: prof.name, car: prof, bands: prof.bands.map(b => ({ freq: b.freq, label: b.label, key: b.key || b.label, desc: '' })) };
 }
 syncCarPlatform();
 
@@ -1331,11 +1331,25 @@ function renderAll() {
   const lb = $('langBtn');
   if (lb) lb.textContent = t('lang.switch');
   if (typeof renderProfiles === 'function') renderProfiles();
+  // Dil değişince diğer modüllerin metinlerini de yenile
+  ['renderBandGuide', 'renderApplyGuide', 'renderShop', 'renderWizard', 'renderProfileScreen'].forEach(fn => {
+    if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
+  });
+  document.querySelectorAll('[data-steps]').forEach(ol => { if (typeof applySteps === 'function') ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
 }
 
-window.onLangChange = renderAll;
+window.onLangChange = () => { if (typeof syncCarPlatform === 'function') syncCarPlatform(); renderAll(); };
 
 function bindEvents() {
+  const lb = $('langBtn');
+  if (lb) {
+    lb.textContent = t('lang.switch');
+    lb.addEventListener('click', () => {
+      setLang(getLang() === 'tr' ? 'en' : 'tr');
+      if (typeof trackEvent === 'function') trackEvent('lang-' + getLang());
+    });
+  }
+
   document.querySelectorAll('#catTabs .cat-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('#catTabs .cat-tab').forEach(x => x.classList.remove('active'));
