@@ -265,6 +265,18 @@ function mapItunesGenreToKey(rawGenre, text) {
   return 'pop';
 }
 
+// iTunes sonucunu uygulamanın şarkı biçimine çevir
+function itunesToSong(item) {
+  const gKey = mapItunesGenreToKey(item.primaryGenreName, `${item.artistName} ${item.trackName}`);
+  return {
+    id: item.trackId || Date.now() + Math.random(),
+    title: item.trackName,
+    artist: item.artistName,
+    artwork: item.artworkUrl60 || item.artworkUrl100 || '',
+    genreKey: gKey
+  };
+}
+
 const dnaSongInput = $('dnaSongInput');
 const acDropdown = $('acDropdown');
 const selectedSongsList = $('selectedSongsList');
