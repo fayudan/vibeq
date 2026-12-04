@@ -320,6 +320,16 @@
           <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Night</button>
         </div>
 
+        <!-- Kulakla ince ayar (js/calib.js) -->
+        <details class="fold calib-fold" id="calibFold">
+          <summary data-i18n="calib.title">Fine-tune by ear</summary>
+          <div class="calib-body">
+            <p class="calib-hint" data-i18n="calib.hint">Play a song with this EQ on, then answer. Each tap adjusts your curve a little. Saved for this device.</p>
+            <div id="calibRows"></div>
+            <button class="btn-ghost calib-reset" id="calibReset" type="button" hidden data-i18n="calib.reset">Reset fine-tuning</button>
+          </div>
+        </details>
+
         <!-- Her bant ne işe yarar? (js/bands.js) -->
         <details class="fold band-fold" id="bandFold">
           <summary data-i18n="bands.title">What does each band do?</summary>
@@ -593,6 +603,8 @@
   <script src="js/i18n.js"></script>
   <script src="data/devices.js"></script>
   <script src="data/measured.js"></script>
+  <script src="js/eqfit.js"></script>
+  <script src="js/calib.js"></script>
   <script src="js/app.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/share.js"></script>

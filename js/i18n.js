@@ -391,6 +391,16 @@
       'faq.q5a': "Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear.",
       'persona.nofilter.desc': 'Raw and honest. Music exactly as it was made.',
       'lang.switch': 'TR',
+      "calib.title": "Fine-tune by ear",
+      "calib.hint": "Play a song with this EQ on, then answer. Each tap adjusts your curve a little. Saved for this device.",
+      "calib.reset": "Reset fine-tuning",
+      "calib.state": "({n})",
+      "calib.q.bass": "How is the bass?",
+      "calib.q.mid": "How are the vocals?",
+      "calib.q.treble": "How is the treble?",
+      "calib.less": "Too little",
+      "calib.ok": "Just right",
+      "calib.more": "Too much",
     },
     tr: {
       "meta.title": "VibEQ — Müzik DNA & Cihaza Özel Ekolayzır",
@@ -869,7 +879,17 @@
       "faq.q5": "Cihaz değerleri ölçüm mü?",
       "faq.q5a": "Bir kısmı herkese açık ölçümlere dayanır; geri kalanı cihazın bilinen ses karakterinden çıkarılmış yaklaşık değerlerdir. Her şeyi kulağınla ince ayarlayabilirsin.",
       "persona.nofilter.desc": "Ham ve dürüst. Müzik tam yapıldığı gibi.",
-      "lang.switch": "EN"
+      "lang.switch": "EN",
+      "calib.title": "Kulakla ince ayar",
+      "calib.hint": "Bu EQ açıkken bir şarkı çal, sonra cevapla. Her dokunuş eğrini biraz düzeltir. Bu cihaz için kaydedilir.",
+      "calib.reset": "İnce ayarı sıfırla",
+      "calib.state": "({n})",
+      "calib.q.bass": "Bas nasıl?",
+      "calib.q.mid": "Vokal nasıl?",
+      "calib.q.treble": "Tiz nasıl?",
+      "calib.less": "Az",
+      "calib.ok": "Tam",
+      "calib.more": "Fazla"
     }
   };
 

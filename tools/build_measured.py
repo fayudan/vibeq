@@ -122,6 +122,22 @@ def to_offsets(pts):
     return vals
 
 
+# 10 noktalı ayrıntılı eğri (EQ hesabında kullanılır): daha hafif yumuşatma ve ölçekleme
+CURVE_SCALE, CURVE_TREBLE_DAMP, CURVE_LIMIT = 0.85, 0.6, 8.0
+
+
+def to_curve(pts):
+    g = [p[1] for p in pts]
+    out = []
+    for i, (f, _) in enumerate(pts):
+        a, b, c = g[max(i - 1, 0)], g[i], g[min(i + 1, len(g) - 1)]
+        v = (0.15 * a + 0.7 * b + 0.15 * c) * CURVE_SCALE
+        if f > 10000:
+            v *= CURVE_TREBLE_DAMP
+        out.append([round(f), max(-CURVE_LIMIT, min(CURVE_LIMIT, round(v * 2) / 2))])
+    return out
+
+
 def rel_dir(m):
     return 'results/' + m['path']
 
@@ -173,13 +189,14 @@ def main():
         if len(pts) < 8:
             skipped.append(dev_id)
             continue
-        out[dev_id] = {'o': to_offsets(pts), 'src': f"AutoEq / {m['src']}: {m['name']}"}
+        out[dev_id] = {'o': to_offsets(pts), 'c': to_curve(pts), 'src': f"AutoEq / {m['src']}: {m['name']}"}
         print(f"  {dev_id:15} {m['name']} ({m['src']}) -> {out[dev_id]['o']}", file=sys.stderr)
 
-    body = json.dumps(out, ensure_ascii=False, indent=2)
+    body = json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},"', '},\n  "')
     Path(__file__).resolve().parent.parent.joinpath('data', 'measured.js').write_text(
         '// AutoEq ölçümlerinden otomatik üretildi (tools/build_measured.py). Elle düzenleme.\n'
-        '// o = [60, 230, 910, 3600, 14000 Hz] için yumuşatılmış dB düzeltmesi; src = kaynak model.\n'
+        '// o = [60, 230, 910, 3600, 14000 Hz] için yumuşatılmış dB düzeltmesi (özet; kartlar/eşleşme için)\n'
+        '// c = [[Hz, dB], ...] 10 noktalı ayrıntılı düzeltme (EQ hesabı bunu kullanır); src = kaynak model.\n'
         f'const MEASURED = {body};\n', encoding='utf-8')
     print(f'Yazıldı: {len(out)} cihaz; ölçümü bulunamayan: {len(skipped)} {skipped}', file=sys.stderr)
 
