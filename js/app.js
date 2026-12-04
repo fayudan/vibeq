@@ -1232,6 +1232,9 @@ function captureState() {
     k: activePresetKey
   };
   if (activePresetKey === '') st.g = [...currentGains];
+  // Kulakla ince ayar: link/profil açıldığında aynı EQ çıksın
+  const c = typeof calibToArr === 'function' ? calibToArr() : null;
+  if (c) st.c = c;
   return st;
 }
 
@@ -1258,6 +1261,9 @@ function restoreState(st) {
     selectedDevice = customDevices.find(x => x.id === id) || dev;
   }
   applyCarMode();
+
+  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir)
+  if (typeof setCalibFor === 'function') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null);
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
