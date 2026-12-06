@@ -24,13 +24,13 @@ function loadCustomDevices() {
   const arr = lsGet(LS.custom, []);
   customDevices = (Array.isArray(arr) ? arr : [])
     .filter(x => x && typeof x.id === 'string' && typeof x.model === 'string'
-      && GENERIC_BY_CAT[x.cat] && Array.isArray(x.offsets) && x.offsets.length === 5 && x.offsets.every(Number.isFinite))
+      && isKey(GENERIC_BY_CAT, x.cat) && Array.isArray(x.offsets) && x.offsets.length === 5 && x.offsets.every(Number.isFinite))
     .slice(0, 30)
     .map(x => ({ id: x.id, cat: x.cat, brand: '', model: x.model.slice(0, 40), char: '', charEn: '', offsets: x.offsets, custom: true }));
 }
 
 function saveCustomDevices() {
-  lsSet(LS.custom, customDevices.map(({ id, cat, model, offsets }) => ({ id, cat, model, offsets })));
+  lsSet(LS.custom, customDevices.filter(d => !d.temp).map(({ id, cat, model, offsets }) => ({ id, cat, model, offsets })));
 }
 
 // ---------- Profiller ----------
@@ -47,7 +47,7 @@ function saveProfile(name) {
   const clean = (name || '').trim().slice(0, 40) || deviceName(selectedDevice);
   list.unshift({ id: 'p' + Date.now().toString(36), name: clean, ts: Date.now(), state });
   // Özel cihazın kendisi de profille birlikte saklansın
-  if (selectedDevice.custom) saveCustomDevices();
+  if (selectedDevice.custom) { selectedDevice.temp = false; saveCustomDevices(); }
   if (lsSet(LS.profiles, list)) {
     renderProfiles();
     toast(t('prof.saved'));
@@ -83,7 +83,7 @@ function profileSubtitle(p) {
     dev = st.d.n;
   }
   const n = Array.isArray(st.s) ? st.s.length : 0;
-  const plat = PLATFORMS[st.p] ? platformName(st.p).split(' / ')[0] : '';
+  const plat = isKey(PLATFORMS, st.p) ? platformName(st.p).split(' / ')[0] : '';
   return [dev, plat, n ? t('prof.songs', { n }) : ''].filter(Boolean).join(' · ');
 }
 
