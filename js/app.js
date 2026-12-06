@@ -209,6 +209,10 @@ function bindCustomDeviceForm() {
 // ==========================================
 // 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
 // ==========================================
+// ---------- Şarkı arama ----------
+// Her kaynak aynı biçimde sonuç döndürür: { title, artist, artwork, artworkLarge, genreKey, preview }.
+// Önce Apple iTunes (Türkiye + ABD mağazası); eksik kalırsa Deezer (Cloudflare Worker üzerinden, worker/).
+
 // Tek bir iTunes mağazasında arama. Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
 // Apple'ın arama servisi CORS'a izin verir; JSONP gerekmez (JSONP, itunes.apple.com'a sayfada kod çalıştırma izni demekti).
 async function searchItunesStore(term, limit, country) {
@@ -219,36 +223,71 @@ async function searchItunesStore(term, limit, country) {
     const res = await fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    return (data && Array.isArray(data.results)) ? data.results : [];
+    return (data && Array.isArray(data.results)) ? data.results.map(itunesResult) : [];
   } finally {
     clearTimeout(timer);
   }
 }
 
-// iTunes araması: ülke verilmezse Apple yalnızca ABD kataloğuna bakar ve yalnızca Türkiye
-// mağazasındaki şarkılar hiç çıkmaz. Bu yüzden Türkiye ve ABD mağazalarında birlikte aranır;
-// sonuçlar sırayla harmanlanır (arayüz dilinin mağazası önce), aynı şarkı bir kez gösterilir.
-// Yalnızca iki mağaza da ulaşılamazsa hata fırlatır.
-const ITUNES_STORES = ['tr', 'us'];
-async function searchItunes(term, limit = 6) {
-  const stores = getLang() === 'tr' ? ITUNES_STORES : ITUNES_STORES.slice().reverse();
-  const settled = await Promise.allSettled(stores.map(c => searchItunesStore(term, limit, c)));
-  const lists = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
-  if (!lists.length) throw settled[0].reason;
+// Aynı şarkı (sanatçı + ad) bir kez; listeler sırayla harmanlanır
+function mergeSongResults(lists, limit) {
   const seen = new Set(), out = [];
-  const key = item => `${item.artistName}|${item.trackName}`.toLocaleLowerCase('tr');
+  const key = r => `${r.artist}|${r.title}`.toLocaleLowerCase('tr');
   for (let i = 0; out.length < limit && lists.some(l => i < l.length); i++) {
     for (const l of lists) {
-      const item = l[i];
-      if (!item || seen.has(key(item)) || out.length >= limit) continue;
-      seen.add(key(item));
-      out.push(item);
+      const r = l[i];
+      if (!r || seen.has(key(r)) || out.length >= limit) continue;
+      seen.add(key(r));
+      out.push(r);
     }
   }
   return out;
 }
 
-// iTunes türü (+ sanatçı adı ipuçları) → VibEQ tür anahtarı.
+// iTunes araması: ülke verilmezse Apple yalnızca ABD kataloğuna bakar ve yalnızca Türkiye
+// mağazasındaki şarkılar hiç çıkmaz. Bu yüzden Türkiye ve ABD mağazalarında birlikte aranır
+// (arayüz dilinin mağazası önce). Yalnızca iki mağaza da ulaşılamazsa hata fırlatır.
+const ITUNES_STORES = ['tr', 'us'];
+async function searchItunes(term, limit) {
+  const stores = getLang() === 'tr' ? ITUNES_STORES : ITUNES_STORES.slice().reverse();
+  const settled = await Promise.allSettled(stores.map(c => searchItunesStore(term, limit, c)));
+  const lists = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!lists.length) throw settled[0].reason;
+  return mergeSongResults(lists, limit);
+}
+
+// Deezer araması (worker/deezer-search.js). Deezer tarayıcıdan doğrudan okunamadığı için
+// js/config.js › deezerProxy'deki Worker'a gidilir; adres boşsa Deezer kullanılmaz.
+async function searchDeezer(term, limit) {
+  const base = ((window.VIBEEQ_CONFIG || {}).deezerProxy || '').replace(/\/+$/, '');
+  if (!base) throw new Error('Deezer kapalı');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(`${base}/search?q=${encodeURIComponent(term)}&limit=${limit}`,
+      { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return (data && Array.isArray(data.results)) ? data.results.map(deezerResult) : [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Şarkı araması: önce iTunes; sonuç az kalırsa (ya da iTunes'a ulaşılamazsa) Deezer ile tamamlanır.
+// Deezer yalnızca gerektiğinde sorulur (Worker ve Deezer kotası boşa harcanmasın).
+// Yalnızca hiçbir kaynağa ulaşılamazsa hata fırlatır.
+async function findSongs(term, limit = 6) {
+  let apple = null, deezer = null;
+  try { apple = await searchItunes(term, limit); } catch (e) { /* aşağıda Deezer denenir */ }
+  if (!apple || apple.length < limit) {
+    try { deezer = await searchDeezer(term, limit); } catch (e) { /* Deezer kapalı ya da ulaşılamıyor */ }
+  }
+  if (!apple && !deezer) throw new Error('Network error');
+  return mergeSongResults([[...(apple || []), ...(deezer || [])]], limit);
+}
+
+// Kaynağın tür adı (iTunes ya da Deezer, İngilizce) + sanatçı adı ipuçları → VibEQ tür anahtarı.
 // Sıra önemli: daha özel eşleşmeler önce gelir ("indie pop" rock değil pop, "k-pop" pop).
 const GENRE_RULES = [
   ['classical', ['classical', 'klasik', 'soundtrack', 'film', 'score', 'opera', 'instrumental', 'new age', 'ambient']],
@@ -265,7 +304,7 @@ const ARTIST_HINTS = [
   ['acoustic', ['sezen', 'cem adrian', 'zeki müren', 'müslüm', 'neşet ertaş', 'barış manço', 'norah jones', 'ed sheeran']],
   ['classical', ['ludovico', 'mozart', 'hans zimmer', 'beethoven', 'chopin', 'bach', 'yiruma']]
 ];
-function mapItunesGenreToKey(rawGenre, text) {
+function genreKeyFor(rawGenre, text) {
   const g = (rawGenre || '').toLowerCase();
   const x = (text || '').toLowerCase();
   for (const [key, words] of ARTIST_HINTS) if (words.some(w => x.includes(w))) return key;
@@ -274,16 +313,23 @@ function mapItunesGenreToKey(rawGenre, text) {
   return 'pop';
 }
 
-// iTunes sonucunu uygulamanın şarkı biçimine çevir
-function itunesToSong(item) {
-  const gKey = mapItunesGenreToKey(item.primaryGenreName, `${item.artistName} ${item.trackName}`);
+// Kaynak sonuçlarını ortak biçime çevir
+function songResult(title, artist, artwork, artworkLarge, rawGenre, preview) {
+  title = String(title || '').slice(0, 120);
+  artist = String(artist || '').slice(0, 120);
   return {
-    id: item.trackId || Date.now() + Math.random(),
-    title: item.trackName,
-    artist: item.artistName,
-    artwork: item.artworkUrl60 || item.artworkUrl100 || '',
-    genreKey: gKey
+    title, artist,
+    artwork: isTrustedArtwork(artwork) ? artwork : '',
+    artworkLarge: isTrustedArtwork(artworkLarge) ? artworkLarge : '',
+    genreKey: genreKeyFor(rawGenre, `${artist} ${title}`),
+    preview: typeof preview === 'string' && /^https:\/\//.test(preview) ? preview : ''
   };
+}
+function itunesResult(x) {
+  return songResult(x.trackName, x.artistName, x.artworkUrl60 || x.artworkUrl100, x.artworkUrl100 || x.artworkUrl60, x.primaryGenreName, x.previewUrl);
+}
+function deezerResult(x) {
+  return songResult(x.title, x.artist, x.artwork, x.artworkLarge, x.genre, x.preview);
 }
 
 const dnaSongInput = $('dnaSongInput');
@@ -307,7 +353,7 @@ dnaSongInput.addEventListener('input', () => {
 
     let results;
     try {
-      results = await searchItunes(q, 6);
+      results = await findSongs(q, 6);
     } catch (err) {
       results = null; // ağ yok
     }
@@ -323,8 +369,8 @@ dnaSongInput.addEventListener('input', () => {
     }
 
     acDropdown.innerHTML = '';
-    results.forEach(item => {
-      const song = itunesToSong(item);
+    results.forEach((r, i) => {
+      const song = { id: Date.now() + i, title: r.title, artist: r.artist, artwork: r.artwork, genreKey: r.genreKey };
       const pickIt = () => { addSongToDNA(song); dnaSongInput.value = ''; closeAc(); };
       if (!acFirst) acFirst = pickIt;
       const row = document.createElement('div');
@@ -375,7 +421,7 @@ function addManualSong(text) {
     title: text,
     artist: '',
     artwork: '',
-    genreKey: mapItunesGenreToKey('', text)
+    genreKey: genreKeyFor('', text)
   });
   dnaSongInput.value = '';
   closeAc();
@@ -1176,7 +1222,7 @@ async function searchSongs() {
   searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.searching'))}</div>`;
   let results;
   try {
-    results = await searchItunes(q, 6);
+    results = await findSongs(q, 6);
   } catch (err) {
     results = null; // ağ yok
   }
@@ -1187,18 +1233,18 @@ async function searchSongs() {
     return;
   }
   // Yalnızca önizlemesi olan sonuçlar çalınabilir
-  const playable = results.filter(item => item.previewUrl);
+  const playable = results.filter(r => r.preview);
   if (!playable.length) {
     searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.noResult'))}</div>`;
     return;
   }
   searchResults.innerHTML = '';
-  playable.forEach(item => {
+  playable.forEach(r => {
     const div = document.createElement('div');
     div.className = 'search-item';
     div.tabIndex = 0;
-    div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
-    const go = () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName}`, true);
+    div.innerHTML = `<img src="${escapeHtml(r.artworkLarge)}" alt=""><div class="search-meta"><strong>${escapeHtml(r.title)}</strong><span>${escapeHtml(r.artist)}</span></div>`;
+    const go = () => loadTrackUrl(r.preview, `${r.artist} - ${r.title}`, true);
     div.addEventListener('click', go);
     div.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     searchResults.appendChild(div);
@@ -1282,10 +1328,11 @@ function captureState() {
   return st;
 }
 
-// Paylaşılan linkteki kapak resmi yalnızca Apple'ın resim sunucusundan olabilir;
-// yoksa linki hazırlayan kişi kendi sunucusuna istek attırıp açanın IP'sini görebilirdi.
-function isAppleArtwork(u) {
-  return typeof u === 'string' && u.length < 500 && /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(u);
+// Kapak resmi yalnızca arama kaynaklarının resim sunucularından olabilir (Apple, Deezer);
+// yoksa link / kayıt hazırlayan kişi kendi sunucusuna istek attırıp açanın IP'sini görebilirdi.
+function isTrustedArtwork(u) {
+  return typeof u === 'string' && u.length < 500
+    && /^https:\/\/(?:[a-z0-9-]+\.mzstatic\.com|cdn-images\.dzcdn\.net)\//i.test(u);
 }
 
 // source: 'link' (paylaşım linki), 'own' (son durum), boş = kayıtlı profil
@@ -1316,7 +1363,7 @@ function restoreState(st, source) {
   if (Array.isArray(st.s)) {
     selectedSongs = st.s.slice(0, 5)
       .filter(s => s && typeof s.t === 'string' && isKey(GENRE_OFFSETS, s.g))
-      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: isAppleArtwork(s.w) ? s.w : '', genreKey: s.g }));
+      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: isTrustedArtwork(s.w) ? s.w : '', genreKey: s.g }));
   }
   renderSelectedSongs();
 
