@@ -170,7 +170,6 @@
       'ios.rock': 'Rock', 'ios.night': 'Late Night', 'ios.acoustic': 'Acoustic', 'ios.pop': 'Pop or Flat',
 
       'act.link': 'Copy Link',
-      'act.card': 'Share Card',
       'act.linkCopied': 'Share link copied!',
       'act.cardMaking': 'Preparing card...',
       'act.cardDone': 'Card ready!',
@@ -627,7 +626,6 @@
       "ios.acoustic": "Akustik (Acoustic)",
       "ios.pop": "Pop veya Dengeli (Flat)",
       "act.link": "Link Kopyala",
-      "act.card": "Paylaşım Kartı",
       "act.linkCopied": "Paylaşım linki kopyalandı!",
       "act.cardMaking": "Kart hazırlanıyor...",
       "act.cardDone": "Kart hazır!",

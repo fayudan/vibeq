@@ -26,8 +26,6 @@ function shopLink(query) {
 }
 
 function renderShop() {
-  const box = document.getElementById('shopCard');
-  if (!box) return;
   const cat = (selectedDevice && selectedDevice.cat) || 'headphone';
   const list = document.getElementById('shopList');
   list.textContent = '';

@@ -171,7 +171,6 @@ function renderMatchCurve(svg, statsA, statsB) {
 
 function renderMatch() {
   const sec = $('match');
-  if (!sec) return;
   sec.hidden = !matchMode;
   if (!matchMode) return;
 
@@ -358,7 +357,6 @@ async function renderMatchCard(a, b, nameA, nameB, r) {
 
 // ---------- Başlatma ----------
 function initMatch() {
-  if ($('heroMatchBtn')) $('heroMatchBtn').addEventListener('click', openInviteDialog);
   $('matchInviteBtn').addEventListener('click', openInviteDialog);
   $('matchDlgCopy').addEventListener('click', copyInvite);
   $('matchDlgClose').addEventListener('click', () => $('matchDialog').close());

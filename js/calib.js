@@ -62,7 +62,6 @@ function resetCalib() {
 
 function renderCalib() {
   const box = document.getElementById('calibRows');
-  if (!box) return;
   const c = getCalib();
   box.innerHTML = CALIB_ROWS.map(r => {
     const v = c[r] || 0;
@@ -81,7 +80,6 @@ function renderCalib() {
 
 function bindCalib() {
   const box = document.getElementById('calibRows');
-  if (!box) return;
   box.addEventListener('click', (e) => {
     const b = e.target.closest('[data-calib]');
     if (b) setCalib(b.dataset.calib, parseInt(b.dataset.step, 10));

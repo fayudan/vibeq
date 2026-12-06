@@ -31,7 +31,6 @@ function formatDb(val) {
 
 function toast(msg) {
   const el = $('toast');
-  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast._t);
@@ -915,7 +914,6 @@ function shareHost() {
 
 // Sağdaki canlı kart: mevcut durumun küçük bir kopyası
 function renderLiveCard() {
-  if (!$('liveCard')) return;
   $('lcDevice').textContent = deviceName(selectedDevice);
   $('lcDna').textContent = dnaLabel();
   const genres = dnaState ? dnaState.genres : [];

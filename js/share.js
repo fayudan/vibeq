@@ -272,5 +272,4 @@ async function shareCard() {
 function bindShareUi() {
   $('copyLinkBtn').addEventListener('click', copyShareLink);
   $('shareCardBtn').addEventListener('click', shareCard);
-  if ($('liveCardBtn')) $('liveCardBtn').addEventListener('click', shareCard);
 }
