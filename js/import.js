@@ -1,5 +1,5 @@
 // VibEQ — şarkı içe aktarma: liste yapıştır ya da ListenBrainz.
-// Kaynaktan gelen ad/sanatçı korunur; kapak ve tür bilgisi iTunes aramasından alınır.
+// Kaynaktan gelen ad/sanatçı korunur; kapak ve tür bilgisi şarkı aramasından (iTunes, gerekirse Deezer) alınır.
 
 const importDialog = $('importDialog');
 const importStatus = $('importStatus');
@@ -9,15 +9,15 @@ function setImportStatus(msg, isError) {
   importStatus.classList.toggle('error', !!isError);
 }
 
-// [{ artist, title }] -> uygulamanın şarkı biçimi (kapak + tür iTunes'tan)
+// [{ artist, title }] -> uygulamanın şarkı biçimi (kapak + tür şarkı aramasından)
 async function resolveSong(artist, title) {
   const text = `${artist} ${title}`.trim();
   let hit = null;
-  try { [hit] = await searchItunes(text, 1); } catch (e) { /* çevrimdışı: yalnızca kaynak bilgisiyle devam */ }
+  try { [hit] = await findSongs(text, 1); } catch (e) { /* çevrimdışı: yalnızca kaynak bilgisiyle devam */ }
   return {
     id: Date.now() + Math.random(), title, artist,
-    artwork: hit ? (hit.artworkUrl60 || hit.artworkUrl100 || '') : '',
-    genreKey: mapItunesGenreToKey(hit ? hit.primaryGenreName : '', text)
+    artwork: hit ? hit.artwork : '',
+    genreKey: hit ? hit.genreKey : genreKeyFor('', text)
   };
 }
 
