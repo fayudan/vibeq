@@ -122,14 +122,6 @@ function fitBandsToTarget(target, bands, opts = {}) {
   return g.map((v, i) => clamp(round05(v), -lim[i], lim[i]));
 }
 
-// Uydurmanın kalitesi: duyulan eğri ile hedef arasındaki ağırlıklı ortalama sapma (dB)
-function fitError(target, bands, gains) {
-  const cur = bandsResponse(bands, gains);
-  let s = 0, w = 0;
-  FIT_GRID.forEach((_, j) => { s += FIT_WEIGHT[j] * Math.abs(target[j] - cur[j]); w += FIT_WEIGHT[j]; });
-  return s / w;
-}
-
 // ---------- Hedef eğri ----------
 // Cihaz düzeltmesi: ölçümlü cihazlarda 10 noktalı eğri, diğerlerinde 5 referans nokta
 function deviceCurvePoints(dev) {

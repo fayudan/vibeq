@@ -218,7 +218,7 @@ function enterMatch(info, scroll) {
   const nick = $('matchNick');
   if (nick) nick.value = getNick();
   renderMatch();
-  if (scroll && typeof wizGo === 'function') wizGo('match');
+  if (scroll) wizGo('match');
 }
 
 function closeMatch() {
@@ -231,7 +231,7 @@ function closeMatch() {
 function openInviteDialog() {
   if (!selectedSongs.length) {
     toast(t('match.needSongs'));
-    if (typeof wizGo === 'function') wizGo('music');
+    wizGo('music');
     return;
   }
   const dlg = $('matchDialog');
@@ -240,7 +240,7 @@ function openInviteDialog() {
 }
 
 function copyInvite() {
-  if (typeof trackEvent === 'function') trackEvent('match-invite');
+  trackEvent('match-invite');
   setNick($('matchDlgNick').value);
   if ($('matchNick')) $('matchNick').value = getNick();
   copyText(inviteUrl()).then((ok) => {
@@ -251,13 +251,13 @@ function copyInvite() {
 }
 
 function copyResult() {
-  if (typeof trackEvent === 'function') trackEvent('match-result-link');
+  trackEvent('match-result-link');
   if (!computeMatch(...matchPeople())) return;
   copyText(resultUrl()).then(ok => { if (ok) toast(t('match.resultCopied')); });
 }
 
 async function shareMatchCard() {
-  if (typeof trackEvent === 'function') trackEvent('match-card');
+  trackEvent('match-card');
   const [a, b] = matchPeople();
   const r = computeMatch(a, b);
   if (!r) return;

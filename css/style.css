@@ -168,7 +168,7 @@ body[data-screen="listen"] .wiz-nav .btn-primary, body[data-screen="share"] .wiz
 .fold > :not(summary) { padding: 0 18px 18px; }
 
 /* ---------- Ortak kontroller ---------- */
-.btn-primary, .btn-ghost, .btn-accent, .btn-toggle, .btn-card {
+.btn-primary, .btn-ghost, .btn-accent, .btn-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; border-radius: 999px; padding: 12px 24px;
   font: 700 1rem var(--font); cursor: pointer; text-align: center;
@@ -261,10 +261,8 @@ select.text-input { appearance: auto; }
 .custom-form .btn-primary { align-self: flex-start; }
 
 /* ---------- 2. Müzik ---------- */
-.song-search-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
 .autocomplete-wrap { position: relative; flex: 1 1 300px; }
 .song-search-input { border-radius: 999px; padding: 16px 24px; }
-.head-actions { display: inline-flex; flex-wrap: wrap; gap: 10px; }
 
 .autocomplete-dropdown {
   position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 50;
@@ -310,8 +308,6 @@ select.text-input { appearance: auto; }
 .remove-song-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--white); }
 .empty-songs-hint { border: 2px dashed var(--ink); border-radius: 20px; padding: 18px 20px; font-weight: 600; }
 
-.dna-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
 .dna-result {
   display: none; flex-direction: column; gap: 12px;
   margin-top: 22px; padding: 22px 24px;
@@ -329,13 +325,10 @@ select.text-input { appearance: auto; }
 .eq-summary { flex: 1 1 280px; min-width: 0; }
 .eq-summary h3 { font-size: 1.55rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
 .eq-summary p { margin-top: 6px; font-size: 0.98rem; }
-.eq-header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn-toggle { background: var(--lemon); color: var(--ink); border: 2px solid var(--ink); }
 .btn-toggle.bypassed { background: transparent; }
 
-.platform-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
 .platform-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
-.platform-path { font-size: 0.92rem; opacity: 0.85; }
 
 .eq-stage {
   background: var(--ink); color: var(--white);
@@ -386,19 +379,10 @@ select.text-input { appearance: auto; }
 .eq-preset-btn:hover { background: var(--ink-18); }
 .eq-preset-btn.active { background: var(--lemon); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
 
-.recipe-box {
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
-  background: var(--white); border-radius: 24px; padding: 18px 22px;
-}
-.recipe-info { flex: 1 1 260px; min-width: 0; }
-.recipe-info strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
 .recipe-values { font-size: 0.92rem; color: #3A2D57; word-break: break-word; }
 .ios-hint { margin-top: 6px; color: var(--violet); font-weight: 600; }
 
-.action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-
 .profiles { margin-top: 44px; padding-top: 28px; border-top: 2px solid var(--ink); }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 14px; }
 .profiles-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
 .profiles .section-sub { margin-top: 0; }
 .profile-save { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -436,17 +420,6 @@ select.text-input { appearance: auto; }
 .lc-songs li.lc-empty::before { content: none; }
 .lc-foot { margin-top: 18px; font-size: 0.82rem; color: var(--mute); }
 
-.btn-card {
-  margin-top: 26px; margin-left: 14px;
-  background: var(--lemon); color: var(--ink); border: 2px solid var(--ink);
-  transform: rotate(-3deg);
-}
-.btn-card:hover { background: var(--white); }
-
-.rail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.btn-card-alt { background: var(--white); margin-left: 0; }
-.btn-card-alt:hover { background: var(--lemon); }
-
 @media (max-width: 1099px) {
   .wiz { display: flex; flex-direction: column; }
   .live-card-rail { display: none; }
@@ -456,7 +429,6 @@ select.text-input { appearance: auto; }
 }
 
 /* ---------- 4. Dinle ---------- */
-.test-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 .search-box { display: flex; gap: 8px; }
 
 .search-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -495,7 +467,6 @@ select.text-input { appearance: auto; }
 
 .visualizer-mini { height: 72px; margin-top: 12px; background: var(--ink); border-radius: 20px; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; }
-
 
 .ab-bar { margin-top: 32px; }
 .ab-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
@@ -633,12 +604,6 @@ canvas { display: block; width: 100%; height: 100%; }
   box-shadow: 12px 12px 0 var(--pink);
 }
 .age-gate::backdrop { background: rgba(20, 7, 46, 0.88); }
-.age-lang {
-  float: right; margin: -16px -12px 0 0;
-  min-height: 40px; padding: 6px 16px; border-radius: 999px;
-  border: 2px solid var(--white); background: transparent; color: var(--white);
-  font: 600 0.88rem var(--font); cursor: pointer;
-}
 .age-num { font-size: 5rem; font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: var(--lemon); }
 .age-gate h2 { margin-top: 18px; font-size: 2rem; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
 .age-gate p { margin-top: 14px; font-size: 1.05rem; color: var(--lilac); }
@@ -671,7 +636,6 @@ canvas { display: block; width: 100%; height: 100%; }
   .wiz-steps button.current span { display: inline; }
   .screen { padding: 20px 0 32px; gap: 16px; }
   .share-actions { grid-template-columns: 1fr; }
-  .test-sources { grid-template-columns: 1fr; }
   .custom-row { grid-template-columns: 1fr; }
   .custom-slider { grid-template-columns: 90px 1fr 40px; }
   .device-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 380px; }
@@ -695,7 +659,6 @@ canvas { display: block; width: 100%; height: 100%; }
 /* ---------- Adım adım akış: küçük uyarlamalar ---------- */
 .eq-stage-top { display: flex; justify-content: flex-end; margin-bottom: 2px; }
 .eq-stage .btn-toggle { min-height: 38px; padding: 6px 16px; font-size: 0.9rem; }
-.recipe-info .platform-path { display: block; margin-bottom: 4px; font-size: 0.88rem; opacity: 0.8; }
 .profiles { margin-top: 12px; padding-top: 0; border-top: 0; display: flex; flex-direction: column; gap: 12px; max-width: 620px; }
 .profile-item { color: var(--ink); }
 .profile-empty { border-color: currentColor; }

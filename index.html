@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Güvenlik: yalnızca bu kaynaklardan script, resim, ses ve bağlantıya izin ver. Yeni bir servis eklenirse buraya da eklenmeli. file: yalnızca siteyi dosyadan açınca işe yarar; https'de etkisi yok. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: https://itunes.apple.com https://gc.zgo.at; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob: https://*.mzstatic.com; media-src 'self' file: blob: https://*.apple.com https://*.mzstatic.com; connect-src 'self' https://*.goatcounter.com https://api.listenbrainz.org https://ws.audioscrobbler.com https://accounts.spotify.com https://api.spotify.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: https://itunes.apple.com https://gc.zgo.at; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: blob: https://*.mzstatic.com; media-src 'self' file: blob: https://*.apple.com https://*.mzstatic.com; connect-src 'self' https://*.goatcounter.com https://api.listenbrainz.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>VibEQ — Music DNA & Device-Aware Equalizer</title>
   <meta name="description" content="Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.">
@@ -259,7 +259,6 @@
           <button class="link-btn" type="button" id="importBtn" data-i18n="song.import">Import</button>
           <button class="link-btn" type="button" id="exampleBtn" data-i18n="song.example">Add Examples</button>
           <button class="link-btn" id="clearSongsBtn" type="button" data-i18n="song.clear">Clear List</button>
-          <button id="analyzeBtn" type="button" hidden data-i18n="song.analyze">Refresh Analysis</button>
         </div>
         <div class="selected-songs-list" id="selectedSongsList"></div>
       </section>
@@ -296,7 +295,6 @@
             <h3 id="profileTitle"></h3>
             <p id="profileNote"></p>
           </div>
-          <button id="refreshBtn" type="button" hidden data-i18n="eq.refresh">Reset to My Profile</button>
         </div>
         <div class="platform-tabs" id="platformTabs">
           <button class="platform-btn active" data-platform="spotify" data-i18n="plat.spotify">Spotify</button>
@@ -361,7 +359,6 @@
             <p class="car-note" id="carNote" hidden></p>
             <p class="recipe-values" id="recipeText"></p>
             <p class="recipe-values ios-hint" id="iosPresetHint" style="display:none;"></p>
-            <span class="platform-path" id="platformPath" hidden></span>
             <div class="apply-actions">
               <button class="btn-primary" id="copyBtn" type="button" data-i18n="recipe.copy">Copy values</button>
               <button class="btn-ghost" id="sendPhoneBtn" type="button" data-i18n="apply.send">Send to my phone</button>
@@ -455,7 +452,6 @@
           <div class="profile-save">
             <input type="text" class="text-input" id="profileName" data-i18n-ph="prof.namePh" placeholder="Profile name" maxlength="40">
             <button class="btn-primary" id="profileSaveBtn" type="button" data-i18n="prof.save">Save</button>
-            <button id="saveProfileBtn" type="button" hidden data-i18n="act.save">Save Profile</button>
           </div>
           <details class="fold">
             <summary><span data-i18n="prof.title">My Profiles</span> <span class="section-sub" data-i18n="prof.sub"></span></summary>
@@ -516,8 +512,6 @@
     <div class="import-tabs" id="importTabs">
       <button type="button" class="cat-tab active" data-tab="paste" data-i18n="imp.tab.paste">Paste a list</button>
       <button type="button" class="cat-tab" data-tab="lb" data-i18n="imp.tab.lb">ListenBrainz</button>
-      <button type="button" class="cat-tab" data-tab="lfm" id="tabLfm" data-i18n="imp.tab.lfm" hidden>Last.fm</button>
-      <button type="button" class="cat-tab" data-tab="sp" id="tabSp" data-i18n="imp.tab.sp" hidden>Spotify</button>
     </div>
 
     <div class="import-pane" data-pane="paste">
@@ -529,15 +523,6 @@
       <p class="custom-hint" data-i18n="imp.lbHelp"></p>
       <input type="text" class="text-input" id="importLb" data-i18n-ph="imp.userPh" autocomplete="off">
       <button type="button" class="btn-primary" data-run="lb" data-i18n="imp.run">Import</button>
-    </div>
-    <div class="import-pane" data-pane="lfm" hidden>
-      <p class="custom-hint" data-i18n="imp.lfmHelp"></p>
-      <input type="text" class="text-input" id="importLfm" data-i18n-ph="imp.userPh" autocomplete="off">
-      <button type="button" class="btn-primary" data-run="lfm" data-i18n="imp.run">Import</button>
-    </div>
-    <div class="import-pane" data-pane="sp" hidden>
-      <p class="custom-hint" data-i18n="imp.spHelp"></p>
-      <button type="button" class="btn-primary" id="spotifyLoginBtn" data-i18n="imp.spBtn">Sign in with Spotify</button>
     </div>
     <div class="import-status" id="importStatus" role="status"></div>
   </dialog>

@@ -304,7 +304,7 @@ function buildStorySlides() {
   }
   list.push({ key: 'curve', alt: () => t('story.curveKicker'), render: storyCurve });
   list.push({ key: 'persona', alt: () => t('story.personaKicker') + ': ' + t(`persona.${storyPersona()}.name`), render: storyPersonaCard });
-  if (typeof matchMode !== 'undefined' && matchMode && computeMatch(...matchPeople())) {
+  if (matchMode && computeMatch(...matchPeople())) {
     list.push({ key: 'match', alt: () => t('match.kickerResult'), render: storyMatch });
   }
   list.push({ key: 'outro', alt: () => t('story.outroTitle'), render: storyOutro });
@@ -353,7 +353,7 @@ async function showStory(i) {
 }
 
 async function openStories() {
-  if (typeof trackEvent === 'function') trackEvent('stories-open');
+  trackEvent('stories-open');
   storyClearCache();
   storySlides = buildStorySlides();
   const dlg = $('storyDialog');
@@ -374,7 +374,7 @@ async function downloadStory() {
 }
 
 async function shareAllStories() {
-  if (typeof trackEvent === 'function') trackEvent('stories-share-all');
+  trackEvent('stories-share-all');
   const btn = $('storyShareAll');
   btn.disabled = true;
   toast(t('story.making'));

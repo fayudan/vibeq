@@ -40,7 +40,7 @@ function getProfiles() {
 }
 
 function saveProfile(name) {
-  if (typeof trackEvent === 'function') trackEvent('profile-save');
+  trackEvent('profile-save');
   const list = getProfiles();
   if (list.length >= MAX_PROFILES) { toast(t('prof.limit')); return false; }
   const state = captureState();
@@ -63,7 +63,7 @@ function loadProfile(id) {
   if (!p) return;
   restoreState(p.state);
   toast(t('prof.loaded'));
-  if (typeof wizGo === 'function') wizGo('eq'); else window.scrollTo({ top: 0, behavior: 'smooth' });
+  wizGo('eq');
 }
 
 function deleteProfile(id) {
@@ -132,6 +132,4 @@ function bindProfileUi() {
   const doSave = () => { if (saveProfile(nameInput.value)) nameInput.value = ''; };
   $('profileSaveBtn').addEventListener('click', doSave);
   nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSave(); });
-  // Üstteki "Profili Kaydet" düğmesi: ada odaklanır, ad boşsa cihaz adıyla kaydeder
-  $('saveProfileBtn').addEventListener('click', () => saveProfile(nameInput.value) && (nameInput.value = ''));
 }

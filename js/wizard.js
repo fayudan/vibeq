@@ -9,7 +9,7 @@ let wizMax = -1; // ulaşılan en ileri adım (üstteki adımlara yalnızca bura
 function wizIndex(name) { return WIZ_STEPS.indexOf(name); }
 
 function wizGo(name, opts = {}) {
-  if (name === 'match' && (typeof matchMode === 'undefined' || !matchMode)) name = 'device';
+  if (name === 'match' && !matchMode) name = 'device';
   const idx = wizIndex(name);
   if (idx > wizMax) wizMax = idx;
   // Aynı ekranı tekrar saymamak için yalnızca ekran değişince
@@ -22,7 +22,7 @@ function wizGo(name, opts = {}) {
   window.scrollTo(0, 0);
 
   renderWizard();
-  if (name === 'share' && typeof renderShop === 'function') renderShop();
+  if (name === 'share') renderShop();
   queueVisuals(); // gizliyken genişliği 0 olan EQ eğrisi yeniden çizilsin
 
   if (opts.focus !== false) {
@@ -73,11 +73,11 @@ function renderWizard() {
   }
 
   if (wizScreen === 'profile') renderProfileScreen();
-  // Hoş geldin ekranındaki "Kaldığın yerden devam et": şarkı eklenip geri dönülünce de görünsün
-  if (wizScreen === 'welcome') $('wizResume').hidden = !selectedSongs.length;
+  // Hoş geldin ekranındaki "Kaldığın yerden devam et": şarkı varsa görünür
+  $('wizResume').hidden = !selectedSongs.length;
 
   const pill = $('matchPill');
-  const r = (typeof matchMode !== 'undefined' && matchMode) ? computeMatch(...matchPeople()) : null;
+  const r = (matchMode) ? computeMatch(...matchPeople()) : null;
   pill.hidden = !matchMode || wizScreen === 'match';
   if (matchMode) pill.textContent = r ? t('match.pill', { p: fmtPct(r.pct) }) : t('match.pillWaiting');
 }
@@ -99,9 +99,6 @@ function initWizard(start) {
     const name = e.state && e.state.wiz;
     if (name) wizGo(name, { push: false });
   });
-
-  // Daha önce ayar yapılmışsa "Kaldığın yerden devam et"
-  $('wizResume').hidden = !selectedSongs.length;
 
   // Paylaşım linkiyle ya da kaldığı yerden gelen biri önceki adımlara da atlayabilsin
   const sIdx = wizIndex(start);

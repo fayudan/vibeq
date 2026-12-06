@@ -55,7 +55,7 @@ let abActive = null;
 // Ölçüme dayalı verisi olan cihazların ofsetlerini güncelle (data/measured.js)
 function applyMeasured() {
   let n = 0;
-  if (typeof MEASURED !== 'undefined') {
+  {
     DEVICES_DB.forEach(dv => {
       const m = MEASURED[dv.id];
       if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) {
@@ -115,7 +115,8 @@ function renderDevices() {
       <span class="device-model">${escapeHtml(pick(d, 'model'))}</span>
       <span class="device-char">${escapeHtml(deviceChar(d))}</span>
     `;
-    btn.addEventListener('click', () => { selectDevice(d); });
+    // Analitik yalnızca kullanıcının kendi seçiminde sayılır (kodun yaptığı seçimlerde değil)
+    btn.addEventListener('click', () => { trackEvent('device-' + d.cat); selectDevice(d); });
     wrap.appendChild(btn);
 
     if (d.custom) {
@@ -132,23 +133,19 @@ function renderDevices() {
   });
 }
 
-// İlk seçim de sayılsın: varsayılan cihaz (DEVICES_DB[0]) kullanıcının seçimi değildir
-let deviceChosen = false;
 function selectDevice(d) {
-  if (typeof trackEvent === 'function' && (!deviceChosen || !selectedDevice || selectedDevice.cat !== d.cat)) trackEvent('device-' + d.cat);
-  deviceChosen = true;
   selectedDevice = d;
   applyCarMode();
   renderDevices();
   recalculateEQ();
-  if (typeof renderCalib === 'function') renderCalib();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  renderCalib();
+  onStateChanged();
 }
 
 function removeCustomDevice(id) {
   customDevices = customDevices.filter(d => d.id !== id);
   if (selectedDevice.id === id) { selectedDevice = DEVICES_DB[0]; applyCarMode(); }
-  if (typeof saveCustomDevices === 'function') saveCustomDevices();
+  saveCustomDevices();
   renderDevices();
   recalculateEQ();
 }
@@ -179,7 +176,7 @@ function hashStr(s) {
 function addCustomDevice(dev, select = true) {
   const existing = customDevices.find(x => x.id === dev.id);
   if (!existing) customDevices.push(dev);
-  if (typeof saveCustomDevices === 'function') saveCustomDevices();
+  saveCustomDevices();
   if (select) selectDevice(existing || dev); else renderDevices();
 }
 
@@ -194,6 +191,7 @@ function bindCustomDeviceForm() {
       $('customName').value, $('customCat').value,
       parseFloat($('customBass').value), parseFloat($('customMid').value), parseFloat($('customTreble').value)
     );
+    trackEvent('device-' + dev.cat);
     addCustomDevice(dev, true);
     $('customName').value = '';
     $('customDevice').open = false;
@@ -204,7 +202,8 @@ function bindCustomDeviceForm() {
 // ==========================================
 // 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
 // ==========================================
-function searchItunesJSONP(term, limit = 6) {
+// iTunes araması (JSONP). Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
+function searchItunes(term, limit = 6) {
   return new Promise((resolve, reject) => {
     const cbName = 'itunes_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
     const script = document.createElement('script');
@@ -227,7 +226,7 @@ function searchItunesJSONP(term, limit = 6) {
       if (settled) return;
       settled = true;
       cleanup();
-      resolve(data);
+      resolve((data && data.results) || []);
     };
 
     script.onerror = function () {
@@ -285,14 +284,12 @@ const acDropdown = $('acDropdown');
 const selectedSongsList = $('selectedSongsList');
 let acTimer = null;
 let acFirst = null; // Enter ile seçilecek ilk öneri
-let acSeq = 0;      // her yazışta artar; geç gelen eski arama cevabı yok sayılır
 
 function closeAc() { acDropdown.classList.remove('open'); acFirst = null; }
 
 dnaSongInput.addEventListener('input', () => {
   const q = dnaSongInput.value.trim();
   clearTimeout(acTimer);
-  const seq = ++acSeq;
   acFirst = null; // eski önerinin Enter ile yanlışlıkla eklenmesin
 
   if (q.length < 2) { acDropdown.innerHTML = ''; closeAc(); return; }
@@ -301,40 +298,41 @@ dnaSongInput.addEventListener('input', () => {
     acDropdown.classList.add('open');
     acDropdown.innerHTML = `<div class="ac-note">${escapeHtml(t('song.searching'))}</div>`;
 
+    let results;
     try {
-      const data = await searchItunesJSONP(q, 6);
-      if (seq !== acSeq) return; // bu arada başka bir şey yazıldı
-
-      if (!data.results || !data.results.length) {
-        renderManualOption(q, t('song.manual', { q }), t('song.notFound'));
-        return;
-      }
-
-      acDropdown.innerHTML = '';
-      acFirst = null;
-      data.results.forEach(item => {
-        const song = itunesToSong(item);
-        const pickIt = () => { addSongToDNA(song); dnaSongInput.value = ''; closeAc(); };
-        if (!acFirst) acFirst = pickIt;
-        const row = document.createElement('div');
-        row.className = 'ac-item';
-        row.innerHTML = `
-          <img src="${escapeHtml(song.artwork)}" alt="">
-          <div class="ac-meta">
-            <strong>${escapeHtml(song.title)}</strong>
-            <span>${escapeHtml(song.artist)}</span>
-          </div>
-          <span class="ac-genre">${escapeHtml(genreName(song.genreKey))}</span>
-        `;
-        row.addEventListener('click', pickIt);
-        acDropdown.appendChild(row);
-      });
+      results = await searchItunes(q, 6);
     } catch (err) {
-      if (seq !== acSeq) return;
-      // Ağ hatası dışındaki hatalar da buraya düşer (#24'teki eksik fonksiyon gibi); konsolda görünsün
-      console.error(err);
-      renderManualOption(q, t('song.manualOffline', { q }), t('song.offline'));
+      results = null; // ağ yok
     }
+    if (dnaSongInput.value.trim() !== q) return; // bu arada başka bir şey yazıldı
+
+    if (!results) {
+      renderManualOption(q, t('song.manualOffline', { q }), t('song.offline'));
+      return;
+    }
+    if (!results.length) {
+      renderManualOption(q, t('song.manual', { q }), t('song.notFound'));
+      return;
+    }
+
+    acDropdown.innerHTML = '';
+    results.forEach(item => {
+      const song = itunesToSong(item);
+      const pickIt = () => { addSongToDNA(song); dnaSongInput.value = ''; closeAc(); };
+      if (!acFirst) acFirst = pickIt;
+      const row = document.createElement('div');
+      row.className = 'ac-item';
+      row.innerHTML = `
+        <img src="${escapeHtml(song.artwork)}" alt="">
+        <div class="ac-meta">
+          <strong>${escapeHtml(song.title)}</strong>
+          <span>${escapeHtml(song.artist)}</span>
+        </div>
+        <span class="ac-genre">${escapeHtml(genreName(song.genreKey))}</span>
+      `;
+      row.addEventListener('click', pickIt);
+      acDropdown.appendChild(row);
+    });
   }, 280);
 });
 
@@ -465,13 +463,14 @@ function renderDNA() {
   dnaResult.classList.add('visible');
 }
 
-function updateDNAFromSelected() {
+// quiet: durumu kaydetmeden hesapla (restoreState kendi kaydını yapar)
+function updateDNAFromSelected({ quiet = false } = {}) {
   if (!selectedSongs.length) {
     dnaState = null;
     userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5];
     renderDNA();
     recalculateEQ();
-    if (typeof onStateChanged === 'function') onStateChanged();
+    if (!quiet) onStateChanged();
     return;
   }
 
@@ -497,7 +496,7 @@ function updateDNAFromSelected() {
 
   renderDNA();
   recalculateEQ();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  if (!quiet) onStateChanged();
 }
 
 // ==========================================
@@ -591,7 +590,6 @@ let eqFilters = [];
 let masterGain = null;
 let preampGain = null;
 let analyser = null;
-let isPlaying = false;
 let masterVolume = 0.8;
 let isMutedMaster = false;
 
@@ -732,7 +730,7 @@ function renderEqBands() {
     slider.addEventListener('focus', () => { focusBand = i; queueVisuals(); });
     slider.addEventListener('blur', () => { if (focusBand === i) focusBand = -1; queueVisuals(); });
     // Bant adına dokununca "bu bant ne işe yarar" tablosunda o satır açılır (js/bands.js)
-    div.querySelector('.eq-freq').addEventListener('click', () => { if (typeof pickBand === 'function') pickBand(i); });
+    div.querySelector('.eq-freq').addEventListener('click', () => { pickBand(i); });
   });
   queueVisuals();
 }
@@ -748,7 +746,7 @@ function setBandGain(i, val) {
   refreshProfileText();
   updateSlidersUI();
   syncAudioFilters();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  onStateChanged();
 }
 
 // ==========================================
@@ -890,10 +888,10 @@ function queueVisuals() {
     visualsQueued = false;
     renderEqCurve();
     renderLiveCard();
-    if (typeof renderMatch === 'function') renderMatch();
-    if (typeof renderWizard === 'function') renderWizard();
-    if (typeof renderApplyGuide === 'function') renderApplyGuide();
-    if (typeof renderBandGuide === 'function') renderBandGuide();
+    renderMatch();
+    renderWizard();
+    renderApplyGuide();
+    renderBandGuide();
   });
 }
 
@@ -908,7 +906,6 @@ function setPlatformUI(plat) {
   document.querySelectorAll('#platformTabs .platform-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.platform === plat);
   });
-  $('platformPath').textContent = t('plat.path.' + plat);
   $('recipeHeading').textContent = t('recipe.heading', { p: platformName(plat) });
   renderEqBands();
 }
@@ -921,7 +918,7 @@ function selectPlatform(plat) {
     recalculateEQ();
   }
   buildAudioFilters();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  onStateChanged();
 }
 
 function setActivePresetBtn(key) {
@@ -943,7 +940,7 @@ function applyEqPreset(key) {
   refreshProfileText();
   updateSlidersUI(base5);
   syncAudioFilters();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  onStateChanged();
 }
 
 function recalculateEQ() {
@@ -1033,7 +1030,7 @@ function toggleBypass() {
 }
 
 function copyRecipe() {
-  if (typeof trackEvent === 'function') trackEvent('copy-values');
+  trackEvent('copy-values');
   const title = $('profileTitle').textContent;
   const heading = $('recipeHeading').textContent;
   const values = $('recipeText').textContent;
@@ -1155,38 +1152,40 @@ function setStatus(key) { statusKey = key; trackStatusEl.textContent = t(key); }
 
 searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchSongs(); });
 
-let searchSeq = 0; // geç gelen eski arama cevabı yeni sonuçları ezmesin
 async function searchSongs() {
   const q = searchInput.value.trim();
   if (!q) return;
-  const seq = ++searchSeq;
   searchResults.style.display = 'grid';
   searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.searching'))}</div>`;
+  let results;
   try {
-    const data = await searchItunesJSONP(q, 6);
-    if (seq !== searchSeq) return;
-    // Yalnızca önizlemesi olan sonuçlar çalınabilir; hiçbiri yoksa "sonuç yok" de
-    const playable = (data.results || []).filter(item => item.previewUrl);
-    if (!playable.length) {
-      searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.noResult'))}</div>`;
-      return;
-    }
-    searchResults.innerHTML = '';
-    playable.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'search-item';
-      div.tabIndex = 0;
-      div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
-      const go = () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName}`, true);
-      div.addEventListener('click', go);
-      div.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-      searchResults.appendChild(div);
-    });
+    results = await searchItunes(q, 6);
   } catch (err) {
-    if (seq !== searchSeq) return;
-    console.error(err);
-    searchResults.innerHTML = `<div class="result-note error">${escapeHtml(t('test.connErr'))}</div>`;
+    results = null; // ağ yok
   }
+  if (searchInput.value.trim() !== q) return; // bu arada başka bir arama yazıldı
+
+  if (!results) {
+    searchResults.innerHTML = `<div class="result-note error">${escapeHtml(t('test.connErr'))}</div>`;
+    return;
+  }
+  // Yalnızca önizlemesi olan sonuçlar çalınabilir
+  const playable = results.filter(item => item.previewUrl);
+  if (!playable.length) {
+    searchResults.innerHTML = `<div class="result-note">${escapeHtml(t('test.noResult'))}</div>`;
+    return;
+  }
+  searchResults.innerHTML = '';
+  playable.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'search-item';
+    div.tabIndex = 0;
+    div.innerHTML = `<img src="${escapeHtml(item.artworkUrl100)}" alt=""><div class="search-meta"><strong>${escapeHtml(item.trackName)}</strong><span>${escapeHtml(item.artistName)}</span></div>`;
+    const go = () => loadTrackUrl(item.previewUrl, `${item.artistName} - ${item.trackName}`, true);
+    div.addEventListener('click', go);
+    div.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    searchResults.appendChild(div);
+  });
 }
 
 function loadTrackUrl(url, title, isPreview) {
@@ -1202,33 +1201,26 @@ function loadTrackUrl(url, title, isPreview) {
 
 playBtn.addEventListener('click', () => {
   if (!audioCtx) initAudio();
-  if (isPlaying) pauseAudio(); else playAudio();
+  // audioEl.paused, play()/pause() çağrıldığı anda güncellenir; art arda tıklamada da doğru karar verir
+  if (audioEl.paused) playAudio(); else pauseAudio();
 });
 
-let playSeq = 0; // hızlı art arda parça seçiminde eski play() sonucu durumu bozmasın
+// Çalma durumu ses öğesinin kendi olaylarından okunur; böylece eski bir play() sonucu durumu bozamaz.
 function playAudio() {
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  const seq = ++playSeq;
-  audioEl.play().then(() => {
-    if (seq !== playSeq) return;
-    isPlaying = true;
-    playBtn.textContent = '❚❚';
-    setStatus('test.playing');
-  }).catch(() => {
-    if (seq !== playSeq) return;
-    setStatus('test.failed');
-  });
+  // AbortError: araya yeni parça ya da duraklatma girdi, hata değil
+  audioEl.play().catch(e => { if (e.name !== 'AbortError') setStatus('test.failed'); });
 }
 
-function pauseAudio() {
-  playSeq++; // bekleyen play() sonucu duraklatmayı geri almasın
-  audioEl.pause();
-  isPlaying = false;
-  playBtn.textContent = '▶';
-  setStatus('test.paused');
-}
+function pauseAudio() { audioEl.pause(); }
 
-audioEl.addEventListener('ended', () => { isPlaying = false; playBtn.textContent = '▶'; setStatus('test.ended'); });
+function setPlayingUi(playing, statusKeyName) {
+  playBtn.textContent = playing ? '❚❚' : '▶';
+  setStatus(statusKeyName);
+}
+audioEl.addEventListener('playing', () => setPlayingUi(true, 'test.playing'));
+audioEl.addEventListener('pause', () => { if (!audioEl.ended) setPlayingUi(false, 'test.paused'); });
+audioEl.addEventListener('ended', () => setPlayingUi(false, 'test.ended'));
 
 const canvas = $('visualizer'), canvasCtx = canvas.getContext('2d');
 function drawVisualizer() {
@@ -1268,7 +1260,7 @@ function captureState() {
   };
   if (activePresetKey === '') st.g = [...currentGains];
   // Kulakla ince ayar: link/profil açıldığında aynı EQ çıksın
-  const c = typeof calibToArr === 'function' ? calibToArr() : null;
+  const c = calibToArr();
   if (c) st.c = c;
   return st;
 }
@@ -1301,9 +1293,7 @@ function restoreState(st, source) {
   // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir).
   // Link: yalnızca bu oturumda görünür, açan kişinin kayıtlı ince ayarı silinmez / ezilmez.
   // Son durum: ince ayar zaten kendi kaydında duruyor, dokunulmaz.
-  if (typeof setCalibFor === 'function' && source !== 'own') {
-    setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source !== 'link');
-  }
+  if (source !== 'own') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source === 'link');
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
@@ -1314,7 +1304,7 @@ function restoreState(st, source) {
   renderSelectedSongs();
 
   // DNA'yı güncelle (EQ'yu da hesaplar)
-  updateDNAFromSelectedQuiet();
+  updateDNAFromSelected({ quiet: true });
 
   // Platform + ayar
   let plat = PLATFORMS[st.p] ? st.p : currentPlatform;
@@ -1339,20 +1329,12 @@ function restoreState(st, source) {
   return true;
 }
 
-// restoreState içinde onStateChanged tetiklemeden DNA hesaplar
-function updateDNAFromSelectedQuiet() {
-  const saved = window.onStateChanged;
-  window.onStateChanged = null;
-  try { updateDNAFromSelected(); } finally { window.onStateChanged = saved; }
-}
-
 // ==========================================
 // 8. Dil değişimi ve başlatma
 // ==========================================
 function renderAll() {
   renderDevices();
   renderEqBands();
-  $('platformPath').textContent = t('plat.path.' + currentPlatform);
   $('recipeHeading').textContent = t('recipe.heading', { p: platformName(currentPlatform) });
   refreshProfileText();
   updateSlidersUI();
@@ -1364,25 +1346,27 @@ function renderAll() {
   updateAbUi();
   const lb = $('langBtn');
   if (lb) lb.textContent = t('lang.switch');
-  if (typeof renderProfiles === 'function') renderProfiles();
-  if (typeof renderCalib === 'function') renderCalib();
+  renderProfiles();
+  renderCalib();
   // Dil değişince diğer modüllerin metinlerini de yenile
-  ['renderBandGuide', 'renderApplyGuide', 'renderShop', 'renderWizard', 'renderProfileScreen'].forEach(fn => {
-    if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
-  });
-  document.querySelectorAll('[data-steps]').forEach(ol => { if (typeof applySteps === 'function') ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
+  renderBandGuide();
+  renderApplyGuide();
+  renderShop();
+  renderWizard();
+  renderProfileScreen();
+  document.querySelectorAll('[data-steps]').forEach(ol => { ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
 }
 
-window.onLangChange = () => { if (typeof syncCarPlatform === 'function') syncCarPlatform(); renderAll(); };
+window.onLangChange = () => { syncCarPlatform(); renderAll(); };
 
 function bindEvents() {
-  if (typeof bindCalib === 'function') bindCalib();
+  bindCalib();
   const lb = $('langBtn');
   if (lb) {
     lb.textContent = t('lang.switch');
     lb.addEventListener('click', () => {
       setLang(getLang() === 'tr' ? 'en' : 'tr');
-      if (typeof trackEvent === 'function') trackEvent('lang-' + getLang());
+      trackEvent('lang-' + getLang());
     });
   }
 
@@ -1397,11 +1381,9 @@ function bindEvents() {
   brandSearchEl.addEventListener('input', renderDevices);
 
   $('exampleBtn').addEventListener('click', fillExampleSongs);
-  $('analyzeBtn').addEventListener('click', updateDNAFromSelected);
   $('clearSongsBtn').addEventListener('click', clearSongs);
 
   $('bypassBtn').addEventListener('click', toggleBypass);
-  $('refreshBtn').addEventListener('click', recalculateEQ);
   $('copyBtn').addEventListener('click', copyRecipe);
 
   document.querySelectorAll('#platformTabs .platform-btn').forEach(b => {

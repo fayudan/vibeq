@@ -28,7 +28,7 @@ function shopLink(query) {
 function renderShop() {
   const box = document.getElementById('shopCard');
   if (!box) return;
-  const cat = (typeof selectedDevice !== 'undefined' && selectedDevice && selectedDevice.cat) || 'headphone';
+  const cat = (selectedDevice && selectedDevice.cat) || 'headphone';
   const list = document.getElementById('shopList');
   list.textContent = '';
   document.getElementById('shopTitle').textContent = t('shop.title.' + cat);
@@ -41,7 +41,7 @@ function renderShop() {
     a.innerHTML = '<b></b><span></span>';
     a.querySelector('b').textContent = t(key);
     a.querySelector('span').textContent = t(key + '.why');
-    a.addEventListener('click', () => { if (typeof trackEvent === 'function') trackEvent('shop-' + cat); });
+    a.addEventListener('click', () => { trackEvent('shop-' + cat); });
     list.appendChild(a);
   });
 }
