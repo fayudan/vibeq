@@ -142,8 +142,9 @@ body[data-screen="listen"] .wiz-nav .btn-primary, body[data-screen="share"] .wiz
   font: 700 1rem var(--font); text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
 }
 .link-row { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.search-line { display: flex; align-items: center; gap: 14px; }
-.search-line .brand-search { flex: 1; margin-bottom: 0; }
+.search-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+/* Telefonda kutu tam genişlik olur, cihaz sayısı alta iner */
+.search-line .brand-search { flex: 1 1 260px; min-width: 0; margin-bottom: 0; }
 
 /* Profil ekranı */
 .persona-kicker { font-size: 1.1rem; font-weight: 700; }
@@ -159,11 +160,12 @@ body[data-screen="listen"] .wiz-nav .btn-primary, body[data-screen="share"] .wiz
 /* Katlanan bölümler */
 .fold { border: 2px solid currentColor; border-radius: 20px; }
 .fold > summary {
-  list-style: none; cursor: pointer; padding: 14px 18px;
+  position: relative; list-style: none; cursor: pointer; padding: 14px 46px 14px 18px;
   font-size: 1.05rem; font-weight: 700; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
 }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after { content: '+'; margin-left: auto; font-weight: 800; }
+/* +/− işareti sağ üstte sabit: başlık iki satıra taşınca alt satıra düşmez */
+.fold > summary::after { content: '+'; position: absolute; top: 14px; right: 18px; font-weight: 800; }
 .fold[open] > summary::after { content: '−'; }
 .fold > :not(summary) { padding: 0 18px 18px; }
 
