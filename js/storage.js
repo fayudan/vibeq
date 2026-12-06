@@ -89,7 +89,6 @@ function profileSubtitle(p) {
 
 function renderProfiles() {
   const box = $('profileList');
-  if (!box) return;
   const list = getProfiles();
   box.innerHTML = '';
   if (!list.length) {

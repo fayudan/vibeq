@@ -3,7 +3,6 @@
 (function ageGate() {
   const KEY = 'vibeeq.age16';
   const dlg = document.getElementById('ageGate');
-  if (!dlg) return;
 
   let confirmed = false;
   try { confirmed = localStorage.getItem(KEY) === '1'; } catch (e) {}
