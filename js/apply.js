@@ -122,7 +122,7 @@ function downloadText(fileName, text) {
 }
 
 async function sendToPhone() {
-  if (typeof trackEvent === 'function') trackEvent('send-to-phone');
+  trackEvent('send-to-phone');
   const url = buildShareUrl();
   if (navigator.share) {
     try { await navigator.share({ url, text: t('apply.sendText') }); return; }

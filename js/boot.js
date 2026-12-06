@@ -6,15 +6,12 @@
   bindShareUi();
   bindImportUi();
 
-  // Öncelik: paylaşım linki > Spotify dönüşü > son kullanılan durum
+  // Öncelik: paylaşım linki > son kullanılan durum
   let start = 'welcome';
   const shared = readShareHash();
   if (shared && restoreState(shared, 'link')) {
     toast(t('link.loaded'));
     start = 'eq';
-  } else if (new URLSearchParams(location.search).has('code') || new URLSearchParams(location.search).has('error')) {
-    handleSpotifyCallback();
-    start = 'music';
   } else {
     const last = lsGet(LS.last, null);
     if (last) restoreState(last, 'own');

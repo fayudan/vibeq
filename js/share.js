@@ -32,7 +32,7 @@ function readShareHash() {
 }
 
 function copyShareLink() {
-  if (typeof trackEvent === 'function') trackEvent('copy-link');
+  trackEvent('copy-link');
   const url = buildShareUrl();
   copyText(url).then(ok => { if (ok) toast(t('act.linkCopied')); });
 }
@@ -220,7 +220,7 @@ async function renderShareCard() {
   ctx.fillStyle = CARD.lilac; ctx.font = `500 26px ${FONT}`;
   // Sağ altta vibeqaudio.com'a giden küçük QR
   const QR = 124;
-  if (typeof drawQr === 'function') drawQr(ctx, 'https://vibeqaudio.com', W - 72 - QR, H - 26 - QR, QR);
+  drawQr(ctx, 'https://vibeqaudio.com', W - 72 - QR, H - 26 - QR, QR);
   const tag = fitText(ctx, t('card.tagline'), W - 72 - QR - 28 - 72 - 300);
   ctx.fillText(tag, W - 72 - QR - 28 - ctx.measureText(tag).width, H - 64);
 
@@ -256,7 +256,7 @@ async function deliverCanvas(canvas, fileName, shareText, url) {
 }
 
 async function shareCard() {
-  if (typeof trackEvent === 'function') trackEvent('card-download');
+  trackEvent('card-download');
   const btn = $('shareCardBtn');
   btn.disabled = true;
   toast(t('act.cardMaking'));

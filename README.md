@@ -9,7 +9,7 @@ Pick your headphones, car, phone, speaker or laptop and add the 5 songs you play
 No install: open `index.html` in a browser (or publish with GitHub Pages). The site walks you through six steps:
 
 1. **Device**: 80+ devices, filter by category or search. Can't find yours? "Define your own device" lets you describe its bass / mids / treble.
-2. **Music**: search songs (iTunes), or **Import** by pasting a list or from ListenBrainz (Last.fm and Spotify optional). Genres build your Music DNA.
+2. **Music**: search songs (iTunes), or **Import** by pasting a list or from ListenBrainz. Genres build your Music DNA.
 3. **Profile**: your genre mix and your sound persona (Party Monster, Bass Hunter, Main Character, Headbanger, Soft Hours, Cinema Brain, Genre Hopper, 3AM Mode, No Filter).
 4. **EQ**: pick a platform (Spotify 6 bands, YouTube Music / Android 5 bands, Apple Music 10 bands on Mac with an iPhone preset suggestion), drag the curve, try presets and copy the values.
 5. **Listen**: search a song and play its 30 s preview; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
@@ -27,7 +27,7 @@ Pick a car and the EQ step switches to that car's own sound menu instead of Spot
 
 ## Privacy
 
-No accounts and no cookies. Profiles and custom devices live only in the browser's `localStorage`. Outgoing requests: the iTunes search (songs and covers), the import service you choose, and anonymous usage counting.
+No accounts and no cookies. Profiles and custom devices live only in the browser's `localStorage`. Outgoing requests: the iTunes search (songs and covers), ListenBrainz if you import from it, and anonymous usage counting.
 
 ### Analytics
 
@@ -47,7 +47,7 @@ js/storage.js       profiles and custom devices (localStorage)
 js/share.js         share link and PNG card
 js/match.js         vibe match (link based, no server)
 js/story.js         9:16 story cards and viewer
-js/import.js        song import (list, ListenBrainz, Last.fm, Spotify)
+js/import.js        song import (pasted list, ListenBrainz)
 js/age.js           16+ check on first visit
 js/config.js        optional API keys
 data/devices.js     device database (add a line to contribute)
@@ -65,12 +65,6 @@ d('id', 'headphone', 'Brand', 'Model', 'Character (TR)', 'Character (EN)', [60Hz
 
 Values are dB corrections: positive means the device is weak in that range, so the EQ boosts it. Base them on measurements where you can.
 
-## Optional: Last.fm and Spotify import
-
-If a key in `js/config.js` is empty, that tab is hidden.
-
-- **Last.fm**: get a free API key at https://www.last.fm/api/account/create and put it in `lastfmApiKey`.
-- **Spotify**: create an app at https://developer.spotify.com/dashboard, add the site address as a Redirect URI (e.g. `https://vibeqaudio.com/`) and put the client ID in `spotifyClientId`. Sign-in uses PKCE in the browser, no secret needed. Spotify limits apps in development mode to a few users; public use needs Spotify's extended quota approval.
 
 ## Measurement-based profiles
 

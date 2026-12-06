@@ -4,45 +4,45 @@
 // (js/eqfit.js › calibCurvePoints). Cevaplar cihaz başına yalnızca bu tarayıcıda saklanır.
 const CALIB_KEY = 'vibeeq.calib';
 const CALIB_ROWS = ['bass', 'mid', 'treble'];
-let calibStore = {};
-try { calibStore = JSON.parse(localStorage.getItem(CALIB_KEY) || '{}') || {}; } catch (e) { calibStore = {}; }
-
-function calibId() { return (typeof selectedDevice !== 'undefined' && selectedDevice && selectedDevice.id) || 'none'; }
-// Paylaşım linkinden gelen ince ayar: yalnızca bellekte durur, açan kişinin kayıtlı ayarına dokunmaz.
-// { id: cihaz kimliği, c: { bass, mid, treble } } ya da null
-let calibLink = null;
-
-function getCalib() {
-  const id = calibId();
-  if (calibLink && calibLink.id === id) return calibLink.c;
-  return calibStore[id] || {};
+function loadCalibStore() {
+  try { return JSON.parse(localStorage.getItem(CALIB_KEY) || '{}') || {}; } catch (e) { return {}; }
 }
+let calibStore = loadCalibStore();
+
+// Paylaşım linkiyle gelen ince ayar, açan kişinin kayıtlı ayarlarının üzerine yazılmaz:
+// kullanıcı ince ayara kendisi dokunana (ya da kendi profilini yükleyene) kadar değişiklikler
+// yalnızca bellekte kalır. Kayda dönerken diskteki gerçek kayıttan devam edilir.
+let calibSaving = true;
+function resumeCalibSaving() {
+  if (calibSaving) return;
+  calibStore = loadCalibStore();
+  calibSaving = true;
+}
+function saveCalibStore() {
+  if (!calibSaving) return;
+  try { localStorage.setItem(CALIB_KEY, JSON.stringify(calibStore)); } catch (e) {}
+}
+
+function calibId() { return (selectedDevice && selectedDevice.id) || 'none'; }
+function getCalib() { return calibStore[calibId()] || {}; }
 
 function setCalib(row, step) {
   const c = Object.assign({}, getCalib());
   // Cevap birikir: "bas az" iki kez = iki adım; −2..+2 arası
   c[row] = clamp((c[row] || 0) + step, -2, 2);
   if (!step) c[row] = 0;
-  // Kullanıcı kendisi ayarladı: artık linkteki değil, kendi kaydı geçerli
-  if (calibLink && calibLink.id === calibId()) calibLink = null;
+  resumeCalibSaving(); // kullanıcı kendisi ayarladı: artık kaydedilir
   calibStore[calibId()] = c;
-  try { localStorage.setItem(CALIB_KEY, JSON.stringify(calibStore)); } catch (e) {}
-  if (typeof trackEvent === 'function') trackEvent('calib-' + row);
+  saveCalibStore();
+  trackEvent('calib-' + row);
   applyEqPreset('auto');
   renderCalib();
-  if (typeof onStateChanged === 'function') onStateChanged();
+  onStateChanged();
 }
 
 function resetCalib() {
-  // Linkten gelen ayar görünüyorsa yalnızca onu sıfırla; kullanıcının kendi kaydı silinmesin
-  if (calibLink && calibLink.id === calibId()) {
-    calibLink = { id: calibLink.id, c: {} };
-    applyEqPreset('auto');
-    renderCalib();
-    return;
-  }
   delete calibStore[calibId()];
-  try { localStorage.setItem(CALIB_KEY, JSON.stringify(calibStore)); } catch (e) {}
+  saveCalibStore();
   applyEqPreset('auto');
   renderCalib();
 }
@@ -85,20 +85,15 @@ function calibToArr(c) {
 }
 
 // Link ya da profilden gelen ince ayarı ilgili cihaz için uygula (değerler doğrulanır).
-// persist === false (paylaşım linki): ayar yalnızca bellekte tutulur, kayıtlı ince ayar korunur.
-function setCalibFor(devId, arr, persist) {
+// fromLink: paylaşım linki; ayar yalnızca bellekte tutulur (bkz. calibSaving).
+function setCalibFor(devId, arr, fromLink) {
   if (!devId) return;
   const c = {};
   if (Array.isArray(arr)) {
     CALIB_ROWS.forEach((r, i) => { const v = clamp(Math.round(Number(arr[i]) || 0), -2, 2); if (v) c[r] = v; });
   }
-  if (persist === false) {
-    calibLink = { id: devId, c };
-    renderCalib();
-    return;
-  }
-  calibLink = null;
+  if (fromLink) calibSaving = false; else resumeCalibSaving();
   if (Object.keys(c).length) calibStore[devId] = c; else delete calibStore[devId];
-  try { localStorage.setItem(CALIB_KEY, JSON.stringify(calibStore)); } catch (e) {}
+  saveCalibStore();
   renderCalib();
 }
