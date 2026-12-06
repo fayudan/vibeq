@@ -26,8 +26,21 @@ function saveCalibStore() {
 function calibId() { return (selectedDevice && selectedDevice.id) || 'none'; }
 function getCalib() { return calibStore[calibId()] || {}; }
 
+// İnce ayar değişince EQ: otomatik profildeyse hedef yeniden hesaplanır (ince ayar hedefin içinde);
+// elle düzenlenmiş eğri ya da hazır ayar varsa yalnızca ince ayarın farkı onun üstüne eklenir.
+function applyCalibToEq(before, after) {
+  if (activePresetKey === 'auto') {
+    recalculateEQ();
+    onStateChanged();
+    return;
+  }
+  const delta = calibDeltaGains(before, after, PLATFORMS[currentPlatform].bands);
+  setManualGains(currentGains.map((g, i) => g + delta[i]));
+}
+
 function setCalib(row, step) {
-  const c = Object.assign({}, getCalib());
+  const before = getCalib();
+  const c = Object.assign({}, before);
   // Cevap birikir: "bas az" iki kez = iki adım; −2..+2 arası
   c[row] = clamp((c[row] || 0) + step, -2, 2);
   if (!step) c[row] = 0;
@@ -35,15 +48,15 @@ function setCalib(row, step) {
   calibStore[calibId()] = c;
   saveCalibStore();
   trackEvent('calib-' + row);
-  applyEqPreset('auto');
+  applyCalibToEq(before, c);
   renderCalib();
-  onStateChanged();
 }
 
 function resetCalib() {
+  const before = getCalib();
   delete calibStore[calibId()];
   saveCalibStore();
-  applyEqPreset('auto');
+  applyCalibToEq(before, {});
   renderCalib();
 }
 

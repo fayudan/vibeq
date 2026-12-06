@@ -419,14 +419,18 @@ function renderSelectedSongs() {
   });
 }
 
+const EXAMPLE_SONGS = [
+  { title: 'Blinding Lights', artist: 'The Weeknd', genreKey: 'pop' },
+  { title: 'FE!N', artist: 'Travis Scott', genreKey: 'hiphop' },
+  { title: 'Instant Crush', artist: 'Daft Punk', genreKey: 'edm' },
+  { title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', genreKey: 'rock' },
+  { title: 'Kuzu Kuzu', artist: 'Tarkan', genreKey: 'pop' }
+];
+
+// Örnekler yalnızca boş yerlere eklenir; kullanıcının seçtiği şarkılar silinmez
 function fillExampleSongs() {
-  selectedSongs = [
-    { id: 1, title: 'Blinding Lights', artist: 'The Weeknd', artwork: '', genreKey: 'pop' },
-    { id: 2, title: 'FE!N', artist: 'Travis Scott', artwork: '', genreKey: 'hiphop' },
-    { id: 3, title: 'Instant Crush', artist: 'Daft Punk', artwork: '', genreKey: 'edm' },
-    { id: 4, title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', artwork: '', genreKey: 'rock' },
-    { id: 5, title: 'Kuzu Kuzu', artist: 'Tarkan', artwork: '', genreKey: 'pop' }
-  ];
+  if (selectedSongs.length >= 5) { toast(t('song.max')); return; }
+  EXAMPLE_SONGS.forEach((x, i) => addSongToDNA({ id: Date.now() + i, artwork: '', ...x }, { batch: true, silent: true }));
   renderSelectedSongs();
   updateDNAFromSelected();
 }
@@ -735,18 +739,24 @@ function renderEqBands() {
   queueVisuals();
 }
 
-// Tek bir bandın kazancını elle değiştirir (kaydırıcı, sürükleme ve klavye ortak yolu)
-function setBandGain(i, val) {
-  if (i < 0 || i >= currentGains.length) return;
-  const v = clamp(round05(Number(val) || 0), -12, 12);
+// Elle değiştirilmiş eğriyi uygular; hazır ayar seçimi kalkar (setBandGain ve ince ayar ortak yolu)
+function setManualGains(gains) {
   markEdited();
   setActivePresetBtn('');
   activePresetKey = '';
-  currentGains[i] = v;
+  currentGains = gains.map(v => clamp(round05(Number(v) || 0), -12, 12));
   refreshProfileText();
   updateSlidersUI();
   syncAudioFilters();
   onStateChanged();
+}
+
+// Tek bir bandın kazancını elle değiştirir (kaydırıcı, sürükleme ve klavye ortak yolu)
+function setBandGain(i, val) {
+  if (i < 0 || i >= currentGains.length) return;
+  const g = currentGains.slice();
+  g[i] = val;
+  setManualGains(g);
 }
 
 // ==========================================

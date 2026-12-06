@@ -151,6 +151,12 @@ function buildTarget(dev, genre5, calib) {
   return { target, shift, raw5: FREQUENCIES.map(f => interpCurve(FIT_GRID.map((x, j) => [x, raw[j]]), f)) };
 }
 
+// İnce ayar değişikliğinin (before → after) kaydırıcı karşılığı; elle düzenlenmiş eğriye eklenir
+function calibDeltaGains(before, after, bands) {
+  const pb = calibCurvePoints(before), pa = calibCurvePoints(after);
+  return fitBandsToTarget(FIT_GRID.map(f => interpCurve(pa, f) - interpCurve(pb, f)), bands);
+}
+
 // 5 noktalı bir eğriyi (hazır ayarlar) hedef ızgaraya çevir
 function target5(g5) {
   const pts = FREQUENCIES.map((f, i) => [f, g5[i] || 0]);
