@@ -202,8 +202,8 @@ function bindCustomDeviceForm() {
 // ==========================================
 // 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
 // ==========================================
-// iTunes araması (JSONP). Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
-function searchItunes(term, limit = 6) {
+// Tek bir iTunes mağazasında arama (JSONP). Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
+function searchItunesStore(term, limit, country) {
   return new Promise((resolve, reject) => {
     const cbName = 'itunes_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
     const script = document.createElement('script');
@@ -236,9 +236,32 @@ function searchItunes(term, limit = 6) {
       reject(new Error('Network error'));
     };
 
-    script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=${limit}&callback=${cbName}`;
+    script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=${limit}&callback=${cbName}`;
     document.body.appendChild(script);
   });
+}
+
+// iTunes araması: ülke verilmezse Apple yalnızca ABD kataloğuna bakar ve yalnızca Türkiye
+// mağazasındaki şarkılar hiç çıkmaz. Bu yüzden Türkiye ve ABD mağazalarında birlikte aranır;
+// sonuçlar sırayla harmanlanır (arayüz dilinin mağazası önce), aynı şarkı bir kez gösterilir.
+// Yalnızca iki mağaza da ulaşılamazsa hata fırlatır.
+const ITUNES_STORES = ['tr', 'us'];
+async function searchItunes(term, limit = 6) {
+  const stores = getLang() === 'tr' ? ITUNES_STORES : ITUNES_STORES.slice().reverse();
+  const settled = await Promise.allSettled(stores.map(c => searchItunesStore(term, limit, c)));
+  const lists = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!lists.length) throw settled[0].reason;
+  const seen = new Set(), out = [];
+  const key = item => `${item.artistName}|${item.trackName}`.toLocaleLowerCase('tr');
+  for (let i = 0; out.length < limit && lists.some(l => i < l.length); i++) {
+    for (const l of lists) {
+      const item = l[i];
+      if (!item || seen.has(key(item)) || out.length >= limit) continue;
+      seen.add(key(item));
+      out.push(item);
+    }
+  }
+  return out;
 }
 
 // iTunes türü (+ sanatçı adı ipuçları) → VibEQ tür anahtarı.
