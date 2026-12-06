@@ -18,6 +18,10 @@ function escapeHtml(str) {
   }[c]));
 }
 
+// Linkten / kayıttan gelen bir adın tablonun kendi öğesi olup olmadığı.
+// obj[key] yetmez: "constructor", "toString" gibi her nesnede bulunan yerleşik adlar da dolu döner.
+function isKey(obj, key) { return typeof key === 'string' && Object.hasOwn(obj, key); }
+
 function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 function round05(v) { return Math.round(v * 2) / 2; }
 function formatDb(val) {
@@ -73,7 +77,7 @@ function applyMeasured() {
 function getAllDevices() { return DEVICES_DB.concat(customDevices); }
 function deviceName(d) { return `${pick(d, 'brand')} ${pick(d, 'model')}`.trim(); }
 function deviceChar(d) { return d.custom ? t('custom.char') : pick(d, 'char'); }
-function genreName(key) { return pick(GENRE_OFFSETS[key] || GENRE_OFFSETS.pop, 'name'); }
+function genreName(key) { return pick(isKey(GENRE_OFFSETS, key) ? GENRE_OFFSETS[key] : GENRE_OFFSETS.pop, 'name'); }
 
 // ==========================================
 // 2. Cihaz Listesi Render & Filtreleme
@@ -173,9 +177,12 @@ function hashStr(s) {
   return h;
 }
 
-function addCustomDevice(dev, select = true) {
+// temp: linkten / son durumdan gelen cihaz yalnızca bu oturumda listede durur, kaydedilmez
+// (açan kişinin kayıtlı cihazları başkasının linkiyle değişmesin). Profil kaydedilince kalıcı olur.
+function addCustomDevice(dev, { select = true, temp = false } = {}) {
   const existing = customDevices.find(x => x.id === dev.id);
-  if (!existing) customDevices.push(dev);
+  if (existing) { if (!temp) existing.temp = false; }
+  else customDevices.push(Object.assign(dev, { temp }));
   saveCustomDevices();
   if (select) selectDevice(existing || dev); else renderDevices();
 }
@@ -192,7 +199,7 @@ function bindCustomDeviceForm() {
       parseFloat($('customBass').value), parseFloat($('customMid').value), parseFloat($('customTreble').value)
     );
     trackEvent('device-' + dev.cat);
-    addCustomDevice(dev, true);
+    addCustomDevice(dev);
     $('customName').value = '';
     $('customDevice').open = false;
     toast(t('custom.added'));
@@ -202,43 +209,20 @@ function bindCustomDeviceForm() {
 // ==========================================
 // 3. Canlı Şarkı Seçici (Autocomplete) & Müzik DNA
 // ==========================================
-// Tek bir iTunes mağazasında arama (JSONP). Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
-function searchItunesStore(term, limit, country) {
-  return new Promise((resolve, reject) => {
-    const cbName = 'itunes_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-    const script = document.createElement('script');
-    let settled = false;
-
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      reject(new Error('Timeout'));
-    }, 6000);
-
-    function cleanup() {
-      clearTimeout(timer);
-      delete window[cbName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-
-    window[cbName] = function (data) {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve((data && data.results) || []);
-    };
-
-    script.onerror = function () {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      reject(new Error('Network error'));
-    };
-
-    script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=${limit}&callback=${cbName}`;
-    document.body.appendChild(script);
-  });
+// Tek bir iTunes mağazasında arama. Sonuç dizisini döndürür; yalnızca ağ hatası / zaman aşımında hata fırlatır.
+// Apple'ın arama servisi CORS'a izin verir; JSONP gerekmez (JSONP, itunes.apple.com'a sayfada kod çalıştırma izni demekti).
+async function searchItunesStore(term, limit, country) {
+  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=song&limit=${limit}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return (data && Array.isArray(data.results)) ? data.results : [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // iTunes araması: ülke verilmezse Apple yalnızca ABD kataloğuna bakar ve yalnızca Türkiye
@@ -1304,7 +1288,7 @@ function isAppleArtwork(u) {
   return typeof u === 'string' && u.length < 500 && /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//i.test(u);
 }
 
-// source: 'link' (paylaşım linki), 'own' (son durum / Spotify dönüşü), boş = kayıtlı profil
+// source: 'link' (paylaşım linki), 'own' (son durum), boş = kayıtlı profil
 function restoreState(st, source) {
   if (!st || typeof st !== 'object') return false;
 
@@ -1313,12 +1297,12 @@ function restoreState(st, source) {
     const dev = DEVICES_DB.find(x => x.id === st.d.i) || customDevices.find(x => x.id === st.d.i);
     if (dev) selectedDevice = dev;
   } else if (st.d && Array.isArray(st.d.o) && st.d.o.length === 5) {
-    const cat = GENERIC_BY_CAT[st.d.k] ? st.d.k : 'headphone';
+    const cat = isKey(GENERIC_BY_CAT, st.d.k) ? st.d.k : 'headphone';
     const offsets = st.d.o.map(v => clamp(round05(Number(v) || 0), -9, 9));
     const name = String(st.d.n || t('custom.defaultName')).slice(0, 40);
     const id = 'custom_' + Math.abs(hashStr(name + cat + offsets.join(','))).toString(36);
     const dev = { id, cat, brand: '', model: name, char: '', charEn: '', offsets, custom: true };
-    addCustomDevice(dev, false);
+    addCustomDevice(dev, { select: false, temp: !!source });
     selectedDevice = customDevices.find(x => x.id === id) || dev;
   }
   applyCarMode();
@@ -1331,7 +1315,7 @@ function restoreState(st, source) {
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
     selectedSongs = st.s.slice(0, 5)
-      .filter(s => s && typeof s.t === 'string' && GENRE_OFFSETS[s.g])
+      .filter(s => s && typeof s.t === 'string' && isKey(GENRE_OFFSETS, s.g))
       .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: isAppleArtwork(s.w) ? s.w : '', genreKey: s.g }));
   }
   renderSelectedSongs();
@@ -1340,7 +1324,7 @@ function restoreState(st, source) {
   updateDNAFromSelected({ quiet: true });
 
   // Platform + ayar
-  let plat = PLATFORMS[st.p] ? st.p : currentPlatform;
+  let plat = isKey(PLATFORMS, st.p) ? st.p : currentPlatform;
   if (isCarMode()) plat = 'car';
   else if (plat === 'car') plat = lastAppPlatform || 'spotify';
   setPlatformUI(plat);
@@ -1352,7 +1336,7 @@ function restoreState(st, source) {
     refreshProfileText();
     updateSlidersUI();
     syncAudioFilters();
-  } else if (st.k && EQ_PRESETS[st.k]) {
+  } else if (isKey(EQ_PRESETS, st.k)) {
     applyEqPreset(st.k);
   } else {
     recalculateEQ();

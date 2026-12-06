@@ -26,7 +26,7 @@ function setNick(v) {
 function cleanProfile(p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.s)) return null;
   const s = p.s.slice(0, 5)
-    .filter(x => x && typeof x.t === 'string' && x.t.trim() && GENRE_OFFSETS[x.g])
+    .filter(x => x && typeof x.t === 'string' && x.t.trim() && isKey(GENRE_OFFSETS, x.g))
     .map(x => ({ t: x.t.slice(0, 120), a: String(x.a || '').slice(0, 120), g: x.g }));
   return { n: String(p.n || '').trim().slice(0, 20), dn: String(p.dn || '').slice(0, 60), s };
 }

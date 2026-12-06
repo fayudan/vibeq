@@ -1,0 +1,5 @@
+# Python derleme çıktıları (tools/ betikleri)
+__pycache__/
+*.pyc
+# macOS
+.DS_Store
