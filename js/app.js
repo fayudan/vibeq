@@ -74,6 +74,8 @@ function applyMeasured() {
 }
 
 function getAllDevices() { return DEVICES_DB.concat(customDevices); }
+// Dar ekranda 10 bant sığsın diye birimsiz kısa etiket: 125, 1k, 16k
+function shortFreq(f) { return f < 1000 ? String(f) : (f / 1000) + 'k'; }
 function deviceName(d) { return `${pick(d, 'brand')} ${pick(d, 'model')}`.trim(); }
 function deviceChar(d) { return d.custom ? t('custom.char') : pick(d, 'char'); }
 function genreName(key) { return pick(isKey(GENRE_OFFSETS, key) ? GENRE_OFFSETS[key] : GENRE_OFFSETS.pop, 'name'); }
@@ -775,7 +777,7 @@ function renderEqBands() {
     div.innerHTML = `
       <div class="eq-db" id="db${i}">0 dB</div>
       <div class="slider-box"><input type="range" id="slider${i}" min="-12" max="12" step="0.5" value="0" aria-label="${escapeHtml(b.label + ' ' + desc)}"></div>
-      <button type="button" class="eq-freq" data-band="${i}" aria-label="${escapeHtml(t('bands.what', { b: b.label }))}"><strong>${b.label}</strong><span>${escapeHtml(desc)}</span></button>
+      <button type="button" class="eq-freq" data-band="${i}" aria-label="${escapeHtml(t('bands.what', { b: b.label }))}"><strong><span class="lbl-full">${b.label}</span><span class="lbl-short" aria-hidden="true">${shortFreq(b.freq)}</span></strong><span>${escapeHtml(desc)}</span></button>
     `;
     grid.appendChild(div);
 
@@ -870,7 +872,7 @@ function renderEqCurve() {
   svg.innerHTML = `<g class="eq-gridlines">${lines}</g>`
     + `<text class="eq-axis" x="4" y="${top - 10}">+12</text>`
     + `<text class="eq-axis" x="4" y="${bottom + 20}">−12</text>`
-    + `<path class="eq-glow" d="${d}"/><path class="eq-line" d="${d}"/>${dots}`;
+    + `<path class="eq-line" d="${d}"/>${dots}`;
 }
 
 function curveBandAt(e) {
@@ -914,7 +916,9 @@ function shareHost() {
 
 // Sağdaki canlı kart: mevcut durumun küçük bir kopyası
 function renderLiveCard() {
-  $('lcDevice').textContent = deviceName(selectedDevice);
+  // Marka küçük üst satırda, model başlıkta: uzun adlar başlığı kötü kırmasın
+  $('lcBrand').textContent = pick(selectedDevice, 'brand');
+  $('lcDevice').textContent = pick(selectedDevice, 'model');
   $('lcDna').textContent = dnaLabel();
   const genres = dnaState ? dnaState.genres : [];
   $('lcBars').innerHTML = genres.map(g =>
@@ -1295,9 +1299,7 @@ function drawVisualizer() {
   if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; }
   canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
   const barW = (canvas.width / len) * 1.8;
-  const grad = canvasCtx.createLinearGradient(0, canvas.height, 0, 0);
-  grad.addColorStop(0, '#FF5CA8'); grad.addColorStop(0.6, '#FF7A1A'); grad.addColorStop(1, '#E8FF5A');
-  canvasCtx.fillStyle = grad;
+  canvasCtx.fillStyle = '#E8FF5A';
   let x = 0;
   for (let i = 0; i < len; i++) {
     const h = (data[i] / 255) * canvas.height;

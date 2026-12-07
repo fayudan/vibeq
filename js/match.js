@@ -7,7 +7,7 @@
 const MATCH_NICK_KEY = 'vibeeq.nick';
 const MATCH_REF_LABELS = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'];
 const MATCH_CURVE_RANGE = 6;
-const MATCH_COLORS = { a: '#FF5CA8', b: '#B8F2FF' };
+const MATCH_COLORS = { a: CARD.cut, b: CARD.seriesB }; // share.js'teki kart paleti
 
 let matchMode = null; // null | 'invite' | 'result'
 let matchA = null;    // { n, dn, s: [{ t, a, g }] }
@@ -275,83 +275,64 @@ async function shareMatchCard() {
 
 // ---------- Sonuç kartı (1080×1350 PNG) ----------
 async function renderMatchCard(a, b, nameA, nameB, r) {
-  const FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
-  try {
-    await Promise.all([document.fonts.load(`800 200px ${FONT}`), document.fonts.load(`500 28px ${FONT}`)]);
-  } catch (e) {}
+  await loadCardFonts();
 
-  const W = 1080, H = 1350;
+  const W = 1080, H = 1350, M = 72;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = CARD.violet; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CARD.bg; ctx.fillRect(0, 0, W, H);
+  drawBrand(ctx, M, 64, 48);
 
-  drawLogo(ctx, 72, 66, 52);
-  ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
-  ctx.fillText('vibeq', 140, 112);
+  // Skor: ekranın tek vurgusu
+  ctx.fillStyle = CARD.muted; ctx.font = `400 26px ${CARD_MONO}`;
+  ctx.fillText(t('match.kickerResult'), M, 236);
+  ctx.fillStyle = CARD.accent; ctx.font = `500 200px ${CARD_MONO}`;
+  ctx.fillText(fmtPct(r.pct), M - 8, 430);
+  ctx.fillStyle = CARD.text; ctx.font = `500 64px ${CARD_FONT}`;
+  ctx.fillText(fitText(ctx, t('match.tier.' + matchTier(r.pct)), W - M * 2), M, 520);
+  ctx.fillStyle = CARD.text2; ctx.font = `400 32px ${CARD_FONT}`;
+  ctx.fillText(fitText(ctx, `${nameA} × ${nameB}`, W - M * 2), M, 576);
 
-  // Skor
-  ctx.fillStyle = CARD.lilac; ctx.font = `600 32px ${FONT}`;
-  ctx.fillText(t('match.kickerResult'), 72, 220);
-  ctx.fillStyle = CARD.lemon; ctx.font = `800 230px ${FONT}`;
-  ctx.fillText(fmtPct(r.pct), 64, 430);
-  ctx.fillStyle = '#fff'; ctx.font = `800 70px ${FONT}`;
-  ctx.fillText(fitText(ctx, t('match.tier.' + matchTier(r.pct)), W - 144), 72, 520);
-  ctx.fillStyle = CARD.lilac; ctx.font = `500 34px ${FONT}`;
-  ctx.fillText(fitText(ctx, `${nameA} × ${nameB}`, W - 144), 72, 576);
-
-  // Eğik mürekkep kart
-  const CX = 96, CY = 640, CW = W - 192, CH = 560, R = 44, P = 48;
-  ctx.save();
-  ctx.translate(CX + CW / 2, CY + CH / 2);
-  ctx.rotate(-2 * Math.PI / 180);
-  ctx.translate(-CW / 2, -CH / 2);
-  ctx.fillStyle = CARD.pink; roundRect(ctx, 16, 16, CW, CH, R); ctx.fill();
-  ctx.fillStyle = CARD.ink; roundRect(ctx, 0, 0, CW, CH, R); ctx.fill();
-  const IW = CW - P * 2;
+  // Kart: düz yüzey
+  const CX = M, CY = 640, CW = W - M * 2, CH = 560, P = 48;
+  drawPanel(ctx, CX, CY, CW, CH, 40);
+  const L = CX + P, IW = CW - P * 2;
 
   // İki kişinin DNA çubukları
   [[nameA, r.A, 'a'], [nameB, r.B, 'b']].forEach(([name, st, side], row) => {
-    const y = P + 34 + row * 92;
-    ctx.fillStyle = MATCH_COLORS[side];
-    ctx.beginPath(); ctx.arc(P + 9, y - 10, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `700 30px ${FONT}`;
-    ctx.fillText(fitText(ctx, name, IW - 40), P + 30, y);
-    const by = y + 18, bh = 20;
-    ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(ctx, P, by, IW, bh, 10); ctx.fill();
-    ctx.save(); roundRect(ctx, P, by, IW, bh, 10); ctx.clip();
-    let bx = P;
-    st.genres.forEach(g => { ctx.fillStyle = GENRE_OFFSETS[g.key].color; ctx.fillRect(bx, by, IW * g.r, bh); bx += IW * g.r; });
-    ctx.restore();
+    const y = CY + P + 32 + row * 96;
+    ctx.fillStyle = MATCH_COLORS[side]; roundRect(ctx, L, y - 14, 28, 6, 3); ctx.fill();
+    ctx.fillStyle = CARD.text; ctx.font = `500 30px ${CARD_FONT}`;
+    ctx.fillText(fitText(ctx, name, IW - 44), L + 44, y);
+    drawGenreBars(ctx, st.genres, L, y + 20, IW, 14, g => g.r);
   });
 
   // Üst üste iki tat eğrisi
-  const top = P + 230, bottom = P + 360;
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2; ctx.setLineDash([6, 10]);
-  ctx.beginPath(); ctx.moveTo(P, (top + bottom) / 2); ctx.lineTo(P + IW, (top + bottom) / 2); ctx.stroke();
+  const zoneTop = CY + P + 216, top = zoneTop + 40, bottom = zoneTop + 168;
+  drawHairline(ctx, L, zoneTop, IW);
+  ctx.strokeStyle = CARD.line2; ctx.lineWidth = 2; ctx.setLineDash([3, 10]);
+  ctx.beginPath(); ctx.moveTo(L, (top + bottom) / 2); ctx.lineTo(L + IW, (top + bottom) / 2); ctx.stroke();
   ctx.setLineDash([]);
   [[r.A, 'a'], [r.B, 'b']].forEach(([st, side]) => {
-    const pts = curvePoints(st.curve, P, IW, top, bottom, MATCH_CURVE_RANGE);
-    ctx.save();
-    ctx.shadowColor = MATCH_COLORS[side]; ctx.shadowBlur = 16;
-    ctx.strokeStyle = MATCH_COLORS[side]; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(curveLineD(pts, P, P + IW)));
-    ctx.restore();
+    drawEqLine(ctx, curvePoints(st.curve, L, IW, top, bottom, MATCH_CURVE_RANGE), L, L + IW, MATCH_COLORS[side], 5, 0);
   });
+  drawHairline(ctx, L, bottom + 40, IW);
 
-  // Ortak sanatçılar + kırılım
-  ctx.fillStyle = CARD.lemon; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText(t('match.shared'), P, CH - P - 52);
-  ctx.fillStyle = '#fff'; ctx.font = `500 28px ${FONT}`;
-  ctx.fillText(fitText(ctx, r.shared.length ? r.shared.join(', ') : t('match.noShared'), IW), P, CH - P - 14);
-  ctx.restore();
+  // Ortak sanatçılar
+  ctx.fillStyle = CARD.muted; ctx.font = `400 22px ${CARD_MONO}`;
+  ctx.fillText(t('match.shared'), L, CY + CH - P - 52);
+  ctx.fillStyle = CARD.text; ctx.font = `400 28px ${CARD_FONT}`;
+  ctx.fillText(fitText(ctx, r.shared.length ? r.shared.join(', ') : t('match.noShared'), IW), L, CY + CH - P - 12);
 
-  ctx.fillStyle = '#fff'; ctx.font = `700 26px ${FONT}`;
-  ctx.fillText(shareHost(), 72, H - 64);
-  ctx.fillStyle = CARD.lilac; ctx.font = `500 26px ${FONT}`;
+  // Alt bilgi
+  ctx.fillStyle = CARD.text2; ctx.font = `400 24px ${CARD_MONO}`;
+  ctx.fillText(shareHost(), M, H - 72);
+  ctx.fillStyle = CARD.muted; ctx.font = `400 22px ${CARD_MONO}`;
   const bd = t('match.breakdown', { d: fmtPct(r.dna), c: fmtPct(r.curve), s: fmtPct(r.common) });
-  ctx.fillText(bd, W - 72 - ctx.measureText(bd).width, H - 64);
+  const bdFit = fitText(ctx, bd, W - M * 2 - 360);
+  ctx.fillText(bdFit, W - M - ctx.measureText(bdFit).width, H - 72);
   return c;
 }
 

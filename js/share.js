@@ -74,155 +74,189 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Kart renkleri (css/style.css ile aynı palet)
+// Kart renkleri (css/style.css ile aynı gece stüdyosu paleti).
+// Zemin ve yüzeyler sakin; renk yalnızca eğride, DNA çubuklarında ve tek vurguda.
 const CARD = {
-  violet: '#5B2BFF', pink: '#FF5CA8', tangerine: '#FF7A1A', ice: '#B8F2FF',
-  ink: '#14072E', lemon: '#E8FF5A', lilac: '#D9CFFF', mute: '#B8A8F0'
+  deep: '#07080d', bg: '#0b0d14', card: '#11141c', raised: '#1a1e28',
+  line: 'rgba(238,240,245,0.08)', line2: 'rgba(238,240,245,0.16)',
+  text: '#eef0f5', text2: '#a3a9b8', muted: '#7a8296',
+  accent: '#E8FF5A', onAccent: '#0b0d14', cut: '#FF5CA8', seriesB: '#B8F2FF'
 };
+const CARD_FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
+const CARD_MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
 
-function drawLogo(ctx, x, y, s) {
-  // 4 çubuklu VibEQ logosu (favicon.svg ile aynı oranlar), (x, y) sol üst
-  const k = s / 30;
-  [[2, 12, 5, 14, CARD.lemon], [10, 4, 5, 22, CARD.pink], [18, 9, 5, 17, CARD.tangerine], [26, 15, 3, 11, CARD.ice]]
-    .forEach(([bx, by, bw, bh, col]) => {
-      ctx.fillStyle = col;
-      roundRect(ctx, x + bx * k, y + by * k, bw * k, bh * k, (bw * k) / 2);
-      ctx.fill();
-    });
-}
-
-async function renderShareCard() {
-  const FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
+async function loadCardFonts() {
   try {
     await Promise.all([
-      document.fonts.load(`800 64px ${FONT}`),
-      document.fonts.load(`600 28px ${FONT}`),
-      document.fonts.load(`400 24px ${FONT}`)
+      document.fonts.load(`500 64px ${CARD_FONT}`),
+      document.fonts.load(`400 28px ${CARD_FONT}`),
+      document.fonts.load(`400 24px ${CARD_MONO}`),
+      document.fonts.load(`500 24px ${CARD_MONO}`)
     ]);
   } catch (e) {}
+}
 
-  const W = 1080, H = 1350;
+function drawLogo(ctx, x, y, s) {
+  // 4 çubuklu VibEQ logosu (favicon.svg ile aynı oranlar), tek renk; (x, y) sol üst
+  const k = s / 30;
+  ctx.fillStyle = CARD.accent;
+  [[2, 12, 5, 14], [10, 4, 5, 22], [18, 9, 5, 17], [26, 15, 3, 11]].forEach(([bx, by, bw, bh]) => {
+    roundRect(ctx, x + bx * k, y + by * k, bw * k, bh * k, 1.5 * k);
+    ctx.fill();
+  });
+}
+
+// Logo + kelime marka, sol üstte
+function drawBrand(ctx, x, y, s) {
+  drawLogo(ctx, x, y, s);
+  ctx.fillStyle = CARD.text; ctx.font = `600 ${Math.round(s * 0.8)}px ${CARD_FONT}`;
+  ctx.fillText('vibeq', x + s * 1.2, y + s * 0.8);
+}
+
+// Kart yüzeyi: bir kademe açık zemin + ince kenar, gölgesiz ve düz
+function drawPanel(ctx, x, y, w, h, r, fill = CARD.card) {
+  ctx.fillStyle = fill; roundRect(ctx, x, y, w, h, r); ctx.fill();
+  ctx.strokeStyle = CARD.line2; ctx.lineWidth = 2; roundRect(ctx, x + 1, y + 1, w - 2, h - 2, r - 1); ctx.stroke();
+}
+
+// Yatay ince çizgi
+function drawHairline(ctx, x, y, w) {
+  ctx.fillStyle = CARD.line2; ctx.fillRect(x, Math.round(y), w, 2);
+}
+
+// Tür çubukları: aralarında küçük boşluk, her tür kendi renginde
+function drawGenreBars(ctx, genres, x, y, w, h, frac) {
+  ctx.fillStyle = CARD.raised; roundRect(ctx, x, y, w, h, Math.min(8, h / 2)); ctx.fill();
+  const gap = 4, n = genres.length;
+  if (!n) return;
+  ctx.save(); roundRect(ctx, x, y, w, h, Math.min(8, h / 2)); ctx.clip();
+  const usable = w - gap * (n - 1);
+  let bx = x;
+  genres.forEach(g => {
+    const bw = usable * frac(g);
+    ctx.fillStyle = GENRE_OFFSETS[g.key].color;
+    ctx.fillRect(bx, y, bw, h);
+    bx += bw + gap;
+  });
+  ctx.restore();
+}
+
+// EQ eğrisi: düz vurgu çizgisi, koyu dolgulu noktalar; parıltı yok
+function drawEqLine(ctx, pts, x0, x1, color, width, dotR) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke(new Path2D(curveLineD(pts, x0, x1)));
+  if (!dotR) return;
+  pts.forEach(p => {
+    ctx.fillStyle = CARD.card; ctx.beginPath(); ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, width * 0.6); ctx.stroke();
+  });
+}
+
+function dbColor(g) { return g > 0 ? CARD.accent : g < 0 ? CARD.cut : CARD.muted; }
+function fmtDb(g) { return (g > 0 ? '+' : '') + g; }
+
+async function renderShareCard() {
+  await loadCardFonts();
+
+  const W = 1080, H = 1350, M = 72;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   ctx.textBaseline = 'alphabetic';
 
-  // Zemin: voltaj moru
-  ctx.fillStyle = CARD.violet; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CARD.bg; ctx.fillRect(0, 0, W, H);
+  drawBrand(ctx, M, 64, 48);
 
-  // Üst: logo
-  drawLogo(ctx, 72, 66, 52);
-  ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`;
-  ctx.fillText('vibeq', 140, 112);
+  // Kart: düz, gölgesiz yüzey
+  const CX = M, CY = 160, CW = W - M * 2, CH = 1000, P = 56;
+  drawPanel(ctx, CX, CY, CW, CH, 40);
+  const L = CX + P, IW = CW - P * 2;
+  let y = CY + P + 24;
 
-  // Eğik mürekkep kart + pembe gölge
-  const CX = 96, CY = 176, CW = W - 192, CH = 1000, R = 48, P = 56;
-  ctx.save();
-  ctx.translate(CX + CW / 2, CY + CH / 2);
-  ctx.rotate(-2.5 * Math.PI / 180);
-  ctx.translate(-CW / 2, -CH / 2);
-  ctx.fillStyle = CARD.pink; roundRect(ctx, 18, 18, CW, CH, R); ctx.fill();
-  ctx.fillStyle = CARD.ink; roundRect(ctx, 0, 0, CW, CH, R); ctx.fill();
-
-  const IW = CW - P * 2;
-  let y = P + 58;
-
-  // Cihaz
-  ctx.fillStyle = '#fff'; ctx.font = `800 64px ${FONT}`;
-  wrapLines(ctx, deviceName(selectedDevice), IW, 2).forEach((l, i) => {
+  // Marka (mono, sakin) + model (başlık)
+  const brand = pick(selectedDevice, 'brand');
+  if (brand) {
+    ctx.fillStyle = CARD.muted; ctx.font = `400 24px ${CARD_MONO}`;
+    ctx.fillText(fitText(ctx, brand, IW), L, y);
+    y += 64;
+  } else {
+    y += 32;
+  }
+  ctx.fillStyle = CARD.text; ctx.font = `500 60px ${CARD_FONT}`;
+  wrapLines(ctx, pick(selectedDevice, 'model'), IW, 2).forEach((l, i) => {
     if (i) y += 68;
-    ctx.fillText(l, P, y);
+    ctx.fillText(l, L, y);
   });
 
-  // DNA
-  y += 50;
-  ctx.fillStyle = CARD.lilac; ctx.font = `500 30px ${FONT}`;
-  ctx.fillText(fitText(ctx, dnaLabel(), IW), P, y);
-
-  const barY = y + 24, barH = 22;
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(ctx, P, barY, IW, barH, 11); ctx.fill();
-  if (dnaState && dnaState.genres.length) {
-    ctx.save();
-    roundRect(ctx, P, barY, IW, barH, 11); ctx.clip();
-    let bx = P;
-    dnaState.genres.forEach(g => {
-      const w = IW * g.pct / 100;
-      ctx.fillStyle = GENRE_OFFSETS[g.key].color;
-      ctx.fillRect(bx, barY, w, barH);
-      bx += w;
-    });
-    ctx.restore();
-    let tx = P; const ty = barY + barH + 38;
-    ctx.font = `600 22px ${FONT}`;
-    dnaState.genres.forEach(g => {
+  // Müzik DNA
+  y += 48;
+  ctx.fillStyle = CARD.text2; ctx.font = `400 28px ${CARD_FONT}`;
+  ctx.fillText(fitText(ctx, dnaLabel(), IW), L, y);
+  const genres = dnaState ? dnaState.genres : [];
+  const barY = y + 24, barH = 16;
+  drawGenreBars(ctx, genres, L, barY, IW, barH, g => g.pct / 100);
+  y = barY + barH;
+  if (genres.length) {
+    // Etiketler sığmazsa ikinci satıra iner (en fazla iki satır)
+    let tx = L, ty = y + 40, line = 0;
+    ctx.font = `400 21px ${CARD_MONO}`;
+    genres.forEach(g => {
       const label = `${genreName(g.key)} ${g.pct}%`;
-      if (tx + ctx.measureText(label).width > P + IW) return;
-      ctx.fillStyle = GENRE_OFFSETS[g.key].color;
-      ctx.fillText(label, tx, ty);
-      tx += ctx.measureText(label).width + 30;
+      const w = 22 + ctx.measureText(label).width;
+      if (tx + w > L + IW && tx > L) { if (line === 1) return; line = 1; tx = L; ty += 36; }
+      ctx.fillStyle = GENRE_OFFSETS[g.key].color; roundRect(ctx, tx, ty - 13, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = CARD.text2; ctx.fillText(label, tx + 22, ty);
+      tx += w + 28;
     });
-    y = ty + 18;
-  } else {
-    y = barY + barH + 18;
+    y = ty;
   }
 
-  // Neon EQ eğrisi (sayfadaki eğriyle aynı yerleşim: eşit aralıklı bantlar)
-  const chartTop = y + 28, chartH = 270, labelH = 36;
-  const top = chartTop + 34, bottom = chartTop + chartH - labelH - 18;
-  const pts = curvePoints(currentGains, P, IW, top, bottom);
+  // EQ eğrisi: üstte ve altta ince çizgi arasında, mono dB okumaları
+  const chartTop = y + 32, chartH = 300, labelH = 40;
+  drawHairline(ctx, L, chartTop, IW);
+  const top = chartTop + 64, bottom = chartTop + chartH - labelH - 40;
+  const pts = curvePoints(currentGains, L, IW, top, bottom);
   const midY = (top + bottom) / 2;
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 2; ctx.setLineDash([6, 10]);
-  ctx.beginPath(); ctx.moveTo(P, midY); ctx.lineTo(P + IW, midY); ctx.stroke();
+  ctx.strokeStyle = CARD.line2; ctx.lineWidth = 2; ctx.setLineDash([3, 10]);
+  ctx.beginPath(); ctx.moveTo(L, midY); ctx.lineTo(L + IW, midY); ctx.stroke();
   ctx.setLineDash([]);
-
-  const curve = new Path2D(curveLineD(pts, P, P + IW));
-  ctx.save();
-  ctx.shadowColor = CARD.lemon; ctx.shadowBlur = 22;
-  ctx.strokeStyle = CARD.lemon; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.stroke(curve);
-  ctx.restore();
 
   const bands = PLATFORMS[currentPlatform].bands;
   const small = bands.length > 6;
+  drawEqLine(ctx, pts, L, L + IW, CARD.accent, 5, small ? 7 : 9);
   ctx.textAlign = 'center';
   pts.forEach((p, i) => {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, small ? 7 : 9, 0, Math.PI * 2); ctx.fill();
     const g = currentGains[i] || 0;
-    ctx.font = `700 ${small ? 19 : 24}px ${FONT}`;
-    ctx.fillText((g > 0 ? '+' : '') + g, p.x, p.y + (g >= 0 ? -20 : 38));
-    ctx.fillStyle = CARD.mute; ctx.font = `500 ${small ? 17 : 20}px ${FONT}`;
-    ctx.fillText(bands[i].label, p.x, chartTop + chartH - 6);
+    ctx.fillStyle = dbColor(g); ctx.font = `500 ${small ? 18 : 22}px ${CARD_MONO}`;
+    ctx.fillText(fmtDb(g), p.x, p.y + (g >= 0 ? -24 : 42));
+    ctx.fillStyle = CARD.muted; ctx.font = `400 ${small ? 16 : 19}px ${CARD_MONO}`;
+    ctx.fillText(small ? shortFreq(bands[i].freq) : bands[i].label, p.x, chartTop + chartH - 16);
   });
   ctx.textAlign = 'left';
+  drawHairline(ctx, L, chartTop + chartH, IW);
 
-  // Platform
-  y = chartTop + chartH + 48;
-  ctx.fillStyle = CARD.lemon; ctx.font = `700 24px ${FONT}`;
-  ctx.fillText(platformName(currentPlatform), P, y);
-
-  // Şarkılar
-  const songs = selectedSongs.slice(0, 5);
-  songs.forEach((s, i) => {
-    y += 46;
-    if (y > CH - P + 10) return;
-    ctx.fillStyle = CARD.pink; ctx.font = `800 26px ${FONT}`;
-    ctx.fillText(String(i + 1), P, y);
-    ctx.fillStyle = '#fff'; ctx.font = `500 28px ${FONT}`;
+  // Platform + şarkılar
+  y = chartTop + chartH + 52;
+  ctx.fillStyle = CARD.muted; ctx.font = `400 22px ${CARD_MONO}`;
+  ctx.fillText(platformName(currentPlatform), L, y);
+  selectedSongs.slice(0, 5).forEach((s, i) => {
+    y += 48;
+    if (y > CY + CH - P + 10) return;
+    ctx.fillStyle = CARD.muted; ctx.font = `400 22px ${CARD_MONO}`;
+    ctx.fillText(String(i + 1), L, y);
+    ctx.fillStyle = CARD.text; ctx.font = `400 28px ${CARD_FONT}`;
     const label = s.artist ? `${s.title}, ${s.artist}` : s.title;
-    ctx.fillText(fitText(ctx, label, IW - 48), P + 44, y);
+    ctx.fillText(fitText(ctx, label, IW - 44), L + 40, y);
   });
-  ctx.restore();
 
-  // Alt bilgi (mor zemin üzerinde)
-  ctx.fillStyle = '#fff'; ctx.font = `700 26px ${FONT}`;
-  ctx.fillText(shareHost(), 72, H - 64);
-  ctx.fillStyle = CARD.lilac; ctx.font = `500 26px ${FONT}`;
-  // Sağ altta vibeqaudio.com'a giden küçük QR
-  const QR = 124;
-  drawQr(ctx, 'https://vibeqaudio.com', W - 72 - QR, H - 26 - QR, QR);
-  const tag = fitText(ctx, t('card.tagline'), W - 72 - QR - 28 - 72 - 300);
-  ctx.fillText(tag, W - 72 - QR - 28 - ctx.measureText(tag).width, H - 64);
+  // Alt bilgi: adres, slogan, QR
+  const QR = 112, fy = H - 72;
+  ctx.fillStyle = CARD.text2; ctx.font = `400 24px ${CARD_MONO}`;
+  ctx.fillText(shareHost(), M, fy);
+  drawQr(ctx, 'https://vibeqaudio.com', W - M - QR, H - 40 - QR, QR);
+  ctx.fillStyle = CARD.muted; ctx.font = `400 24px ${CARD_FONT}`;
+  const tag = fitText(ctx, t('card.tagline'), W - M - QR - 32 - M - 320);
+  ctx.fillText(tag, W - M - QR - 32 - ctx.measureText(tag).width, fy);
 
   return c;
 }

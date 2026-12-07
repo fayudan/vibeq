@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>VibEQ — Music DNA & Device-Aware Equalizer</title>
   <meta name="description" content="Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.">
-  <meta name="theme-color" content="#5B2BFF">
+  <meta name="theme-color" content="#0b0d14">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VibEQ — Music DNA & Device-Aware Equalizer">
   <meta property="og:description" content="Your device + your 5 favorite songs = your sound. Free, no account.">
@@ -84,14 +84,14 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-screen="welcome">
 
   <header class="wiz-top">
     <button class="logo" id="wizHome" type="button" aria-label="VibEQ home">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="2.5" fill="#E8FF5A"/><rect x="10" y="4" width="5" height="22" rx="2.5" fill="#FF5CA8"/><rect x="18" y="9" width="5" height="17" rx="2.5" fill="#FF7A1A"/><rect x="26" y="15" width="3" height="11" rx="1.5" fill="#B8F2FF"/></svg>
+      <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="1.5"/><rect x="10" y="4" width="5" height="22" rx="1.5"/><rect x="18" y="9" width="5" height="17" rx="1.5"/><rect x="26" y="15" width="3" height="11" rx="1.5"/></svg>
       <span class="badge">vibeq</span>
     </button>
     <nav class="wiz-steps" id="wizSteps" data-i18n-aria="nav.label" aria-label="Steps">
@@ -303,7 +303,7 @@
         </div>
         <div class="eq-stage">
           <div class="eq-stage-top">
-            <button class="btn-toggle" id="bypassBtn" type="button">EQ: ON</button>
+            <button class="btn-toggle" id="bypassBtn" type="button">EQ on</button>
           </div>
           <svg class="eq-curve" id="eqCurve" aria-hidden="true"></svg>
           <div class="eq-grid" id="eqGrid"></div>
@@ -481,6 +481,7 @@
     <aside class="live-card-rail" data-i18n-aria="card.label" aria-label="Live share card">
       <div class="live-card-sticky">
         <div class="live-card" id="liveCard">
+          <div class="lc-brand" id="lcBrand"></div>
           <div class="lc-device" id="lcDevice"></div>
           <div class="lc-dna" id="lcDna"></div>
           <div class="lc-bars" id="lcBars"></div>

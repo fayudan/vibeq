@@ -3,9 +3,7 @@
 // (eşleşme linkinden gelindiyse) eşleşme ve kapanış.
 
 const STORY_W = 1080, STORY_H = 1920, STORY_P = 72;
-const STORY_FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
-// DNA kartında çubuk renkleri pembe zemin üzerinde okunacak sırayla
-const STORY_DNA_COLORS = ['#14072E', '#5B2BFF', '#FFFFFF', '#E8FF5A', '#FF7A1A', '#B8F2FF'];
+const STORY_FONT = CARD_FONT, STORY_MONO = CARD_MONO; // share.js'teki kart paleti ve fontları
 
 let storySlides = [];   // [{ key, alt, render }]
 let storyCanvases = []; // önbellek (izleyici her açılışta sıfırlanır)
@@ -48,31 +46,29 @@ function storyCurveLine() {
 function shortGenre(key) { return genreName(key).split(' / ')[0].split('/')[0].trim(); }
 
 // ---------- Çizim yardımcıları ----------
-function storyCanvas(bg) {
+// Tüm kartlar aynı koyu zeminde; renk yalnızca içerikte (eğri, DNA çubukları, tek vurgu).
+function storyCanvas() {
   const c = document.createElement('canvas');
   c.width = STORY_W; c.height = STORY_H;
   const ctx = c.getContext('2d');
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, STORY_W, STORY_H);
-  ctx.storyBg = bg;
+  ctx.fillStyle = CARD.bg; ctx.fillRect(0, 0, STORY_W, STORY_H);
   return [c, ctx];
 }
 
-function storyBrand(ctx, color) {
-  // Logo çubukları; zeminle aynı renkteki çubuk kaybolmasın diye ink ile çizilir
-  const k = 66 / 30;
-  [[2, 12, 5, 14, CARD.lemon], [10, 4, 5, 22, CARD.pink], [18, 9, 5, 17, CARD.tangerine], [26, 15, 3, 11, CARD.ice]]
-    .forEach(([bx, by, bw, bh, col]) => {
-      ctx.fillStyle = col === ctx.storyBg ? CARD.ink : col;
-      roundRect(ctx, STORY_P + bx * k, 96 + by * k, bw * k, bh * k, (bw * k) / 2);
-      ctx.fill();
-    });
-  ctx.fillStyle = color; ctx.font = `800 54px ${STORY_FONT}`;
-  ctx.fillText('vibeq', STORY_P + 84, 150);
+function storyBrand(ctx) {
+  drawLogo(ctx, STORY_P, 96, 60);
+  ctx.fillStyle = CARD.text; ctx.font = `600 48px ${STORY_FONT}`;
+  ctx.fillText('vibeq', STORY_P + 76, 144);
 }
 
-function storyText(ctx, text, x, y, size, weight, color, maxW) {
-  ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${STORY_FONT}`;
+// Üstteki küçük mono başlık
+function storyKicker(ctx, text) {
+  storyText(ctx, text, STORY_P, 330, 40, 400, CARD.muted, IW, STORY_MONO);
+}
+
+function storyText(ctx, text, x, y, size, weight, color, maxW, family = STORY_FONT) {
+  ctx.fillStyle = color; ctx.font = `${weight} ${size}px ${family}`;
   ctx.fillText(maxW ? fitText(ctx, text, maxW) : text, x, y);
 }
 
@@ -89,12 +85,13 @@ function storyLines(ctx, text, size, weight, maxW, maxLines) {
   return wrapLines(ctx, text, maxW, maxLines);
 }
 
-function storyPill(ctx, text, x, y, h, bg, fg, size, weight = 700, stroke) {
-  ctx.font = `${weight} ${size}px ${STORY_FONT}`;
-  const w = ctx.measureText(text).width + h * 0.9;
-  ctx.fillStyle = bg; roundRect(ctx, x, y, w, h, h / 2); ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 6; ctx.stroke(); }
-  ctx.fillStyle = fg; ctx.fillText(text, x + h * 0.45, y + h / 2 + size * 0.35);
+// Etiket: köşeleri yumuşak dikdörtgen (hap değil); dolgulu ya da ince kenarlı
+function storyTag(ctx, text, x, y, h, { bg = CARD.raised, fg = CARD.text, stroke = null, size = 38, weight = 500, family = STORY_FONT } = {}) {
+  ctx.font = `${weight} ${size}px ${family}`;
+  const padX = h * 0.4, w = ctx.measureText(text).width + padX * 2, r = 20;
+  if (bg) { ctx.fillStyle = bg; roundRect(ctx, x, y, w, h, r); ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; roundRect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r - 1); ctx.stroke(); }
+  ctx.fillStyle = fg; ctx.fillText(text, x + padX, y + h / 2 + size * 0.35);
   return w;
 }
 
@@ -103,113 +100,114 @@ const BOTTOM = STORY_H - STORY_P - 24;
 
 // ---------- Kartlar ----------
 function storyIntro() {
-  const [c, ctx] = storyCanvas(CARD.violet);
-  storyBrand(ctx, '#fff');
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
 
-  // Altta logo çubuklarının büyük hali
-  const barTop = BOTTOM - 450, gap = 30, bw = (IW - gap * 3) / 4;
-  [[0.55, CARD.lemon], [1, CARD.pink], [0.75, CARD.tangerine], [0.45, CARD.ice]].forEach(([h, col], i) => {
-    ctx.fillStyle = col;
-    roundRect(ctx, STORY_P + i * (bw + gap), BOTTOM - 450 * h, bw, 450 * h, 42); ctx.fill();
+  // Altta logo çubuklarının büyük hali: bir VU göstergesi gibi
+  const barTop = BOTTOM - 450, gap = 24, bw = (IW - gap * 3) / 4;
+  ctx.fillStyle = CARD.accent;
+  [0.55, 1, 0.75, 0.45].forEach((h, i) => {
+    roundRect(ctx, STORY_P + i * (bw + gap), BOTTOM - 450 * h, bw, 450 * h, 16); ctx.fill();
   });
 
   const n = selectedSongs.length, g = dnaState ? dnaState.genres.length : 0;
-  const pill = n ? t('story.introPill', { s: n, g }) : t('story.introPillEmpty');
-  const pillY = barTop - 108 - 84;
-  storyPill(ctx, pill, STORY_P, pillY, 84, CARD.lemon, CARD.ink, 42);
+  const tag = n ? t('story.introPill', { s: n, g }) : t('story.introPillEmpty');
+  const tagY = barTop - 96 - 80;
+  storyTag(ctx, tag, STORY_P, tagY, 80, { size: 34, weight: 400, family: STORY_MONO, fg: CARD.text2 });
 
-  const title = storyLines(ctx, t('story.introTitle'), 228, 800, IW, 3);
-  const topY = storyLinesUp(ctx, title, STORY_P, pillY - 70, 205, 228, 800, '#fff');
-  const pre = storyLines(ctx, t('story.introPre', { dev: deviceName(selectedDevice) }), 54, 600, IW, 2);
-  storyLinesUp(ctx, pre, STORY_P, topY - 40, 64, 54, 600, CARD.lilac);
+  const title = storyLines(ctx, t('story.introTitle'), 200, 500, IW, 3);
+  const topY = storyLinesUp(ctx, title, STORY_P, tagY - 72, 196, 200, 500, CARD.text);
+  const pre = storyLines(ctx, t('story.introPre', { dev: deviceName(selectedDevice) }), 50, 400, IW, 2);
+  storyLinesUp(ctx, pre, STORY_P, topY - 40, 62, 50, 400, CARD.text2);
   return c;
 }
 
 function storyDna() {
-  const [c, ctx] = storyCanvas(CARD.pink);
-  storyBrand(ctx, CARD.ink);
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
   const genres = dnaState.genres;
-  storyText(ctx, t('story.dnaKicker'), STORY_P, 330, 54, 700, CARD.ink);
-  ctx.font = `800 288px ${STORY_FONT}`;
-  let headSize = 288;
+  storyKicker(ctx, t('story.dnaKicker'));
+  ctx.font = `500 260px ${STORY_FONT}`;
+  let headSize = 260;
   const head = shortGenre(genres[0].key);
-  while (headSize > 120 && ctx.measureText(head).width > IW) { headSize -= 12; ctx.font = `800 ${headSize}px ${STORY_FONT}`; }
-  storyText(ctx, head, STORY_P - 6, 330 + headSize * 0.92, headSize, 800, CARD.ink);
-  const sub = storyLines(ctx, genres.length > 1 ? t('story.dnaMixed') : t('story.dnaSingle'), 66, 600, IW, 2);
-  ctx.fillStyle = CARD.ink;
-  sub.forEach((l, i) => ctx.fillText(l, STORY_P, 330 + headSize * 0.92 + 96 + i * 76));
+  while (headSize > 120 && ctx.measureText(head).width > IW) { headSize -= 12; ctx.font = `500 ${headSize}px ${STORY_FONT}`; }
+  storyText(ctx, head, STORY_P - 6, 330 + headSize * 0.95, headSize, 500, CARD.text);
+  const sub = storyLines(ctx, genres.length > 1 ? t('story.dnaMixed') : t('story.dnaSingle'), 56, 400, IW, 2);
+  ctx.fillStyle = CARD.text2;
+  sub.forEach((l, i) => ctx.fillText(l, STORY_P, 330 + headSize * 0.95 + 96 + i * 70));
 
+  // Türler: her biri kendi renginde, ekranın tek renkli anı
   const rowH = 156;
   genres.slice(0, 6).forEach((g, i, arr) => {
     const y = BOTTOM - (arr.length - i) * rowH + 20;
-    storyText(ctx, genreName(g.key), STORY_P, y + 44, 45, 700, CARD.ink, IW - 160);
-    ctx.font = `700 45px ${STORY_FONT}`;
+    storyText(ctx, genreName(g.key), STORY_P, y + 44, 44, 500, CARD.text, IW - 180);
     const p = fmtPct(g.pct);
-    ctx.fillText(p, STORY_P + IW - ctx.measureText(p).width, y + 44);
-    ctx.fillStyle = 'rgba(20,7,46,0.15)'; roundRect(ctx, STORY_P, y + 68, IW, 48, 24); ctx.fill();
-    ctx.fillStyle = STORY_DNA_COLORS[i % STORY_DNA_COLORS.length];
-    roundRect(ctx, STORY_P, y + 68, Math.max(48, IW * g.pct / 100), 48, 24); ctx.fill();
+    ctx.font = `400 40px ${STORY_MONO}`;
+    ctx.fillStyle = CARD.text2; ctx.fillText(p, STORY_P + IW - ctx.measureText(p).width, y + 44);
+    ctx.fillStyle = CARD.raised; roundRect(ctx, STORY_P, y + 72, IW, 32, 8); ctx.fill();
+    ctx.fillStyle = GENRE_OFFSETS[g.key].color;
+    roundRect(ctx, STORY_P, y + 72, Math.max(32, IW * g.pct / 100), 32, 8); ctx.fill();
   });
   return c;
 }
 
 function storyTop5() {
-  const [c, ctx] = storyCanvas(CARD.tangerine);
-  storyBrand(ctx, CARD.ink);
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
   const songs = selectedSongs.slice(0, 5);
-  storyText(ctx, t('story.topKicker', { n: songs.length }), STORY_P, 330, 54, 700, CARD.ink);
-  const head = storyLines(ctx, t('story.topTitle'), 138, 800, IW, 2);
-  ctx.fillStyle = CARD.ink;
+  storyKicker(ctx, t('story.topKicker', { n: songs.length }));
+  const head = storyLines(ctx, t('story.topTitle'), 128, 500, IW, 2);
+  ctx.fillStyle = CARD.text;
   head.forEach((l, i) => ctx.fillText(l, STORY_P, 470 + i * 132));
 
   const rowH = 200;
   songs.forEach((s, i) => {
     const y = BOTTOM - (songs.length - i) * rowH + 150;
-    storyText(ctx, String(i + 1), STORY_P, y + 8, 156, 800, CARD.ink);
-    storyText(ctx, s.title, STORY_P + 130, y - 40, 63, 800, CARD.ink, IW - 130);
-    storyText(ctx, s.artist || t('song.manualArtist'), STORY_P + 130, y + 16, 45, 500, CARD.ink, IW - 130);
+    if (i) { ctx.fillStyle = CARD.line2; ctx.fillRect(STORY_P, y - 132, IW, 2); }
+    storyText(ctx, String(i + 1).padStart(2, '0'), STORY_P, y - 40, 44, 400, CARD.muted, 0, STORY_MONO);
+    storyText(ctx, s.title, STORY_P + 120, y - 40, 60, 500, CARD.text, IW - 120);
+    storyText(ctx, s.artist || t('song.manualArtist'), STORY_P + 120, y + 20, 42, 400, CARD.text2, IW - 120);
   });
   return c;
 }
 
 function storyCurve() {
-  const [c, ctx] = storyCanvas(CARD.ink);
-  storyBrand(ctx, '#fff');
-  storyText(ctx, t('story.curveKicker'), STORY_P, 330, 54, 700, CARD.lilac);
-  const head = storyLines(ctx, storyCurveLine(), 138, 800, IW, 3);
-  ctx.fillStyle = '#fff';
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
+  storyKicker(ctx, t('story.curveKicker'));
+  const head = storyLines(ctx, storyCurveLine(), 128, 500, IW, 3);
+  ctx.fillStyle = CARD.text;
   head.forEach((l, i) => ctx.fillText(l, STORY_P, 470 + i * 132));
 
+  // Eğri, koyu bir sahnenin içinde
+  const boxTop = 960, boxH = 800;
+  drawPanel(ctx, STORY_P, boxTop, IW, boxH, 40, CARD.deep);
   const bands = PLATFORMS[currentPlatform].bands;
-  const top = 1060, bottom = 1560, mid = (top + bottom) / 2;
-  const pts = curvePoints(currentGains, STORY_P, IW, top, bottom);
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 3; ctx.setLineDash([15, 24]);
-  ctx.beginPath(); ctx.moveTo(STORY_P, mid); ctx.lineTo(STORY_P + IW, mid); ctx.stroke(); ctx.setLineDash([]);
-  const path = new Path2D(curveLineD(pts, STORY_P, STORY_P + IW));
-  ctx.save();
-  ctx.shadowColor = CARD.lemon; ctx.shadowBlur = 40;
-  ctx.strokeStyle = CARD.lemon; ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.stroke(path);
-  ctx.restore();
+  const x0 = STORY_P + 48, w = IW - 96;
+  const top = boxTop + 150, bottom = boxTop + boxH - 230, mid = (top + bottom) / 2;
+  const pts = curvePoints(currentGains, x0, w, top, bottom);
+  ctx.strokeStyle = CARD.line2; ctx.lineWidth = 3; ctx.setLineDash([4, 16]);
+  ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x0 + w, mid); ctx.stroke(); ctx.setLineDash([]);
   const many = bands.length > 6;
+  drawEqLine(ctx, pts, x0, x0 + w, CARD.accent, 10, many ? 13 : 18);
   ctx.textAlign = 'center';
   pts.forEach((p, i) => {
     const g = currentGains[i] || 0;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, many ? 14 : 21, 0, Math.PI * 2); ctx.fill();
-    ctx.font = `700 ${many ? 30 : 39}px ${STORY_FONT}`;
-    ctx.fillText((g > 0 ? '+' : '') + g, p.x, p.y + (g >= 0 ? -42 : 72));
-    ctx.fillStyle = CARD.mute; ctx.font = `500 ${many ? 26 : 36}px ${STORY_FONT}`;
-    ctx.fillText(bands[i].label.replace(' ', many ? '' : ' '), p.x, 1690);
+    ctx.fillStyle = dbColor(g); ctx.font = `500 ${many ? 28 : 36}px ${STORY_MONO}`;
+    ctx.fillText(fmtDb(g), p.x, p.y + (g >= 0 ? -44 : 74));
+    ctx.fillStyle = CARD.muted; ctx.font = `400 ${many ? 26 : 32}px ${STORY_MONO}`;
+    ctx.fillText(shortFreq(bands[i].freq), p.x, boxTop + boxH - 150);
   });
   ctx.textAlign = 'left';
-  storyPill(ctx, t('story.curvePill', { p: platformName(currentPlatform), n: bands.length }), STORY_P, BOTTOM - 84, 84, CARD.lemon, CARD.ink, 42);
+  ctx.fillStyle = CARD.line2; ctx.fillRect(x0, boxTop + boxH - 112, w, 2);
+  storyText(ctx, t('story.curvePill', { p: platformName(currentPlatform), n: bands.length }), x0, boxTop + boxH - 52, 34, 400, CARD.text2, w, STORY_MONO);
   return c;
 }
 
 function storyPersonaCard() {
-  const [c, ctx] = storyCanvas(CARD.lemon);
-  storyBrand(ctx, CARD.ink);
-  storyText(ctx, t('story.personaKicker'), STORY_P, 330, 54, 700, CARD.ink);
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
+  storyKicker(ctx, t('story.personaKicker'));
   const key = storyPersona();
 
   // Altta: rozetler, açıklama, ad (alttan yukarı)
@@ -220,22 +218,22 @@ function storyPersonaCard() {
   }
   chips.push(platformName(currentPlatform).split(' / ')[0]);
   let cx = STORY_P;
-  const chipY = BOTTOM - 84;
-  chips.forEach(ch => { cx += storyPill(ctx, ch, cx, chipY, 84, 'rgba(0,0,0,0)', CARD.ink, 40, 700, CARD.ink) + 24; });
+  const chipY = BOTTOM - 80;
+  chips.forEach(ch => { cx += storyTag(ctx, ch, cx, chipY, 80, { bg: null, stroke: CARD.line2, fg: CARD.text2, size: 36, weight: 400 }) + 16; });
 
-  const desc = storyLines(ctx, t(`persona.${key}.desc`), 60, 500, IW, 4);
-  const descTop = storyLinesUp(ctx, desc, STORY_P, chipY - 72, 80, 60, 500, CARD.ink);
+  const desc = storyLines(ctx, t(`persona.${key}.desc`), 56, 400, IW, 4);
+  const descTop = storyLinesUp(ctx, desc, STORY_P, chipY - 72, 76, 56, 400, CARD.text2);
   // Uzun adlar ("Main Character") kesilmesin: her kelime ve en fazla 3 satır sığana kadar küçült
   const nameText = t(`persona.${key}.name`);
-  let nameSize = 258, name;
+  let nameSize = 240, name;
   for (;;) {
-    name = storyLines(ctx, nameText, nameSize, 800, IW, 99);
+    name = storyLines(ctx, nameText, nameSize, 500, IW, 99);
     const widest = Math.max(...name.map(l => ctx.measureText(l).width));
     if ((widest <= IW && name.length <= 3) || nameSize <= 120) break;
     nameSize -= 8;
   }
   name = name.slice(0, 3);
-  storyLinesUp(ctx, name, STORY_P - 6, descTop - 70, Math.round(nameSize * 0.86), nameSize, 800, CARD.violet);
+  storyLinesUp(ctx, name, STORY_P - 6, descTop - 96, Math.round(nameSize * 0.92), nameSize, 500, CARD.accent);
   return c;
 }
 
@@ -243,55 +241,49 @@ function storyMatch() {
   const [a, b] = matchPeople();
   const r = computeMatch(a, b);
   const [nameA, nameB] = matchNames(a, b);
-  const [c, ctx] = storyCanvas(CARD.ice);
-  storyBrand(ctx, CARD.ink);
-  storyText(ctx, t('match.kickerResult'), STORY_P, 330, 54, 700, CARD.ink);
-  storyText(ctx, fmtPct(r.pct), STORY_P - 10, 680, 360, 800, CARD.violet);
-  storyText(ctx, t('match.tier.' + matchTier(r.pct)), STORY_P, 820, 114, 800, CARD.ink, IW);
-  storyText(ctx, `${nameA} × ${nameB}`, STORY_P, 910, 54, 600, CARD.ink, IW);
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
+  storyKicker(ctx, t('match.kickerResult'));
+  storyText(ctx, fmtPct(r.pct), STORY_P - 10, 660, 320, 500, CARD.accent, 0, STORY_MONO);
+  storyText(ctx, t('match.tier.' + matchTier(r.pct)), STORY_P, 810, 104, 500, CARD.text, IW);
+  storyText(ctx, `${nameA} × ${nameB}`, STORY_P, 900, 50, 400, CARD.text2, IW);
 
   const boxTop = BOTTOM - 520;
-  ctx.fillStyle = CARD.ink; roundRect(ctx, STORY_P, boxTop, IW, 520, 66); ctx.fill();
+  drawPanel(ctx, STORY_P, boxTop, IW, 520, 40, CARD.deep);
   const x0 = STORY_P + 48, w = IW - 96, top = boxTop + 70, bottom = boxTop + 360;
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 3; ctx.setLineDash([12, 18]);
+  ctx.strokeStyle = CARD.line2; ctx.lineWidth = 3; ctx.setLineDash([4, 16]);
   ctx.beginPath(); ctx.moveTo(x0, (top + bottom) / 2); ctx.lineTo(x0 + w, (top + bottom) / 2); ctx.stroke(); ctx.setLineDash([]);
   [[r.A, MATCH_COLORS.a], [r.B, MATCH_COLORS.b]].forEach(([st, col]) => {
-    const pts = curvePoints(st.curve, x0, w, top, bottom, MATCH_CURVE_RANGE);
-    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 24;
-    ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(curveLineD(pts, x0, x0 + w))); ctx.restore();
+    drawEqLine(ctx, curvePoints(st.curve, x0, w, top, bottom, MATCH_CURVE_RANGE), x0, x0 + w, col, 10, 0);
   });
   let lx = x0;
   [[nameA, MATCH_COLORS.a], [nameB, MATCH_COLORS.b]].forEach(([n, col]) => {
-    ctx.fillStyle = col; roundRect(ctx, lx, boxTop + 430, 42, 12, 6); ctx.fill();
-    ctx.fillStyle = CARD.lilac; ctx.font = `500 39px ${STORY_FONT}`;
+    ctx.fillStyle = col; roundRect(ctx, lx, boxTop + 430, 42, 8, 4); ctx.fill();
+    ctx.fillStyle = CARD.text2; ctx.font = `400 38px ${STORY_FONT}`;
     const label = fitText(ctx, n, w / 2 - 80);
-    ctx.fillText(label, lx + 60, boxTop + 448);
+    ctx.fillText(label, lx + 60, boxTop + 446);
     lx += 60 + ctx.measureText(label).width + 48;
   });
   return c;
 }
 
 function storyOutro() {
-  const [c, ctx] = storyCanvas(CARD.violet);
-  storyBrand(ctx, '#fff');
+  const [c, ctx] = storyCanvas();
+  storyBrand(ctx);
 
-  // Altta eğik "Arkadaşınla eşleş" kartı
-  const ph = 210, py = BOTTOM - ph - 20;
-  ctx.save();
-  ctx.translate(STORY_P + IW / 2, py + ph / 2); ctx.rotate(-3 * Math.PI / 180); ctx.translate(-IW / 2, -ph / 2);
-  ctx.fillStyle = CARD.pink; roundRect(ctx, 24, 24, IW, ph, 60); ctx.fill();
-  ctx.fillStyle = CARD.ink; roundRect(ctx, 0, 0, IW, ph, 60); ctx.fill();
-  drawLogo(ctx, 54, ph / 2 - 39, 78);
-  storyText(ctx, t('match.invite'), 162, ph / 2 + 17, 48, 700, '#fff', IW - 200);
-  ctx.restore();
+  // Altta düz "Arkadaşınla eşleş" kartı
+  const ph = 200, py = BOTTOM - ph;
+  drawPanel(ctx, STORY_P, py, IW, ph, 40);
+  drawLogo(ctx, STORY_P + 48, py + ph / 2 - 36, 72);
+  storyText(ctx, t('match.invite'), STORY_P + 152, py + ph / 2 + 16, 46, 500, CARD.text, IW - 200);
 
-  const hostY = py - 108 - 108;
-  storyPill(ctx, shareHost(), STORY_P, hostY, 108, CARD.lemon, CARD.ink, 54, 800);
-  const desc = storyLines(ctx, t('story.outroDesc'), 60, 500, IW, 3);
-  const descTop = storyLinesUp(ctx, desc, STORY_P, hostY - 84, 80, 60, 500, CARD.lilac);
-  const head = storyLines(ctx, t('story.outroTitle'), 220, 800, IW, 3);
-  storyLinesUp(ctx, head, STORY_P - 6, descTop - 60, 196, 220, 800, '#fff');
+  // Adres: kartın tek vurgusu
+  const hostY = py - 104 - 96;
+  storyTag(ctx, shareHost(), STORY_P, hostY, 104, { bg: CARD.accent, fg: CARD.onAccent, size: 48, weight: 500, family: STORY_MONO });
+  const desc = storyLines(ctx, t('story.outroDesc'), 56, 400, IW, 3);
+  const descTop = storyLinesUp(ctx, desc, STORY_P, hostY - 80, 76, 56, 400, CARD.text2);
+  const head = storyLines(ctx, t('story.outroTitle'), 200, 500, IW, 3);
+  storyLinesUp(ctx, head, STORY_P - 6, descTop - 88, 192, 200, 500, CARD.text);
   return c;
 }
 
@@ -311,15 +303,7 @@ function buildStorySlides() {
   return list;
 }
 
-async function storyFontsReady() {
-  try {
-    await Promise.all([
-      document.fonts.load(`800 228px ${STORY_FONT}`),
-      document.fonts.load(`700 54px ${STORY_FONT}`),
-      document.fonts.load(`500 45px ${STORY_FONT}`)
-    ]);
-  } catch (e) {}
-}
+
 
 function storyGetCanvas(i) {
   if (!storyCanvases[i]) storyCanvases[i] = storySlides[i].render();
@@ -359,7 +343,7 @@ async function openStories() {
   const dlg = $('storyDialog');
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   $('storyImg').removeAttribute('src');
-  await storyFontsReady();
+  await loadCardFonts();
   showStory(0);
 }
 
