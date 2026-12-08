@@ -23,6 +23,7 @@
   bindApplyUi();
 
   // Adım adım akış: eşleşme linki varsa eşleşme ekranıyla açılır
+  initHeroUnit();
   initWizard(matchMode ? 'match' : start);
 
   renderProfiles();

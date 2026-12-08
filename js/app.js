@@ -870,8 +870,8 @@ function renderEqCurve() {
   svg.classList.toggle('bypassed', isBypassed);
   svg.classList.toggle('dragging', dragBand >= 0);
   svg.innerHTML = `<g class="eq-gridlines">${lines}</g>`
-    + `<text class="eq-axis" x="4" y="${top - 10}">+12</text>`
-    + `<text class="eq-axis" x="4" y="${bottom + 20}">−12</text>`
+    + `<text class="eq-axis" x="12" y="${top - 10}">+12</text>`
+    + `<text class="eq-axis" x="12" y="${bottom + 20}">−12</text>`
     + `<path class="eq-line" d="${d}"/>${dots}`;
 }
 
