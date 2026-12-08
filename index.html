@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>VibEQ — Music DNA & Device-Aware Equalizer</title>
   <meta name="description" content="Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.">
-  <meta name="theme-color" content="#5B2BFF">
+  <meta name="theme-color" content="#0b0d14">
   <meta property="og:type" content="website">
   <meta property="og:title" content="VibEQ — Music DNA & Device-Aware Equalizer">
   <meta property="og:description" content="Your device + your 5 favorite songs = your sound. Free, no account.">
@@ -84,14 +84,14 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-screen="welcome">
 
   <header class="wiz-top">
     <button class="logo" id="wizHome" type="button" aria-label="VibEQ home">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="2.5" fill="#E8FF5A"/><rect x="10" y="4" width="5" height="22" rx="2.5" fill="#FF5CA8"/><rect x="18" y="9" width="5" height="17" rx="2.5" fill="#FF7A1A"/><rect x="26" y="15" width="3" height="11" rx="1.5" fill="#B8F2FF"/></svg>
+      <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="5" height="14" rx="1.5"/><rect x="10" y="4" width="5" height="22" rx="1.5"/><rect x="18" y="9" width="5" height="17" rx="1.5"/><rect x="26" y="15" width="3" height="11" rx="1.5"/></svg>
       <span class="badge">vibeq</span>
     </button>
     <nav class="wiz-steps" id="wizSteps" data-i18n-aria="nav.label" aria-label="Steps">
@@ -111,13 +111,55 @@
 
       <!-- Welcome -->
       <section class="screen screen-welcome is-active" data-screen="welcome" aria-labelledby="heroTitle">
-        <h1 id="heroTitle" data-i18n="h1">Your device + 5 songs = your sound.</h1>
-        <p class="hero-lead" data-i18n="lead">Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.</p>
-        <div class="hero-actions">
-          <button class="btn-hero" type="button" data-go="device" data-i18n="wiz.start">Start</button>
-          <button class="btn-hero-ghost" id="wizResume" type="button" data-go="eq" data-i18n="wiz.resume" hidden>Pick up where you left off</button>
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span><span data-i18n="hero.kicker">Device-aware equalizer</span></p>
+            <h1 id="heroTitle" data-i18n="h1">Your device + 5 songs = your sound.</h1>
+            <p class="hero-lead" data-i18n="lead">Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.</p>
+            <div class="hero-actions">
+              <button class="btn-hero" type="button" data-go="device" data-i18n="wiz.start">Start</button>
+              <button class="btn-hero-ghost" id="wizResume" type="button" data-go="eq" data-i18n="wiz.resume" hidden>Pick up where you left off</button>
+            </div>
+            <p class="hero-note" data-i18n="hero.note">No account, free, your data stays in your browser.</p>
+          </div>
+
+          <!-- Örnek EQ ünitesi: tuşlar örnek profiller arasında geçiş yapar (js/wizard.js) -->
+          <div class="unit" id="heroUnit" aria-hidden="true">
+            <div class="unit-rail"><i></i><span>VIBEQ · 10-BAND</span><i></i></div>
+            <div class="unit-screen">
+              <div class="unit-read">
+                <span id="unitDevice">AirPods Pro 2</span>
+                <span id="unitApp">Spotify</span>
+              </div>
+              <svg class="unit-curve" id="unitCurve" viewBox="0 0 400 140" preserveAspectRatio="none">
+                <g class="unit-grid"><line x1="0" y1="70" x2="400" y2="70"/><line x1="0" y1="20" x2="400" y2="20"/><line x1="0" y1="120" x2="400" y2="120"/></g>
+                <path class="unit-fill" id="unitFill" d=""/>
+                <path class="unit-line" id="unitLine" d=""/>
+              </svg>
+              <div class="unit-hz"><span>31</span><span>62</span><span>125</span><span>250</span><span>500</span><span>1k</span><span>2k</span><span>4k</span><span>8k</span><span>16k</span></div>
+            </div>
+            <div class="unit-faders" id="unitFaders"></div>
+            <div class="unit-keys">
+              <button type="button" tabindex="-1" class="unit-key on" data-unit="0">BASS</button>
+              <button type="button" tabindex="-1" class="unit-key" data-unit="1">VOCAL</button>
+              <button type="button" tabindex="-1" class="unit-key" data-unit="2">CAR</button>
+              <span class="unit-led" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
-        <p class="hero-note" data-i18n="hero.note">No account, free, your data stays in your browser.</p>
+
+        <ol class="how">
+          <li><span class="how-n">01</span><strong data-i18n="how.1t">Pick your device</strong><span data-i18n="how.1d">Headphones, car, phone or speaker. Each one colors sound differently.</span></li>
+          <li><span class="how-n">02</span><strong data-i18n="how.2t">Add 5 songs</strong><span data-i18n="how.2d">The songs you play most tell us what you listen for.</span></li>
+          <li><span class="how-n">03</span><strong data-i18n="how.3t">Copy your EQ</strong><span data-i18n="how.3d">Exact slider values for Spotify, YouTube Music, Apple Music or your car.</span></li>
+        </ol>
+
+        <div class="stats" id="heroStats">
+          <div><b id="statAll">112</b><span data-i18n="stat.all">devices</span></div>
+          <div><b id="statCar">47</b><span data-i18n="stat.car">car models</span></div>
+          <div><b id="statHp">33</b><span data-i18n="stat.hp">headphones</span></div>
+          <div><b>3</b><span data-i18n="stat.apps">music apps</span></div>
+        </div>
         <!-- Sık sorulan sorular (FAQPage şeması <head> içinde) -->
         <section class="faq" aria-labelledby="faqTitle">
           <h3 id="faqTitle" data-i18n="faq.title">FAQ</h3>
@@ -303,7 +345,7 @@
         </div>
         <div class="eq-stage">
           <div class="eq-stage-top">
-            <button class="btn-toggle" id="bypassBtn" type="button">EQ: ON</button>
+            <button class="btn-toggle" id="bypassBtn" type="button">EQ on</button>
           </div>
           <svg class="eq-curve" id="eqCurve" aria-hidden="true"></svg>
           <div class="eq-grid" id="eqGrid"></div>
@@ -481,6 +523,7 @@
     <aside class="live-card-rail" data-i18n-aria="card.label" aria-label="Live share card">
       <div class="live-card-sticky">
         <div class="live-card" id="liveCard">
+          <div class="lc-brand" id="lcBrand"></div>
           <div class="lc-device" id="lcDevice"></div>
           <div class="lc-dna" id="lcDna"></div>
           <div class="lc-bars" id="lcBars"></div>

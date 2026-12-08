@@ -78,7 +78,7 @@ function drawQr(ctx, text, x, y, size) {
   try { m = qrMatrix(text); } catch (e) { return; }
   const quiet = 2, n = m.length + quiet * 2, cell = size / n;
   ctx.fillStyle = '#fff'; roundRect(ctx, x, y, size, size, cell * 1.5); ctx.fill();
-  ctx.fillStyle = '#14072E';
+  ctx.fillStyle = '#0b0d14';
   m.forEach((row, r) => row.forEach((on, c) => {
     if (on) ctx.fillRect(Math.floor(x + (c + quiet) * cell), Math.floor(y + (r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
   }));
