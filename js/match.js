@@ -16,19 +16,19 @@ let matchB = null;    // yalnızca 'result' modunda
 function fmtPct(p) { return p + '%'; }
 
 function getNick() {
-  try { return (localStorage.getItem(MATCH_NICK_KEY) || '').trim().slice(0, 20); } catch (e) { return ''; }
+  try { return cleanLine(localStorage.getItem(MATCH_NICK_KEY), 20); } catch (e) { return ''; }
 }
 function setNick(v) {
-  try { localStorage.setItem(MATCH_NICK_KEY, String(v || '').trim().slice(0, 20)); } catch (e) {}
+  try { localStorage.setItem(MATCH_NICK_KEY, cleanLine(v, 20)); } catch (e) {}
 }
 
 // Linkten gelen profili doğrula ve kırp
 function cleanProfile(p) {
   if (!p || typeof p !== 'object' || !Array.isArray(p.s)) return null;
   const s = p.s.slice(0, 5)
-    .filter(x => x && typeof x.t === 'string' && x.t.trim() && isKey(GENRE_OFFSETS, x.g))
-    .map(x => ({ t: x.t.slice(0, 120), a: String(x.a || '').slice(0, 120), g: x.g }));
-  return { n: String(p.n || '').trim().slice(0, 20), dn: String(p.dn || '').slice(0, 60), s };
+    .filter(x => x && typeof x.t === 'string' && cleanLine(x.t, 120) && isKey(GENRE_OFFSETS, x.g))
+    .map(x => ({ t: cleanLine(x.t, 120), a: cleanLine(x.a, 120), g: x.g }));
+  return { n: cleanLine(p.n, 20), dn: cleanLine(p.dn, 60), s };
 }
 
 function myProfile() {
@@ -102,15 +102,14 @@ function computeMatch(a, b) {
 function matchTier(p) { return p >= 85 ? 'soul' : p >= 70 ? 'freq' : p >= 50 ? 'ok' : 'opp'; }
 
 // ---------- Linkler ----------
-function baseUrl() { return location.href.split('#')[0]; }
 
 function inviteUrl() {
-  return baseUrl() + '#m=' + b64urlEncode(JSON.stringify(Object.assign({ v: 1 }, myProfile())));
+  return pageUrl() + '#m=' + b64urlEncode(JSON.stringify(Object.assign({ v: 1 }, myProfile())));
 }
 
 function resultUrl() {
   const [a, b] = matchPeople();
-  return baseUrl() + '#v=' + b64urlEncode(JSON.stringify({ v: 1, a, b }));
+  return pageUrl() + '#v=' + b64urlEncode(JSON.stringify({ v: 1, a, b }));
 }
 
 function readMatchHash() {
@@ -222,7 +221,7 @@ function enterMatch(info, scroll) {
 
 function closeMatch() {
   matchMode = null; matchA = null; matchB = null;
-  try { history.replaceState(null, '', baseUrl()); } catch (e) {}
+  try { history.replaceState(null, '', pageUrl()); } catch (e) {}
   renderMatch();
 }
 

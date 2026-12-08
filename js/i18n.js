@@ -119,7 +119,7 @@
       'apply.car.scaleUnknown': "We couldn't confirm your system's scale, so these numbers assume −5 to +5. If your controls go further, scale them up (for −10 to +10, double them).",
       'apply.car.unitDb': 'Your car shows these values in dB.',
       'apply.car.generic': 'Menu names differ between models; look for Sound, Audio or Tone.',
-      'ab.modeMismatch': 'That slot was saved for a different device type. Save it again.',
+      'ab.modeMismatch': 'That slot was saved for a different device. Save it again.',
       'apply.heading.spotify': 'Apply it in Spotify',
       'apply.heading.ytmusic': 'Apply it on Android',
       'apply.heading.apple': 'On Mac: Music app',
@@ -556,7 +556,7 @@
       "apply.car.scaleUnknown": "Sisteminin ölçeğini doğrulayamadık; sayılar −5 ile +5 arası varsayıyor. Ayarların daha geniş gidiyorsa oranla büyüt (−10 ile +10 için ikiyle çarp).",
       "apply.car.unitDb": "Araban bu değerleri dB olarak gösterir.",
       "apply.car.generic": "Menü adları modele göre değişir; Ses, Audio ya da Ton (Tone) menüsüne bak.",
-      "ab.modeMismatch": "Bu slot farklı bir cihaz türü için kaydedilmiş. Yeniden kaydet.",
+      "ab.modeMismatch": "Bu slot farklı bir cihaz için kaydedilmiş. Yeniden kaydet.",
       "apply.heading.spotify": "Spotify'da uygula",
       "apply.heading.ytmusic": "Android'de uygula",
       "apply.heading.apple": "Mac'te: Müzik uygulaması",
@@ -871,7 +871,7 @@
   function detectLang() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved && I18N[saved]) return saved;
+      if (saved && Object.hasOwn(I18N, saved)) return saved;
     } catch (e) {}
     // Kayıtlı seçim yoksa: tarayıcı dili Türkçe ise Türkçe aç
     const nav = (navigator.languages || [navigator.language || '']).join(',').toLowerCase();
@@ -908,7 +908,7 @@
   function getLang() { return lang; }
 
   function setLang(next) {
-    if (!I18N[next]) return;
+    if (!Object.hasOwn(I18N, next)) return;
     lang = next;
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
     applyI18n();
