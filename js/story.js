@@ -387,7 +387,7 @@ async function shareAllStories() {
 }
 
 function bindStoryUi() {
-  ['storyOpenBtn', 'storyRailBtn'].forEach(id => { if ($(id)) $(id).addEventListener('click', openStories); });
+  $('storyOpenBtn').addEventListener('click', openStories);
   $('storyClose').addEventListener('click', closeStories);
   $('storyPrev').addEventListener('click', () => showStory(storyIndex - 1));
   $('storyNext').addEventListener('click', () => showStory(storyIndex + 1));

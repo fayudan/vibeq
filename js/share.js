@@ -15,11 +15,15 @@ function b64urlDecode(s) {
   return new TextDecoder().decode(bytes);
 }
 
+// Paylaşılan linklerin tabanı: sayfa adresi, sorgu dizesi olmadan. Ziyaretçinin geldiği
+// reklam / takip parametreleri (fbclid, utm_...) paylaştığı linke taşınmasın.
+function pageUrl() { return location.href.split(/[?#]/)[0]; }
+
 // Linke kapak görseli URL'leri girmez (link kısa kalsın)
 function buildShareUrl() {
   const st = captureState();
   st.s = st.s.map(({ t, a, g }) => ({ t, a, g }));
-  return location.href.split('#')[0] + '#s=' + b64urlEncode(JSON.stringify(st));
+  return pageUrl() + '#s=' + b64urlEncode(JSON.stringify(st));
 }
 
 function readShareHash() {

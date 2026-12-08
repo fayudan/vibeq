@@ -26,7 +26,7 @@ function loadCustomDevices() {
     .filter(x => x && typeof x.id === 'string' && typeof x.model === 'string'
       && isKey(GENERIC_BY_CAT, x.cat) && Array.isArray(x.offsets) && x.offsets.length === 5 && x.offsets.every(Number.isFinite))
     .slice(0, 30)
-    .map(x => ({ id: x.id, cat: x.cat, brand: '', model: x.model.slice(0, 40), char: '', charEn: '', offsets: x.offsets, custom: true }));
+    .map(x => ({ id: x.id, cat: x.cat, brand: '', model: cleanLine(x.model, 40), char: '', charEn: '', offsets: x.offsets.map(v => clamp(v, -9, 9)), custom: true }));
 }
 
 function saveCustomDevices() {
@@ -44,7 +44,7 @@ function saveProfile(name) {
   const list = getProfiles();
   if (list.length >= MAX_PROFILES) { toast(t('prof.limit')); return false; }
   const state = captureState();
-  const clean = (name || '').trim().slice(0, 40) || deviceName(selectedDevice);
+  const clean = cleanLine(name, 40) || deviceName(selectedDevice);
   list.unshift({ id: 'p' + Date.now().toString(36), name: clean, ts: Date.now(), state });
   // Özel cihazın kendisi de profille birlikte saklansın
   if (selectedDevice.custom) { selectedDevice.temp = false; saveCustomDevices(); }

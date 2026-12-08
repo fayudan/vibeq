@@ -11,6 +11,9 @@ function setImportStatus(msg, isError) {
 
 // [{ artist, title }] -> uygulamanın şarkı biçimi (kapak + tür şarkı aramasından)
 async function resolveSong(artist, title) {
+  // Liste ve ListenBrainz metni sınırsız; link ve kayıttaki gibi 120 karakterle sınırla
+  title = cleanLine(title, 120);
+  artist = cleanLine(artist, 120);
   const text = `${artist} ${title}`.trim();
   let hit = null;
   try { [hit] = await findSongs(text, 1); } catch (e) { /* çevrimdışı: yalnızca kaynak bilgisiyle devam */ }
@@ -22,7 +25,7 @@ async function resolveSong(artist, title) {
 }
 
 async function importSongList(list) {
-  const items = list.filter(x => x && x.title).slice(0, 5);
+  const items = list.filter(x => x && cleanLine(x.title, 120)).slice(0, 5);
   if (!items.length) { setImportStatus(t('imp.none'), true); return false; }
   // Mevcut liste silinmez: yeni şarkılar boş yerlere eklenir (en fazla 5, tekrarlar atlanır)
   if (selectedSongs.length >= 5) { setImportStatus(t('imp.full'), true); return false; }

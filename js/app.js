@@ -18,6 +18,13 @@ function escapeHtml(str) {
   }[c]));
 }
 
+// Dışarıdan gelen ad (link, kayıt, arama sonucu, içe aktarma) tek satır ve sınırlı uzunlukta olur.
+// Satır sonu kalırsa ad, indirilen Equalizer APO dosyasına yeni bir komut satırı olarak girebilir
+// (ör. "Preamp: +30 dB"); kontrol karakterleri boşluğa çevrilir.
+function cleanLine(s, max) {
+  return String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim().slice(0, max);
+}
+
 // Linkten / kayıttan gelen bir adın tablonun kendi öğesi olup olmadığı.
 // obj[key] yetmez: "constructor", "toString" gibi her nesnede bulunan yerleşik adlar da dolu döner.
 function isKey(obj, key) { return typeof key === 'string' && Object.hasOwn(obj, key); }
@@ -167,7 +174,7 @@ function buildCustomDevice(name, cat, bass, mid, treble) {
     base[3] - treble * 0.8 - mid * 0.2,
     base[4] - treble
   ].map(v => clamp(round05(v), -9, 9));
-  const clean = (name || '').trim().slice(0, 40) || t('custom.defaultName');
+  const clean = cleanLine(name, 40) || t('custom.defaultName');
   const id = 'custom_' + Math.abs(hashStr(clean + cat + offsets.join(','))).toString(36);
   return { id, cat, brand: '', model: clean, char: '', charEn: '', offsets, custom: true };
 }
@@ -316,8 +323,8 @@ function genreKeyFor(rawGenre, text) {
 
 // Kaynak sonuçlarını ortak biçime çevir
 function songResult(title, artist, artwork, artworkLarge, rawGenre, preview) {
-  title = String(title || '').slice(0, 120);
-  artist = String(artist || '').slice(0, 120);
+  title = cleanLine(title, 120);
+  artist = cleanLine(artist, 120);
   return {
     title, artist,
     artwork: isTrustedArtwork(artwork) ? artwork : '',
@@ -419,7 +426,7 @@ document.addEventListener('click', (e) => {
 function addManualSong(text) {
   addSongToDNA({
     id: Date.now(),
-    title: text,
+    title: cleanLine(text, 120),
     artist: '',
     artwork: '',
     genreKey: genreKeyFor('', text)
@@ -1161,8 +1168,10 @@ function saveAbSlot(slot) {
 function applyAbSlot(slot) {
   const s = abSlots[slot];
   if (!s) { if (!abSlots.A || !abSlots.B) toast(t('ab.needBoth')); return; }
-  // Araba ile müzik uygulaması arasında bant düzeni farklı; karışmasın
-  if ((s.platform === 'car') !== isCarMode()) { toast(t('ab.modeMismatch')); return; }
+  // Araba ile müzik uygulaması arasında, ayrıca arabadan arabaya (2, 3 ya da 5 kontrol) bant düzeni farklı; karışmasın
+  if ((s.platform === 'car') !== isCarMode() || s.gains.length !== PLATFORMS[s.platform].bands.length) {
+    toast(t('ab.modeMismatch')); return;
+  }
   if (s.platform !== currentPlatform) { setPlatformUI(s.platform); buildAudioFilters(); }
   activePresetKey = s.preset;
   setActivePresetBtn(s.preset);
@@ -1189,6 +1198,8 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  // Yalnızca A/B'nin anlamlı olduğu adımlarda ve açık pencere yokken (yoksa her "a" tuşu uyarı gösterir)
+  if (!['eq', 'listen'].includes(document.body.dataset.screen) || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
   if (k === 'a' || k === 'b') applyAbSlot(k.toUpperCase());
 });
@@ -1290,7 +1301,8 @@ audioEl.addEventListener('ended', () => setPlayingUi(false, 'test.ended'));
 const canvas = $('visualizer'), canvasCtx = canvas.getContext('2d');
 function drawVisualizer() {
   requestAnimationFrame(drawVisualizer);
-  if (!analyser) return;
+  // Tuval yalnızca Dinle adımında görünür; başka adımlarda her karede boşuna çizilmesin
+  if (!analyser || document.body.dataset.screen !== 'listen') return;
   const len = analyser.frequencyBinCount, data = new Uint8Array(len);
   analyser.getByteFrequencyData(data);
   // Boyut yalnızca değiştiğinde ayarlanır (her karede ayarlamak tuvali sıfırlar ve yavaştır)
@@ -1346,7 +1358,7 @@ function restoreState(st, source) {
   } else if (st.d && Array.isArray(st.d.o) && st.d.o.length === 5) {
     const cat = isKey(GENERIC_BY_CAT, st.d.k) ? st.d.k : 'headphone';
     const offsets = st.d.o.map(v => clamp(round05(Number(v) || 0), -9, 9));
-    const name = String(st.d.n || t('custom.defaultName')).slice(0, 40);
+    const name = cleanLine(st.d.n, 40) || t('custom.defaultName');
     const id = 'custom_' + Math.abs(hashStr(name + cat + offsets.join(','))).toString(36);
     const dev = { id, cat, brand: '', model: name, char: '', charEn: '', offsets, custom: true };
     addCustomDevice(dev, { select: false, temp: !!source });
@@ -1362,8 +1374,8 @@ function restoreState(st, source) {
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
     selectedSongs = st.s.slice(0, 5)
-      .filter(s => s && typeof s.t === 'string' && isKey(GENRE_OFFSETS, s.g))
-      .map((s, i) => ({ id: Date.now() + i, title: s.t.slice(0, 120), artist: String(s.a || '').slice(0, 120), artwork: isTrustedArtwork(s.w) ? s.w : '', genreKey: s.g }));
+      .filter(s => s && typeof s.t === 'string' && cleanLine(s.t, 120) && isKey(GENRE_OFFSETS, s.g))
+      .map((s, i) => ({ id: Date.now() + i, title: cleanLine(s.t, 120), artist: cleanLine(s.a, 120), artwork: isTrustedArtwork(s.w) ? s.w : '', genreKey: s.g }));
   }
   renderSelectedSongs();
 
