@@ -6,7 +6,7 @@
     en: {
       'meta.title': 'VibEQ — Music DNA & Device-Aware Equalizer',
       'meta.desc': 'Pick your headphones, car, phone or speaker and add your 5 favorite songs. Get a custom EQ setting for Spotify, YouTube Music and Apple Music and listen to it live. Free, no account.',
-      'h1': 'Your device + 5 songs = your sound.',
+      'h1': 'Every device sounds different. So does every ear.',
       'lead': 'Pick your headphones, car or speaker and add the 5 songs you play most. Your EQ setting and a shareable card are ready in seconds.',
       'hero.note': 'No account, free, your data stays in your browser.',
       'hero.kicker': 'Device-aware equalizer',
@@ -392,7 +392,7 @@
     tr: {
       "meta.title": "VibEQ — Müzik DNA & Cihaza Özel Ekolayzır",
       "meta.desc": "Kulaklık, araç, telefon veya hoparlörünü seç; en çok dinlediğin 5 şarkıyı ekle. Spotify, YouTube Music ve Apple Music için sana özel ekolayzır ayarını bul ve canlı dinle. Ücretsiz, hesap gerekmez.",
-      "h1": "Cihazın + 5 şarkın = senin sesin.",
+      "h1": "Kulaklığın da, kulağın da farklı.",
       "lead": "Kulaklığını, arabanı ya da hoparlörünü seç, en çok dinlediğin 5 şarkıyı ekle. EQ ayarın ve paylaşılabilir kartın saniyeler içinde hazır.",
       "hero.note": "Hesap yok, ücretsiz, verin tarayıcında kalır.",
       "hero.kicker": "Cihaza özel ekolayzır",
