@@ -65,16 +65,14 @@ let abActive = null;
 // Ölçüme dayalı verisi olan cihazların ofsetlerini güncelle (data/measured.js)
 function applyMeasured() {
   let n = 0;
-  {
-    DEVICES_DB.forEach(dv => {
-      const m = MEASURED[dv.id];
-      if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) {
-        dv.offsets = m.o; dv.measured = m.src || 'AutoEq'; n++;
-        // 10 noktalı ayrıntılı eğri varsa EQ hesabı onu kullanır (js/eqfit.js)
-        if (Array.isArray(m.c) && m.c.length >= 8 && m.c.every(p => Array.isArray(p) && p.every(Number.isFinite))) dv.curve = m.c;
-      }
-    });
-  }
+  DEVICES_DB.forEach(dv => {
+    const m = MEASURED[dv.id];
+    if (m && Array.isArray(m.o) && m.o.length === 5 && m.o.every(Number.isFinite)) {
+      dv.offsets = m.o; dv.measured = m.src || 'AutoEq'; n++;
+      // 10 noktalı ayrıntılı eğri varsa EQ hesabı onu kullanır (js/eqfit.js)
+      if (Array.isArray(m.c) && m.c.length >= 8 && m.c.every(p => Array.isArray(p) && p.every(Number.isFinite))) dv.curve = m.c;
+    }
+  });
   // Alt bilgideki AutoEq notu yalnızca gerçekten ölçüme dayalı cihaz varsa görünür
   $('autoeqNote').hidden = n === 0;
   $('autoeqSep').hidden = n === 0;
@@ -254,11 +252,11 @@ function mergeSongResults(lists, limit) {
 
 // iTunes araması: ülke verilmezse Apple yalnızca ABD kataloğuna bakar ve yalnızca Türkiye
 // mağazasındaki şarkılar hiç çıkmaz. Bu yüzden Türkiye ve ABD mağazalarında birlikte aranır
-// (arayüz dilinin mağazası önce). Yalnızca iki mağaza da ulaşılamazsa hata fırlatır.
+// Sıra arayüz dilinden bağımsız sabittir: aynı arama herkese aynı şarkıyı (ve türü, yani EQ'yu) verir.
+// Yalnızca iki mağaza da ulaşılamazsa hata fırlatır.
 const ITUNES_STORES = ['tr', 'us'];
 async function searchItunes(term, limit) {
-  const stores = getLang() === 'tr' ? ITUNES_STORES : ITUNES_STORES.slice().reverse();
-  const settled = await Promise.allSettled(stores.map(c => searchItunesStore(term, limit, c)));
+  const settled = await Promise.allSettled(ITUNES_STORES.map(c => searchItunesStore(term, limit, c)));
   const lists = settled.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!lists.length) throw settled[0].reason;
   return mergeSongResults(lists, limit);
@@ -300,10 +298,12 @@ async function findSongs(term, limit = 6) {
 const GENRE_RULES = [
   ['classical', ['classical', 'klasik', 'soundtrack', 'film', 'score', 'opera', 'instrumental', 'new age', 'ambient']],
   ['edm', ['electronic', 'electronica', 'dance', 'house', 'techno', 'trance', 'dubstep', 'edm', 'drum', 'bass music', 'electro']],
-  ['hiphop', ['hip-hop', 'hip hop', 'rap', 'trap', 'drill', 'r&b', 'rnb', 'soul', 'reggaeton', 'urbano', 'latin urban', 'afrobeats', 'grime']],
-  ['rock', ['metal', 'hard rock', 'punk', 'grunge', 'rock', 'alternative', 'indie rock', 'emo', 'hardcore']],
+  ['hiphop', ['hip-hop', 'hip hop', 'rap', 'trap', 'drill', 'reggaeton', 'urbano', 'latin urban', 'afrobeats', 'grime']],
+  // "Alternative" tek başına rock sayılmaz (Billie Eilish, Coldplay gibi vokal ağırlıklı sanatçılar da bu etiketi taşır)
+  ['rock', ['metal', 'hard rock', 'punk', 'grunge', 'rock', 'indie rock', 'emo', 'hardcore']],
   ['acoustic', ['jazz', 'blues', 'acoustic', 'singer/songwriter', 'singer', 'folk', 'country', 'halk', 'türk sanat', 'turkish classical', 'arabesk', 'fantezi', 'bossa', 'lounge', 'easy listening', 'world', 'worldwide']],
-  ['pop', ['pop', 'k-pop', 'j-pop', 'türkçe pop', 'turkish pop', 'latin', 'disco', 'funk']]
+  // R&B/Soul vokal odaklıdır: hip-hop'un bas ağırlıklı eğrisi yerine pop/vokal
+  ['pop', ['pop', 'k-pop', 'j-pop', 'türkçe pop', 'turkish pop', 'r&b', 'rnb', 'soul', 'alternative', 'latin', 'disco', 'funk']]
 ];
 const ARTIST_HINTS = [
   ['hiphop', ['travis', 'kendrick', 'ezhel', 'motive', 'sagopa', 'ceza', 'uzi', 'lvbel', 'drake', 'eminem', 'cakal', 'çakal', 'blok3', 'semicenk', 'ufo361']],
@@ -1040,7 +1040,7 @@ function refreshProfileText() {
     title = `${dev} + ${dnaLabel()}`;
     note = t('eq.noteAuto', { c: deviceChar(selectedDevice) });
     if (lastShift >= 0.5) note += t('eq.noteShift', { n: round05(lastShift) });
-    if (selectedDevice.measured) note += t('eq.noteMeasured', { src: selectedDevice.measured });
+    note += selectedDevice.measured ? t('eq.noteMeasured', { src: selectedDevice.measured }) : t('eq.noteEstimated');
   } else if (activePresetKey) {
     title = `${dev} — ${t(`preset.${activePresetKey}.label`)}`;
     note = t(`preset.${activePresetKey}.note`);
