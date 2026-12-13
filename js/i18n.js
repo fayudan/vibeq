@@ -280,6 +280,7 @@
 
       'foot.privacy': "Privacy: your choices are stored only in this browser. No accounts and no cookies. We count anonymous visits with GoatCounter (no cookies, no personal data) to see which features people use. Song search and 30-second previews come from Apple's iTunes service, which receives your search text and IP address. Songs Apple doesn't have are looked up on Deezer through our own small server, so the search itself reaches Deezer without your IP address; covers and previews of those songs load from Deezer, which then sees your IP address.",
       'foot.accuracy': 'Device profiles are approximations; measurement-based ones are marked. Results vary from person to person, so fine-tune by ear.',
+      'foot.devices': 'EQ settings by device: headphones, cars, phones, speakers',
       'foot.notAffiliated': 'Brand and model names are used only to identify devices; VibEQ is not affiliated with these brands.',
       'foot.source': 'Open source on GitHub',
       'shop.title.headphone': 'Level up your headphone sound',
@@ -702,6 +703,7 @@
       "imp.userNotFound": "Kullanıcı bulunamadı ya da listesi boş.",
       "foot.privacy": "Gizlilik: seçimlerin yalnızca bu tarayıcıda saklanır. Hesap yok, çerez yok. Hangi özelliklerin kullanıldığını görmek için anonim ziyaretleri GoatCounter ile sayıyoruz (çerez yok, kişisel veri yok). Şarkı arama ve 30 saniyelik önizlemeler Apple'ın iTunes servisinden gelir; bu servis arama metnini ve IP adresini görür. Apple'da olmayan şarkılar kendi küçük sunucumuz üzerinden Deezer'da aranır; arama Deezer'a IP adresin olmadan gider. Bu şarkıların kapak ve önizlemeleri Deezer'dan yüklendiği için o sırada Deezer IP adresini görür.",
       "foot.accuracy": "Cihaz profilleri yaklaşık değerlerdir; ölçüme dayananlar işaretlidir. Sonuçlar sana göre değişebilir, kulağına göre ince ayar yap.",
+      "foot.devices": "Cihaza göre EQ ayarları: kulaklık, araç, telefon, hoparlör",
       "foot.notAffiliated": "Marka ve model adları yalnızca cihaz tanımlamak için kullanılmıştır; VibEQ bu markalarla bağlantılı değildir.",
       "foot.source": "GitHub'da açık kaynak",
       "shop.title.headphone": "Kulaklık sesini bir üst seviyeye taşı",

@@ -1,0 +1,39 @@
+/* VibEQ — cihaza özel sayfalar (/eq/…, tools/build_pages.js üretir). Renkler css/style.css ile aynı. */
+:root {
+  --bg: #0b0d14; --card: #11141c; --raised: #1a1e28;
+  --line: rgba(238, 240, 245, 0.08); --line-2: rgba(238, 240, 245, 0.16);
+  --text: #eef0f5; --text-2: #a3a9b8; --muted: #7a8296;
+  --accent: #E8FF5A; --on-accent: #0b0d14;
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font); }
+a { color: var(--accent); }
+.top, main, footer { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 64px; border-bottom: 1px solid var(--line); }
+.brand { color: var(--text); font-weight: 600; font-size: 1.125rem; text-decoration: none; }
+.lang { color: var(--text-2); font-size: 0.875rem; }
+main { padding-top: 32px; padding-bottom: 48px; }
+.crumbs { font-size: 0.875rem; color: var(--muted); }
+.crumbs a { color: var(--text-2); }
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; font-weight: 600; margin: 16px 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; font-weight: 600; margin: 40px 0 12px; }
+.lead { font-size: 1.125rem; color: var(--text); margin: 0 0 8px; }
+.meta, .note { color: var(--text-2); font-size: 0.9375rem; }
+.tbl { overflow-x: auto; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 0.9375rem; }
+th, td { padding: 10px 12px; text-align: center; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 0.8125rem; border-bottom: 1px solid var(--line); }
+td { color: var(--accent); font-weight: 500; }
+td.rh { color: var(--text); font-family: var(--font); text-align: left; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+.steps { color: var(--text-2); padding-left: 20px; margin: 12px 0 0; }
+.steps b { color: var(--text); font-weight: 500; }
+.cta { margin: 40px 0; padding: 24px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--raised); }
+.cta p { margin: 12px 0 0; color: var(--text-2); font-size: 0.9375rem; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+.links { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 24px; }
+.links a { color: var(--text-2); text-decoration: none; display: block; padding: 4px 0; }
+.links a:hover { color: var(--text); text-decoration: underline; }
+footer { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 32px; color: var(--muted); font-size: 0.8125rem; }
