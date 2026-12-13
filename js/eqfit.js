@@ -137,17 +137,44 @@ function calibCurvePoints(c) {
   return [[25, b], [120, b], [350, b * 0.3], [800, m * 0.4], [1800, m], [3500, m * 0.6 + tr * 0.3], [7000, tr], [18000, tr]];
 }
 
+// Mekân düzeltmesi (işletme modu): oda akustiği + ortam. Kurallar:
+//  - sert yüzeyler (cam, beton, fayans) tizi ve 250 Hz uğultusunu yansıtır → kıs; yumuşak yüzeyler tizi yutar → hafif artır
+//  - büyük mekân / yüksek tavan bası toplar ve yankıyı uzatır → bas ve en üst tiz kısılır
+//  - açık alanda (teras) yansıma yok, bas kaybolur → bas artırılır; yüzey ve tavan etkisizdir
+//  - yemek saatlerinde konuşma bandı (1–3 kHz) geri çekilir: müzik sohbeti bastırmaz; bar/gece daha canlı
+const VENUE_TIME = {
+  breakfast: { low: -1, speech: -2.5, high: 0 },
+  lunch: { low: 0, speech: -2, high: 0 },
+  dinner: { low: 0.5, speech: -2, high: 0 },
+  bar: { low: 1.5, speech: 0, high: 1 }
+};
+function venueCurvePoints(v) {
+  const out = v.space === 'out';
+  const hard = !out && v.surf === 'hard', soft = !out && v.surf === 'soft';
+  const big = v.size === 'l', high = !out && v.ceil === 'high';
+  const tm = VENUE_TIME[v.time] || VENUE_TIME.dinner;
+  const low = (out ? 2 : 0) + (big ? -2 : 0) + (high ? -1 : 0) + tm.low;
+  const lowMid = (out ? 1 : 0) + (hard ? -1.5 : 0) + (big ? -1 : 0);
+  const pres = (hard ? -1.5 : 0) + (soft ? 1 : 0);
+  const top = (hard ? -2.5 : 0) + (soft ? 1.5 : 0) + (high ? -1 : 0) + tm.high;
+  return [[40, low], [100, low], [250, lowMid], [500, tm.speech * 0.3], [1000, tm.speech * 0.6], [2000, tm.speech],
+    [3000, tm.speech * 0.8 + pres * 0.3], [5000, pres], [10000, top], [16000, top]];
+}
+
 // Hedef eğri (ızgarada dB). shift: ortalamayı yukarı taşımamak için uygulanan aşağı kaydırma.
-function buildTarget(dev, genre5, calib) {
+// venue: işletme modunda mekân ayarları (yoksa null)
+function buildTarget(dev, genre5, calib, venue) {
   const devPts = deviceCurvePoints(dev);
   const genrePts = FREQUENCIES.map((f, i) => [f, clamp((genre5 && genre5[i]) || 0, -GENRE_LIMIT, GENRE_LIMIT) * GENRE_WEIGHT]);
   const calPts = calibCurvePoints(calib);
-  const raw = FIT_GRID.map(f => interpCurve(devPts, f) + interpCurve(genrePts, f) + interpCurve(calPts, f));
+  const venPts = venue ? venueCurvePoints(venue) : [[1000, 0]];
+  const raw = FIT_GRID.map(f => interpCurve(devPts, f) + interpCurve(genrePts, f) + interpCurve(calPts, f) + interpCurve(venPts, f));
   // Ortalama artıdaysa eğriyi o kadar aşağı kaydır (ses seviyesi yükselmesin, bozulma olmasın)
   let sw = 0, s = 0;
   FIT_GRID.forEach((f, j) => { if (f >= 40 && f <= 12000) { s += raw[j]; sw++; } });
   const shift = Math.max(0, s / sw);
-  const target = raw.map(v => Math.min(TARGET_MAX_BOOST, v - shift));
+  // Derin bası çalamayan hoparlörde 90 Hz altı son eğride hiç artırılmaz (yalnızca bozulma getirir)
+  const target = raw.map((v, j) => Math.min(dev && dev.noSub && FIT_GRID[j] < 90 ? 0 : TARGET_MAX_BOOST, v - shift));
   return { target, shift, raw5: FREQUENCIES.map(f => interpCurve(FIT_GRID.map((x, j) => [x, raw[j]]), f)) };
 }
 

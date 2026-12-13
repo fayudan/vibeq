@@ -4,7 +4,7 @@
 // Değerler cihazların bilinen karakterine dayalı YAKLAŞIK değerlerdir, ölçüm değildir.
 // Katkı vermek için: aşağıdaki listeye d(...) satırı eklemen yeterli.
 //   d(id, kategori, marka, model, karakter (TR), karakter (EN), offsets)
-// Kategoriler: headphone | car | phone | speaker | laptop
+// Kategoriler: headphone | car | phone | speaker | laptop | venue (kafe, restoran gibi işletmeler)
 
 const DEVICES_DB = [];
 function d(id, cat, brand, model, char, charEn, offsets) {
@@ -135,6 +135,18 @@ d('gaming_laptop', 'laptop', 'Asus ROG / MSI / Razer', 'Oyuncu Dizüstü', 'Daha
 d('tv_speaker', 'laptop', 'Samsung / LG / Sony / TCL', 'TV Dahili Hoparlör', 'Dar ve ince, vokal zayıf', 'Narrow and thin, vocals recessed', [-3.0, 2.0, 1.5, 2.0, 2.0]);
 d('generic_laptop', 'laptop', 'Genel', 'Diğer laptop / TV', 'İnce hoparlör telafisi', 'Thin speaker compensation', [-3.5, 3.0, 1.0, 2.0, 2.0]);
 
+// ---------- İŞLETME (kafe, restoran, bar) ----------
+// Her sistemin kendi kontrolleri (amfi düğmeleri, mikser, uygulama) dosyanın sonundaki VENUE_EQ'de.
+// noSub: küçük tavan hoparlörleri derin bası çalamaz; artırılırsa yalnızca bozulma olur.
+d('venue_ceiling', 'venue', 'TOA / Inter-M / Bosch / Apart', 'Tavan hoparlörü + hat amfisi (100 V)', 'Küçük hoparlör, derin bas yok', 'Small drivers, no deep bass', [-1.0, 1.0, 0.0, 0.5, 1.5]);
+d('venue_wall', 'venue', 'JBL / Bose / Yamaha', 'Duvar hoparlörü (Control, FreeSpace, VXS) + amfi', 'Dengeli, sınırlı alt bas', 'Balanced, limited sub-bass', [0.0, 0.5, 0.0, 0.5, 1.0]);
+d('venue_sonos', 'venue', 'Sonos', 'One / Era / Five / Amp (mekân kurulumu)', 'Dolgun, hafif yumuşak tiz', 'Full, slightly soft treble', [1.0, 0.0, 0.0, 0.5, 0.5]);
+d('venue_pa', 'venue', 'JBL / Yamaha / Behringer', 'Aktif kolon + mikser (EON, DXR, Xenyx)', 'Güçlü, öne çıkan orta', 'Powerful, forward mids', [0.5, -0.5, 0.0, 0.0, 0.5]);
+d('venue_party', 'venue', 'JBL / Sony / LG', 'Bluetooth parti hoparlörü (PartyBox, XV, XBOOM)', 'Bas ağırlıklı, boğuk orta', 'Bass-heavy, recessed mids', [-1.5, -0.5, 1.0, 1.0, 1.0]);
+d('venue_dsp', 'venue', 'Genel', 'Grafik EQ / DSP işlemci (10 bant)', 'Sistemin kendi karakteri', 'Depends on your speakers', [0.0, 0.0, 0.0, 0.0, 0.0]);
+d('generic_venue', 'venue', 'Genel', 'Diğer işletme ses sistemi', 'Nötr başlangıç noktası', 'Neutral starting point', [0.0, 0.5, 0.0, 0.5, 1.0]);
+DEVICES_DB.find(x => x.id === 'venue_ceiling').noSub = true;
+
 // ---------- Müzik türü akustik profilleri ----------
 const GENRE_OFFSETS = {
   pop:       { name: 'Pop / Vokal',    nameEn: 'Pop / Vocal',      color: '#FF5CA8', offsets: [1.0, 0.5, 1.5, 2.0, 1.5] },
@@ -150,6 +162,10 @@ const MODEL_EN = {
   generic_hp: 'Other headphones (unknown model)', generic_iem: 'Other earbuds (unknown model)',
   generic_car: 'Other car (unknown system)', generic_phone: 'Other phone / tablet',
   generic_bt_spk: 'Other speaker (unknown model)', generic_laptop: 'Other laptop / TV',
+  venue_ceiling: 'Ceiling speakers + line amplifier (100 V)', venue_wall: 'Wall speakers (Control, FreeSpace, VXS) + amplifier',
+  venue_sonos: 'One / Era / Five / Amp (venue setup)', venue_pa: 'Powered speakers + mixer (EON, DXR, Xenyx)',
+  venue_party: 'Bluetooth party speaker (PartyBox, XV, XBOOM)', venue_dsp: 'Graphic EQ / DSP processor (10 bands)',
+  generic_venue: 'Other venue sound system',
   merc_burm: 'Burmester Sound System', audi_bo: 'Bang & Olufsen / Standard', bmw_hk: 'Harman Kardon / Standard',
   vw_beats: 'Beats / Standard', seat_cupra: 'Sennheiser / Beats / Standard', toyota_jbl: 'JBL / Standard System',
   lexus_ml: 'Mark Levinson / Standard', nissan_mazda: 'Bose / Standard', renault_fiat: 'Bose / Arkamys / Standard',
@@ -251,5 +267,46 @@ function carEqFor(dev) {
   return Object.assign({}, prof, tr, {
     base: prof,
     bands: prof.bands.map(b => Object.assign({}, b, { label: CAR_BAND_TR[b.label] || b.label, key: b.label }))
+  });
+}
+
+// ---------- İşletme ses sistemlerinin kendi kontrolleri ----------
+// Alanlar CAR_EQ ile aynı. panel: etiketler cihazın üstünde İngilizce basılı (BASS, TREBLE), çevrilmez.
+// Aralıklar bu sınıftaki yaygın cihazların kılavuzlarından (amfi ±10 dB, mikser kanalı ±15 dB, Sonos −10…+10).
+const VENUE_EQ = {
+  amp: { name: 'Mixer amplifier', path: 'Front panel › BASS / TREBLE knobs', panel: true,
+    bands: [{ label: 'BASS', freq: 100 }, { label: 'TREBLE', freq: 10000 }], max: 10, unit: 'dB',
+    note: "Most knobs are marked −10 … +10 dB. If yours has no marks, straight up (12 o'clock) is 0." },
+  mixer: { name: 'Mixer channel EQ', path: 'Music channel › LOW / MID / HIGH', panel: true,
+    bands: [{ label: 'LOW', freq: 80 }, { label: 'MID', freq: 2500 }, { label: 'HIGH', freq: 12000 }], max: 15, unit: 'dB',
+    note: 'Use the channel the music plays through; leave the microphone channels as they are.' },
+  sonos: { name: 'Sonos app', path: 'Settings › (your room) › Sound › EQ › Bass / Treble',
+    bands: [{ label: 'Bass', freq: 100 }, { label: 'Treble', freq: 10000 }], max: 10, unit: 'step',
+    note: 'If Trueplay is available, run it first, then set these.' },
+  app: { name: 'Speaker app EQ', path: 'Speaker app › EQ › Bass / Mid / Treble', bands: CAR_BMT, max: null, unit: 'step' },
+  geq: { name: 'Graphic EQ / DSP', path: 'EQ page › one fader per band', panel: true,
+    bands: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000].map(f => ({ label: f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', freq: f })),
+    max: 12, unit: 'dB', note: 'On a 15 or 31-band EQ, set the bands in between to match their neighbours.' }
+};
+const VENUE_EQ_OF = { venue_ceiling: 'amp', venue_wall: 'amp', venue_sonos: 'sonos', venue_pa: 'mixer', venue_party: 'app', venue_dsp: 'geq' };
+const VENUE_EQ_TR = {
+  amp: { name: 'Mikser amfi', path: 'Ön panel › BASS / TREBLE düğmeleri',
+    note: 'Düğmelerin çoğunda −10 … +10 dB yazar. Seninkinde yazı yoksa tam yukarı (saat 12) 0 demektir.' },
+  mixer: { name: 'Mikser kanal EQ', path: 'Müzik kanalı › LOW / MID / HIGH',
+    note: 'Müziğin çaldığı kanalı ayarla; mikrofon kanallarına dokunma.' },
+  sonos: { name: 'Sonos uygulaması', path: 'Ayarlar › (oda) › Ses › EQ › Bas / Tiz',
+    note: 'Trueplay varsa önce onu çalıştır, sonra bu değerleri ver.' },
+  app: { name: 'Hoparlör uygulaması EQ', path: 'Hoparlör uygulaması › EQ › Bas / Orta / Tiz' },
+  geq: { name: 'Grafik EQ / DSP', path: 'EQ sayfası › her bant için bir kaydırıcı',
+    note: '15 ya da 31 bantlı EQ\'da aradaki bantları komşularına göre ayarla.' }
+};
+function venueEqFor(dev) {
+  const key = (dev && VENUE_EQ_OF[dev.id]) || 'amp';
+  const prof = VENUE_EQ[key];
+  const bands = prof.bands.map(b => Object.assign({}, b, { key: b.label }));
+  if (getLang() !== 'tr') return Object.assign({}, prof, { base: prof, bands });
+  return Object.assign({}, prof, VENUE_EQ_TR[key], {
+    base: prof,
+    bands: prof.panel ? bands : bands.map(b => Object.assign(b, { label: CAR_BAND_TR[b.label] || b.label }))
   });
 }

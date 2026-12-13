@@ -872,8 +872,8 @@ canvas { display: block; width: 100%; height: 100%; }
 }
 .adv-pane .apply-steps { flex: none; }
 
-/* ---------- Araç modu: yalnızca arabanın kendi EQ rehberi ---------- */
-body.car-mode #platformTabs, body.car-mode #advFold { display: none !important; }
+/* ---------- Araba / işletme modu: yalnızca cihazın kendi EQ rehberi ---------- */
+body.hw-mode #platformTabs, body.hw-mode #advFold { display: none !important; }
 .car-note { font-size: 0.875rem; line-height: 1.5; color: var(--text-2); background: var(--raised); border-radius: var(--r-control); padding: 12px 16px; }
 
 /* ---------- EQ: "What does each band do?" ---------- */
@@ -979,4 +979,35 @@ body.car-mode #platformTabs, body.car-mode #advFold { display: none !important; 
   .contact-welcome { grid-template-columns: 1fr; padding-top: 32px; }
   .contact-welcome h3 { grid-row: auto; font-size: 1.75rem; }
   .contact-welcome > :not(h3) { grid-column: 1; }
+}
+
+/* ---------- İşletme modu (js/venue.js) ---------- */
+body:not(.venue-mode) #venueFold { display: none; }
+.venue-fold { margin-bottom: 16px; }
+.venue-body { display: flex; flex-direction: column; gap: 14px; }
+.venue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.venue-q { display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; color: var(--text-2); }
+.venue-level { font-size: 0.9375rem; line-height: 1.5; background: var(--raised); border-radius: var(--r-control); padding: 12px 16px; }
+.venue-card { display: none; }
+
+/* Yazdırma: yalnızca personel kartı, beyaz kâğıt üzerinde siyah */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body > :not(#venueCard) { display: none !important; }
+  body { background: #fff !important; }
+  .venue-card { display: block; color: #000; font-size: 11pt; line-height: 1.45; }
+  .vc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+  .vc-head h1 { font-size: 20pt; margin: 0 0 4px; }
+  .vc-dev { font-weight: 700; margin: 0; }
+  .vc-room { margin: 2px 0 0; color: #333; }
+  .vc-qr { width: 30mm; height: 30mm; }
+  .vc-path { margin: 12px 0; }
+  .vc-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+  .vc-table th, .vc-table td { border: 1px solid #000; padding: 6px 8px; text-align: center; }
+  .vc-table thead th { background: #eee; }
+  .vc-table tbody th { text-align: left; }
+  .vc-table tr.now { font-weight: 700; }
+  .vc-notes { padding-left: 18px; margin: 0; }
+  .vc-notes li { margin-bottom: 4px; }
+  .vc-foot { margin-top: 14px; color: #555; font-size: 9pt; }
 }

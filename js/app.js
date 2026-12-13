@@ -145,7 +145,7 @@ function renderDevices() {
 
 function selectDevice(d) {
   selectedDevice = d;
-  applyCarMode();
+  applyHwMode();
   renderDevices();
   recalculateEQ();
   renderCalib();
@@ -154,14 +154,14 @@ function selectDevice(d) {
 
 function removeCustomDevice(id) {
   customDevices = customDevices.filter(d => d.id !== id);
-  if (selectedDevice.id === id) { selectedDevice = DEVICES_DB[0]; applyCarMode(); }
+  if (selectedDevice.id === id) { selectedDevice = DEVICES_DB[0]; applyHwMode(); }
   saveCustomDevices();
   renderDevices();
   recalculateEQ();
 }
 
 // --- Özel cihaz: kullanıcı "şu bölgeyi fazla/az veriyor" der, biz tersini hesaplarız ---
-const GENERIC_BY_CAT = { headphone: 'generic_hp', car: 'generic_car', phone: 'generic_phone', speaker: 'generic_bt_spk', laptop: 'generic_laptop' };
+const GENERIC_BY_CAT = { headphone: 'generic_hp', car: 'generic_car', phone: 'generic_phone', speaker: 'generic_bt_spk', laptop: 'generic_laptop', venue: 'generic_venue' };
 
 function buildCustomDevice(name, cat, bass, mid, treble) {
   const base = (DEVICES_DB.find(x => x.id === GENERIC_BY_CAT[cat]) || DEVICES_DB[0]).offsets;
@@ -610,39 +610,41 @@ const PLATFORMS = {
 
 function platformName(p) { return p === 'ytmusic' ? t('plat.name.ytmusic') : PLATFORMS[p].name; }
 
-// ---------- Araç modu ----------
-// Araba seçilince müzik uygulaması sekmeleri gizlenir; EQ arabanın kendi menüsüne
-// (data/devices.js içindeki CAR_EQ) göre kurulur: bantlar = arabanın kontrolleri.
+// ---------- Kendi kontrolleri olan cihazlar: araba ve işletme ----------
+// Araba ya da işletme ses sistemi seçilince müzik uygulaması sekmeleri gizlenir; EQ cihazın kendi
+// kontrollerine göre kurulur (data/devices.js içindeki CAR_EQ / VENUE_EQ): bantlar = cihazın düğmeleri.
 let lastAppPlatform = 'spotify';
-function isCarMode() { return !!selectedDevice && selectedDevice.cat === 'car'; }
+function isVenueMode() { return !!selectedDevice && selectedDevice.cat === 'venue'; }
+function isHwMode() { return !!selectedDevice && (selectedDevice.cat === 'car' || isVenueMode()); }
 
-function syncCarPlatform() {
-  const prof = carEqFor(selectedDevice);
-  PLATFORMS.car = { name: prof.name, car: prof, bands: prof.bands.map(b => ({ freq: b.freq, label: b.label, key: b.key || b.label, desc: '' })) };
+function syncHwPlatform() {
+  const prof = isVenueMode() ? venueEqFor(selectedDevice) : carEqFor(selectedDevice);
+  PLATFORMS.hw = { name: prof.name, prof, bands: prof.bands.map(b => ({ freq: b.freq, label: b.label, key: b.key || b.label, desc: '' })) };
 }
-syncCarPlatform();
+syncHwPlatform();
 
-function applyCarMode() {
-  const car = isCarMode();
-  document.body.classList.toggle('car-mode', car);
-  if (car) {
-    if (currentPlatform !== 'car') lastAppPlatform = currentPlatform;
-    syncCarPlatform();
-    setPlatformUI('car');
-  } else if (currentPlatform === 'car') {
+function applyHwMode() {
+  const hw = isHwMode();
+  document.body.classList.toggle('hw-mode', hw);
+  document.body.classList.toggle('venue-mode', isVenueMode());
+  if (hw) {
+    if (currentPlatform !== 'hw') lastAppPlatform = currentPlatform;
+    syncHwPlatform();
+    setPlatformUI('hw');
+  } else if (currentPlatform === 'hw') {
     setPlatformUI(lastAppPlatform || 'spotify');
   }
   buildAudioFilters();
 }
 
-// Arabanın ekranında gösterilecek değer. Kademeli sistemlerde ±10 dB, arabanın tam
-// aralığına (doğrulanmadıysa ±5) eşlenir; dB gösteren sistemlerde dB olarak kalır.
-function carValue(db, prof) {
-  if (prof.unit === 'dB') return clamp(round05(db), -12, 12);
+// Cihazın kendi ekranında / düğmesinde gösterilecek değer. Kademeli sistemlerde ±10 dB, cihazın tam
+// aralığına (doğrulanmadıysa ±5) eşlenir; dB gösteren sistemlerde dB olarak kalır (aralığı biliniyorsa onunla sınırlı).
+function hwValue(db, prof) {
+  if (prof.unit === 'dB') { const m = prof.max || 12; return clamp(round05(db), -m, m); }
   const max = prof.max || 5;
   return clamp(Math.round((db / 10) * max), -max, max);
 }
-function formatCar(v, prof) {
+function formatHw(v, prof) {
   const s = (v > 0 ? '+' : '') + v;
   return prof.unit === 'dB' ? s + ' dB' : s;
 }
@@ -1023,7 +1025,7 @@ function recalculateEQ() {
   // Ortalaması artıdaysa aşağı kaydırılır: biçim aynı kalır, ses seviyesi yükselmez.
   // Kaydırıcılar, bantların örtüşmesi hesaba katılarak hedefe en yakın duyulan eğriyi
   // verecek şekilde hesaplanır (js/eqfit.js).
-  const { target, shift, raw5 } = buildTarget(selectedDevice, userDnaOffsets, getCalib());
+  const { target, shift, raw5 } = buildTarget(selectedDevice, userDnaOffsets, getCalib(), isVenueMode() ? venueSettings : null);
   lastShift = shift;
   currentGains = fitBandsToTarget(target, PLATFORMS[currentPlatform].bands);
   refreshProfileText();
@@ -1040,6 +1042,7 @@ function refreshProfileText() {
     title = `${dev} + ${dnaLabel()}`;
     note = t('eq.noteAuto', { c: deviceChar(selectedDevice) });
     if (lastShift >= 0.5) note += t('eq.noteShift', { n: round05(lastShift) });
+    if (isVenueMode()) note += t('eq.noteVenue');
     note += selectedDevice.measured ? t('eq.noteMeasured', { src: selectedDevice.measured }) : t('eq.noteEstimated');
   } else if (activePresetKey) {
     title = `${dev} — ${t(`preset.${activePresetKey}.label`)}`;
@@ -1066,9 +1069,9 @@ function updateSlidersUI(base5ForIos) {
     badge.classList.remove('neg', 'zero');
     if (val < 0) badge.classList.add('neg');
     else if (val === 0) badge.classList.add('zero');
-    if (currentPlatform === 'car') {
-      const prof = PLATFORMS.car.car;
-      parts.push(`${bands[i].label}: ${formatCar(carValue(val, prof), prof)}`);
+    if (currentPlatform === 'hw') {
+      const prof = PLATFORMS.hw.prof;
+      parts.push(`${bands[i].label}: ${formatHw(hwValue(val, prof), prof)}`);
     } else {
       parts.push(`${bands[i].label.replace(' ', '')}: ${formatDb(val)}`);
     }
@@ -1168,8 +1171,8 @@ function saveAbSlot(slot) {
 function applyAbSlot(slot) {
   const s = abSlots[slot];
   if (!s) { if (!abSlots.A || !abSlots.B) toast(t('ab.needBoth')); return; }
-  // Araba ile müzik uygulaması arasında, ayrıca arabadan arabaya (2, 3 ya da 5 kontrol) bant düzeni farklı; karışmasın
-  if ((s.platform === 'car') !== isCarMode() || s.gains.length !== PLATFORMS[s.platform].bands.length) {
+  // Cihaz kontrolleri ile müzik uygulaması arasında, ayrıca cihazdan cihaza (2, 3 ya da 5 kontrol) bant düzeni farklı; karışmasın
+  if ((s.platform === 'hw') !== isHwMode() || s.gains.length !== PLATFORMS[s.platform].bands.length) {
     toast(t('ab.modeMismatch')); return;
   }
   if (s.platform !== currentPlatform) { setPlatformUI(s.platform); buildAudioFilters(); }
@@ -1337,6 +1340,7 @@ function captureState() {
   // Kulakla ince ayar: link/profil açıldığında aynı EQ çıksın
   const c = calibToArr();
   if (c) st.c = c;
+  if (isVenueMode()) st.v = Object.assign({}, venueSettings);
   return st;
 }
 
@@ -1364,11 +1368,14 @@ function restoreState(st, source) {
     addCustomDevice(dev, { select: false, temp: !!source });
     selectedDevice = customDevices.find(x => x.id === id) || dev;
   }
-  applyCarMode();
+  applyHwMode();
 
   // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir).
   // Link: yalnızca bu oturumda görünür, açan kişinin kayıtlı ince ayarı silinmez / ezilmez.
   // Son durum: ince ayar zaten kendi kaydında duruyor, dokunulmaz.
+  // Mekân ayarları (yalnızca geçerli seçenekler; eksikler varsayılan)
+  if (st.v && typeof st.v === 'object') setVenueSettings(st.v);
+
   if (source !== 'own') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source === 'link');
 
   // Şarkılar (en fazla 5, türler doğrulanır)
@@ -1384,8 +1391,8 @@ function restoreState(st, source) {
 
   // Platform + ayar
   let plat = isKey(PLATFORMS, st.p) ? st.p : currentPlatform;
-  if (isCarMode()) plat = 'car';
-  else if (plat === 'car') plat = lastAppPlatform || 'spotify';
+  if (isHwMode()) plat = 'hw';
+  else if (plat === 'hw') plat = lastAppPlatform || 'spotify';
   setPlatformUI(plat);
   if (st.k === '' && Array.isArray(st.g) && st.g.length === PLATFORMS[plat].bands.length) {
     markEdited();
@@ -1424,6 +1431,7 @@ function renderAll() {
   if (lb) lb.textContent = t('lang.switch');
   renderProfiles();
   renderCalib();
+  renderVenue();
   // Dil değişince diğer modüllerin metinlerini de yenile
   renderBandGuide();
   renderApplyGuide();
@@ -1433,7 +1441,7 @@ function renderAll() {
   document.querySelectorAll('[data-steps]').forEach(ol => { ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
 }
 
-window.onLangChange = () => { syncCarPlatform(); renderAll(); };
+window.onLangChange = () => { syncHwPlatform(); renderAll(); };
 
 function bindEvents() {
   bindCalib();

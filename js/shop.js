@@ -5,7 +5,8 @@ const SHOP_ITEMS = {
   car: [['shop.car1', 'car component speakers'], ['shop.car2', 'compact powered car subwoofer'], ['shop.car3', 'car bluetooth audio receiver']],
   phone: [['shop.ph1', 'wireless earbuds'], ['shop.ph2', 'portable bluetooth speaker'], ['shop.hp3', 'usb c dac headphone amp']],
   speaker: [['shop.sp1', 'bookshelf speakers'], ['shop.sp2', 'speaker isolation pads'], ['shop.ph2', 'portable bluetooth speaker']],
-  laptop: [['shop.lp1', 'usb desktop speakers'], ['shop.hp3', 'usb c dac headphone amp'], ['shop.hp1', 'wireless over-ear headphones']]
+  laptop: [['shop.lp1', 'usb desktop speakers'], ['shop.hp3', 'usb c dac headphone amp'], ['shop.hp1', 'wireless over-ear headphones']],
+  venue: [['shop.ven1', '100v ceiling speakers'], ['shop.ven2', 'mixer amplifier 100v'], ['shop.ven3', 'acoustic panels']]
 };
 
 // Türkiye'deki ziyaretçi mi? (saat dilimi ya da tarayıcı dili)

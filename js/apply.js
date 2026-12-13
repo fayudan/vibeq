@@ -20,16 +20,16 @@ function applySteps(prefix) {
 
 function renderApplySliders() {
   const bands = PLATFORMS[currentPlatform].bands;
-  const prof = currentPlatform === 'car' ? PLATFORMS.car.car : null;
+  const prof = currentPlatform === 'hw' ? PLATFORMS.hw.prof : null;
   const box = $('applySliders');
   box.style.setProperty('--n', bands.length);
   box.classList.toggle('many', bands.length > 6);
   box.innerHTML = bands.map((b, i) => {
     const db = currentGains[i] || 0;
-    // Arabada arabanın kendi birimi (kademe ya da dB), uygulamalarda dB
-    const v = prof ? carValue(db, prof) : round05(db);
-    const range = prof ? (prof.unit === 'dB' ? 12 : (prof.max || 5)) : 12;
-    const label = prof ? formatCar(v, prof).replace(' dB', '') : `${v > 0 ? '+' : ''}${v}`;
+    // Araba / işletme sisteminde cihazın kendi birimi (kademe ya da dB), uygulamalarda dB
+    const v = prof ? hwValue(db, prof) : round05(db);
+    const range = prof ? (prof.max || (prof.unit === 'dB' ? 12 : 5)) : 12;
+    const label = prof ? formatHw(v, prof).replace(' dB', '') : `${v > 0 ? '+' : ''}${v}`;
     const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero';
     const top = 50 - (clamp(v, -range, range) / range) * 50;
     return `<div class="as-col">
@@ -40,18 +40,26 @@ function renderApplySliders() {
   }).join('');
 }
 
-function renderCarGuide() {
-  const prof = PLATFORMS.car.car;
-  const brand = selectedDevice.custom || selectedDevice.brand === 'Genel' ? t('apply.car.yourCar') : pick(selectedDevice, 'brand');
-  $('recipeHeading').textContent = t('apply.heading.car', { car: brand });
-  $('applySteps').innerHTML = [t('apply.car.s1', { path: prof.path }), t('apply.car.s2'), t('apply.car.s3')]
-    .map(v => `<li><span>${applyBold(v)}</span></li>`).join('');
+// Araba ya da işletme ses sisteminin kendi kontrolleri için tarif
+function renderHwGuide() {
+  const prof = PLATFORMS.hw.prof;
+  const venue = isVenueMode();
+  if (venue) {
+    $('recipeHeading').textContent = t('apply.heading.venue', { sys: prof.name });
+    $('applySteps').innerHTML = [t('apply.venue.s1', { path: prof.path }), t('apply.venue.s2'), t('apply.venue.s3')]
+      .map(v => `<li><span>${applyBold(v)}</span></li>`).join('');
+  } else {
+    const brand = selectedDevice.custom || selectedDevice.brand === 'Genel' ? t('apply.car.yourCar') : pick(selectedDevice, 'brand');
+    $('recipeHeading').textContent = t('apply.heading.car', { car: brand });
+    $('applySteps').innerHTML = [t('apply.car.s1', { path: prof.path }), t('apply.car.s2'), t('apply.car.s3')]
+      .map(v => `<li><span>${applyBold(v)}</span></li>`).join('');
+  }
   const notes = [];
   if (prof.note) notes.push(prof.note);
-  if (prof.unit === 'dB') notes.push(t('apply.car.unitDb'));
+  if (prof.unit === 'dB') notes.push(t(venue ? 'apply.venue.unitDb' : 'apply.car.unitDb'));
   else if (prof.max) notes.push(t('apply.car.scaleKnown', { max: prof.max }));
   else notes.push(t('apply.car.scaleUnknown'));
-  if ((prof.base || prof) === CAR_EQ.generic) notes.push(t('apply.car.generic'));
+  if (!venue && (prof.base || prof) === CAR_EQ.generic) notes.push(t('apply.car.generic'));
   $('carNote').textContent = notes.join(' ');
 }
 
@@ -59,9 +67,9 @@ function renderCarGuide() {
 function renderApplyGuide() {
   if (!$('applyBox')) return;
   const plat = currentPlatform;
-  const car = plat === 'car';
-  $('carNote').hidden = !car;
-  if (car) renderCarGuide();
+  const hw = plat === 'hw';
+  $('carNote').hidden = !hw;
+  if (hw) renderHwGuide();
   else {
     $('recipeHeading').textContent = t('apply.heading.' + plat);
     $('applySteps').innerHTML = applySteps('apply.' + plat);
