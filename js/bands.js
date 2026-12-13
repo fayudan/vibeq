@@ -19,6 +19,12 @@ const APP_FIXES = [
   { k: 'harsh', act: 'lower', zones: ['presence', 'air'] },
   { k: 'flat', act: 'raiseV', zones: ['sub', 'air'] }
 ];
+// İşletmede kontroller frekansa göre bölgelere ayrılır (BASS 100 Hz → bas, TREBLE 10 kHz → parlaklık)
+const VENUE_FIXES = [
+  { k: 'boomy', act: 'lower', zones: ['sub', 'bass'] },
+  { k: 'harshRoom', act: 'lower', zones: ['presence', 'brilliance', 'air'] },
+  { k: 'talk', act: 'lower', zones: ['mid', 'presence'] }
+];
 const CAR_FIXES = [
   { k: 'road', act: 'raise', zones: ['carBass', 'carTreble'] },
   { k: 'rattle', act: 'lower', zones: ['carBass'] },
@@ -26,7 +32,7 @@ const CAR_FIXES = [
 ];
 
 function bandZone(band) {
-  if (currentPlatform === 'car') return CAR_ZONE_BY_LABEL[band.key || band.label] || 'carMid';
+  if (currentPlatform === 'hw' && !isVenueMode()) return CAR_ZONE_BY_LABEL[band.key || band.label] || 'carMid';
   return BAND_ZONES.find(([, top]) => band.freq < top)[0];
 }
 
@@ -45,12 +51,13 @@ function bandForZone(zone) {
 function renderBandGuide() {
   const table = $('bandTable');
   if (!table) return;
-  const car = currentPlatform === 'car';
+  const hw = currentPlatform === 'hw';
+  const car = hw && !isVenueMode();
   const bands = PLATFORMS[currentPlatform].bands;
 
-  $('bandFold').querySelector('summary').textContent = car ? t('bands.titleCar') : t('bands.title');
+  $('bandFold').querySelector('summary').textContent = hw ? t('bands.titleCar') : t('bands.title');
 
-  const head = `<div class="band-head"><span>${escapeHtml(car ? t('bands.col.control') : t('bands.col.band'))}</span><span>${escapeHtml(t('bands.col.hear'))}</span><span>${escapeHtml(t('bands.col.much'))}</span><span>${escapeHtml(t('bands.col.little'))}</span></div>`;
+  const head = `<div class="band-head"><span>${escapeHtml(hw ? t('bands.col.control') : t('bands.col.band'))}</span><span>${escapeHtml(t('bands.col.hear'))}</span><span>${escapeHtml(t('bands.col.much'))}</span><span>${escapeHtml(t('bands.col.little'))}</span></div>`;
   const rows = bands.map((b, i) => {
     const z = bandZone(b);
     // Arabada bölge adı yerine yaklaşık frekans aralığı daha anlamlı
@@ -66,7 +73,7 @@ function renderBandGuide() {
 
   // Hızlı çözümler: bölgeleri o platformun gerçek bant adlarına çevir. Bölgelerden en az
   // birinde bant varsa gösterilir (YouTube'da 100–200 Hz yok: "muddy" yalnızca 230 Hz der)
-  const fixes = (car ? CAR_FIXES : APP_FIXES).map(f => {
+  const fixes = (car ? CAR_FIXES : hw ? VENUE_FIXES : APP_FIXES).map(f => {
     const labels = [...new Set(f.zones.map(bandForZone).filter(Boolean).map(b => b.label))];
     if (!labels.length) return '';
     return `<div class="fix-card"><b>${escapeHtml(t('bands.fix.' + f.k))}</b><span>→ ${escapeHtml(t('bands.act.' + f.act, { b: labels.join(t('bands.and')) }))}</span></div>`;

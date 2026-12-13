@@ -77,6 +77,14 @@
           "@type": "Answer",
           "text": "Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "Can cafés and restaurants use it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Pick Café & Restaurant as the device type, choose your sound system and answer a few questions about the room. You get settings for your amplifier, mixer or Sonos app, a target volume for each time of day, and a staff card to print."
+        }
       }
     ]
   }
@@ -85,7 +93,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=d905d72a">
+  <link rel="stylesheet" href="css/style.css?v=b67c5660">
 </head>
 <body data-screen="welcome">
 
@@ -183,6 +191,10 @@
             <summary data-i18n="faq.q5">Are the device values measured?</summary>
             <p data-i18n="faq.q5a">Some are based on public measurements; the rest are approximate values from each device's known sound character. You can fine-tune everything by ear.</p>
           </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q6">Can cafés and restaurants use it?</summary>
+            <p data-i18n="faq.q6a">Yes. Pick Café &amp; Restaurant as the device type, choose your sound system and answer a few questions about the room. You get settings for your amplifier, mixer or Sonos app, a target volume for each time of day, and a staff card to print.</p>
+          </details>
         </section>
         <!-- İletişim: öneri, şikâyet, hata bildirimi (e-posta) -->
         <div class="contact contact-welcome" aria-labelledby="contactTitleWelcome">
@@ -256,6 +268,7 @@
           <button class="cat-tab" data-cat="phone" data-i18n="cat.phone">Phone & Tablet</button>
           <button class="cat-tab" data-cat="speaker" data-i18n="cat.speaker">Speaker</button>
           <button class="cat-tab" data-cat="laptop" data-i18n="cat.laptop">Laptop & TV</button>
+          <button class="cat-tab" data-cat="venue" data-i18n="cat.venue">Café & Restaurant</button>
         </div>
         <div class="search-line">
           <input type="search" class="brand-search" id="brandSearch" data-i18n-ph="dev.search" placeholder="Search brand or model..." autocomplete="off">
@@ -273,6 +286,7 @@
                 <option value="phone" data-i18n="cat.phone">Phone & Tablet</option>
                 <option value="speaker" data-i18n="cat.speaker">Speaker</option>
                 <option value="laptop" data-i18n="cat.laptop">Laptop & TV</option>
+                <option value="venue" data-i18n="cat.venue">Café & Restaurant</option>
               </select>
             </div>
             <p class="custom-hint" data-i18n="custom.hint"></p>
@@ -359,6 +373,19 @@
           <button class="eq-preset-btn" data-preset="treble" data-i18n="preset.treble">Treble</button>
           <button class="eq-preset-btn" data-preset="night" data-i18n="preset.night">Night</button>
         </div>
+
+        <!-- İşletme modu: mekân soruları ve personel kartı (js/venue.js); yalnızca işletme sisteminde görünür -->
+        <details class="fold venue-fold" id="venueFold" open>
+          <summary data-i18n="venue.title">Your venue</summary>
+          <div class="venue-body">
+            <p class="calib-hint" data-i18n="venue.hint">Tell us about the room. The EQ adapts to its acoustics and to the time of day.</p>
+            <div class="venue-grid" id="venueGrid"></div>
+            <p class="venue-level" id="venueLevel"></p>
+            <div class="apply-actions">
+              <button class="btn-ghost" id="venuePrintBtn" type="button" data-i18n="venue.print">Print staff card</button>
+            </div>
+          </div>
+        </details>
 
         <!-- Kulakla ince ayar (js/calib.js) -->
         <details class="fold calib-fold" id="calibFold">
@@ -626,25 +653,29 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Yazdırılabilir personel kartı (js/venue.js); ekranda gizli -->
+  <section class="venue-card" id="venueCard" aria-hidden="true"></section>
+
   <script src="js/config.js?v=7a615d37"></script>
   <script src="js/analytics.js?v=0d6b0345"></script>
-  <script src="js/i18n.js?v=fd615853"></script>
-  <script src="data/devices.js?v=d6cf0a37"></script>
+  <script src="js/i18n.js?v=aa715efb"></script>
+  <script src="data/devices.js?v=19b378a8"></script>
   <script src="data/measured.js?v=793a9b0c"></script>
-  <script src="js/eqfit.js?v=6a91f039"></script>
+  <script src="js/eqfit.js?v=94108179"></script>
   <script src="js/calib.js?v=00dcd98e"></script>
-  <script src="js/app.js?v=626014aa"></script>
+  <script src="js/app.js?v=b8256bd5"></script>
   <script src="js/storage.js?v=7389ebd7"></script>
   <script src="js/share.js?v=e12950f0"></script>
   <script src="js/qr.js?v=a695afbc"></script>
   <script src="js/import.js?v=5e9a9b1f"></script>
   <script src="js/match.js?v=e6fe497a"></script>
   <script src="js/story.js?v=b88d2fd8"></script>
-  <script src="js/apply.js?v=cf9c518e"></script>
-  <script src="js/bands.js?v=56822333"></script>
-  <script src="js/shop.js?v=68b895f2"></script>
+  <script src="js/apply.js?v=8e1624b9"></script>
+  <script src="js/bands.js?v=6aa97c80"></script>
+  <script src="js/venue.js?v=b72edd61"></script>
+  <script src="js/shop.js?v=1ec51ce6"></script>
   <script src="js/wizard.js?v=7828c90a"></script>
-  <script src="js/boot.js?v=d1c588f9"></script>
+  <script src="js/boot.js?v=f0dbb708"></script>
   <script src="js/age.js?v=38204175"></script>
 </body>
 </html>

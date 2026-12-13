@@ -5,6 +5,7 @@
   bindProfileUi();
   bindShareUi();
   bindImportUi();
+  bindVenueUi();
 
   // Öncelik: paylaşım linki > son kullanılan durum
   let start = 'welcome';
