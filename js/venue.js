@@ -1,5 +1,5 @@
 // VibEQ — işletme modu (kafe, restoran, bar): mekân soruları, hedef ses seviyesi, personel kartı.
-// Mekân ayarları EQ hedefine eklenir (js/eqfit.js › venueCurvePoints) ve link / profille birlikte taşınır.
+// Mekân ayarları EQ hedefine eklenir (js/eqfit.js › venueCurvePoints) ve ayar linkiyle birlikte taşınır.
 
 // Konsept: o tür mekânlarda yaygın çalınan müziğin tür karışımı (oranlar; tahmindir, ölçüm değil).
 // Tür katmanı hafif olduğu için (en fazla ~2,5 dB) yanlış bir tahminin etkisi küçüktür.
@@ -23,7 +23,7 @@ const VENUE_DEFAULT = { concept: 'cafe', size: 'm', ceil: 'normal', surf: 'mixed
 const VENUE_SELECTS = ['size', 'ceil', 'surf', 'space', 'time'];
 let venueSettings = Object.assign({}, VENUE_DEFAULT);
 
-// Linkten / profilden gelen değerler yalnızca tanımlı seçeneklerden olabilir; geri kalanı varsayılan
+// Linkten / son durumdan gelen değerler yalnızca tanımlı seçeneklerden olabilir; geri kalanı varsayılan
 function setVenueSettings(v) {
   const next = {};
   Object.keys(VENUE_OPTIONS).forEach(k => {
