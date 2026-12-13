@@ -1,52 +1,53 @@
 # VibEQ
 
-Pick your headphones, car, phone, speaker or laptop and add the 5 songs you play most. VibEQ combines your device's sound character with your music taste and suggests an equalizer setting for Spotify, YouTube Music / Android and Apple Music. Hear it live on the page, compare two settings with A/B, then share a card, 9:16 story cards or a vibe match link with friends.
+Pick your headphones, car, phone, speaker or laptop and add the 5 songs you play most. VibEQ combines your device's sound character with your music taste and suggests an equalizer setting for Spotify, YouTube Music / Android and Apple Music. Hear it live on the page and compare two settings with A/B. Cafés, restaurants and bars get their own flow: pick the sound system and the kind of place, no songs needed.
 
 **Live:** https://vibeqaudio.com/ (for ages 16 and up)
 
 ## How it works
 
-No install: open `index.html` in a browser (or publish with GitHub Pages). The site walks you through six steps:
+No install: open `index.html` in a browser (or publish with GitHub Pages). The site walks you through four steps:
 
-1. **Device**: 80+ devices, filter by category or search. Can't find yours? "Define your own device" lets you describe its bass / mids / treble.
+1. **Device**: 100+ devices, filter by category or search. Can't find yours? "Define your own device" lets you describe its bass / mids / treble.
 2. **Music**: search songs (iTunes, with Deezer for songs Apple doesn't have), or **Import** by pasting a list or from ListenBrainz. Genres build your Music DNA.
-3. **Profile**: your genre mix and your sound persona (Party Monster, Bass Hunter, Main Character, Headbanger, Soft Hours, Cinema Brain, Genre Hopper, 3AM Mode, No Filter).
-4. **EQ**: pick a platform (Spotify 6 bands, YouTube Music / Android 5 bands, Apple Music 10 bands on Mac with an iPhone preset suggestion), drag the curve, try presets and copy the values.
-5. **Listen**: search a song and play its 30 s preview; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
-6. **Share**: download the card (PNG), open the 9:16 story cards, copy a link, start a vibe match with a friend, or save the profile in this browser.
+3. **EQ**: pick a platform (Spotify 6 bands, YouTube Music / Android 5 bands, Apple Music 10 bands on Mac with an iPhone preset suggestion), drag the curve, try presets, fine-tune by ear and copy the values. "Send to my phone" shares a link that restores the setting.
+4. **Listen**: search a song and play its 30 s preview; toggle the EQ and compare two settings with **A/B** (keys `A` / `B`).
 
-The live share card stays next to every step on desktop and fills up as you go.
+### Cafés and restaurants
+
+"For my business" on the start screen opens a three-step flow: **sound system** (ceiling or wall speakers with an amplifier, Sonos, powered speakers with a mixer, party speaker, graphic EQ / DSP) → **venue** (kind of place, size, ceiling, surfaces, indoors or terrace, time of day) → **EQ** in the system's own controls, a target volume per time of day and a printable staff card. Instead of songs, the genre layer follows the music typically played in that kind of place (`VENUE_CONCEPTS` in `js/venue.js`).
 
 ### Car EQ
 
 Pick a car and the EQ step switches to that car's own sound menu instead of Spotify / YouTube Music / Apple Music: the curve uses the car's controls (Bass / Mid / Treble, Bass / Treble, or Tesla's 5 bands) and the guide shows the menu path and the number to set on each control in the car's own scale. Layouts and scales come from owner's manuals where they could be confirmed (for example Honda −6…+6, Mazda 19 steps, older Toyota −5…+5, Tesla in dB); otherwise the guide assumes −5…+5 and says so. Edit `CAR_EQ` and `CAR_EQ_OF` at the end of `data/devices.js` to add or correct a car.
 
-### Vibe match
-
-"Match with a friend" copies a link that carries your nickname (optional), device name and songs. Your friend keeps their own settings and sees a live match score as they pick their device and songs: 60% Music DNA overlap, 25% taste curve, 15% shared artists and songs. The result link holds both profiles, so both people see the same result. No server involved.
-
 ## Privacy
 
-No accounts and no cookies. Profiles and custom devices live only in the browser's `localStorage`. Outgoing requests: the iTunes search (songs and covers), the Deezer search through our Cloudflare Worker when iTunes comes up short (the search reaches Deezer without your IP; covers and previews of those songs load from Deezer, which then sees your IP), ListenBrainz if you import from it, and anonymous usage counting.
+No accounts and no cookies. Your settings and custom devices live only in the browser's `localStorage`. Outgoing requests: the iTunes search (songs and covers), the Deezer search through our Cloudflare Worker when iTunes comes up short (the search reaches Deezer without your IP; covers and previews of those songs load from Deezer, which then sees your IP), ListenBrainz if you import from it, and anonymous usage counting.
 
 ### Analytics
 
-VibEQ counts visits and a few feature events with [GoatCounter](https://www.goatcounter.com/): no cookies, no personal data, no cross-site tracking. What is sent: the page path (never the `#` part of the URL, so share and match data stay private), browser type, screen size, country, and event names such as `step-eq`, `card-download` or `match-invite`. Event names never contain user input.
+VibEQ counts visits and a few feature events with [GoatCounter](https://www.goatcounter.com/): no cookies, no personal data, no cross-site tracking. What is sent: the page path (never the `#` part of the URL, so EQ links stay private), browser type, screen size, country, and event names such as `step-eq`, `send-to-phone` or `venue-card`. Event names never contain user input.
 
 To turn it on, create a site at goatcounter.com and put its code in `js/config.js` (`goatcounterCode: "vibeq"` for vibeq.goatcounter.com). Leave it empty to disable counting entirely. Counting is skipped on `file://` and localhost.
 
 ## Project layout
 
 ```
-index.html          page (6-step flow)
+index.html          page (4-step personal flow, 3-step business flow)
 css/style.css       styles
 js/app.js           device list, Music DNA, EQ engine, draggable curve, live test, A/B
 js/wizard.js        step-by-step flow and navigation
-js/i18n.js          UI text (English)
-js/storage.js       profiles and custom devices (localStorage)
-js/share.js         share link and PNG card
-js/match.js         vibe match (link based, no server)
-js/story.js         9:16 story cards and viewer
+js/i18n.js          UI text (English / Turkish)
+js/eqfit.js         target curve and band fitting
+js/calib.js         fine-tune by ear
+js/venue.js         business flow: venue questions, target volume, staff card
+js/apply.js         how to apply the EQ in each app
+js/bands.js         what each band does
+js/shop.js          product suggestions (affiliate links)
+js/storage.js       custom devices and last state (localStorage)
+js/share.js         EQ link (URL hash)
+js/qr.js            QR code for the staff card
 js/import.js        song import (pasted list, ListenBrainz)
 js/age.js           16+ check on first visit
 js/config.js        optional settings (affiliate tags, GoatCounter, Deezer proxy)

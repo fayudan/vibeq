@@ -1,12 +1,11 @@
 // VibEQ — adım adım akış. İki ayrı yol var:
-//  - kişisel: Hoş geldin → Cihaz → Müzik → Profil → EQ → Dinle → Paylaş
+//  - kişisel: Hoş geldin → Cihaz → Müzik → EQ → Dinle
 //  - işletme (kafe, restoran, bar): Hoş geldin → Ses sistemi → Mekân → EQ + personel kartı
 // Hangi yolda olunduğu seçili cihazdan anlaşılır (isVenueMode). Her yolun son cihazı ayrı hatırlanır,
 // böylece iki yol birbirinin cihazını ezmez; şarkılar işletme yolunda kullanılmaz ama silinmez.
 // Ekranlar [data-screen] ile seçilir; tarayıcının geri tuşu bir önceki adıma döner.
-// Eşleşme ekranı (#m= / #v= linkleri) adımların dışında ayrı bir ekrandır.
 
-const PERSONAL_STEPS = ['device', 'music', 'profile', 'eq', 'listen', 'share'];
+const PERSONAL_STEPS = ['device', 'music', 'eq', 'listen'];
 const VENUE_STEPS = ['device', 'venue', 'eq'];
 const FLOW_KEY = 'vibeeq.flowDev';
 let wizScreen = 'welcome';
@@ -36,8 +35,7 @@ function switchFlow(flow) {
 }
 
 function wizGo(name, opts = {}) {
-  if (name === 'match' && !matchMode) name = 'device';
-  // Diğer yolun adımı istendiyse (ör. eşleşmeden "şarkılarımı düzenle") o yola geç
+  // Diğer yolun adımı istendiyse o yola geç
   if (name === 'venue') switchFlow('venue');
   else if (PERSONAL_STEPS.includes(name) && !VENUE_STEPS.includes(name)) switchFlow('personal');
   const idx = wizIndex(name);
@@ -52,7 +50,7 @@ function wizGo(name, opts = {}) {
   window.scrollTo(0, 0);
 
   renderWizard();
-  if (name === 'share') renderShop();
+  if (name === 'eq') renderShop(); // öneriler seçili cihazın türüne göre
   queueVisuals(); // gizliyken genişliği 0 olan EQ eğrisi yeniden çizilsin
 
   if (opts.focus !== false) {
@@ -78,12 +76,6 @@ function wizBack() {
   wizGo(idx <= 0 ? 'welcome' : wizSteps()[idx - 1]);
 }
 
-function renderProfileScreen() {
-  const key = storyPersona();
-  $('profPersona').textContent = t(`persona.${key}.name`);
-  $('profPersonaDesc').textContent = t(`persona.${key}.desc`);
-}
-
 // Her durum değişikliğinde (queueVisuals) çağrılır; ucuz tutuldu
 function renderWizard() {
   const idx = wizIndex(wizScreen);
@@ -106,14 +98,8 @@ function renderWizard() {
     if (wizScreen !== 'music' || selectedSongs.length) $('wizSkip').hidden = true;
   }
 
-  if (wizScreen === 'profile') renderProfileScreen();
   // Hoş geldin ekranındaki "Kaldığın yerden devam et": şarkı varsa görünür
   $('wizResume').hidden = !selectedSongs.length;
-
-  const pill = $('matchPill');
-  const r = (matchMode) ? computeMatch(...matchPeople()) : null;
-  pill.hidden = !matchMode || wizScreen === 'match';
-  if (matchMode) pill.textContent = r ? t('match.pill', { p: fmtPct(r.pct) }) : t('match.pillWaiting');
 }
 
 function initWizard(start) {
@@ -130,17 +116,16 @@ function initWizard(start) {
   $('wizHome').addEventListener('click', () => wizGo('welcome'));
   $('wizNext').addEventListener('click', wizNext);
   $('wizBack').addEventListener('click', wizBack);
-  $('wizSkip').addEventListener('click', () => wizGo('profile'));
-  $('matchCloseBtn').addEventListener('click', () => wizGo(wizMax >= 0 ? wizSteps()[Math.max(0, wizMax)] : 'welcome'));
+  $('wizSkip').addEventListener('click', () => wizGo('eq'));
 
   window.addEventListener('popstate', (e) => {
     const name = e.state && e.state.wiz;
     if (name) wizGo(name, { push: false });
   });
 
-  // Paylaşım linkiyle ya da kaldığı yerden gelen biri önceki adımlara da atlayabilsin
+  // Ayar linkiyle gelen biri önceki adımlara da atlayabilsin
   const sIdx = wizIndex(start);
-  if (sIdx > 0 || (start === 'match' && selectedSongs.length)) wizMax = Math.max(sIdx, selectedSongs.length ? 3 : 0);
+  if (sIdx > 0) wizMax = sIdx;
   try { history.replaceState({ wiz: start }, ''); } catch (e) {}
   wizGo(start, { push: false, focus: false });
 }

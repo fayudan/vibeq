@@ -51,7 +51,7 @@ let customDevices = [];            // kullanıcının tanımladığı cihazlar (
 let selectedDevice = DEVICES_DB[0];
 let currentCat = 'all';
 let selectedSongs = [];            // { id, title, artist, artwork, genreKey }
-let dnaState = null;               // { genres: [{key, pct}], total }
+let dnaState = null;               // { genres: [{key, pct}] } (başlıktaki profil adı için)
 let userDnaOffsets = [0, 0, 0, 0, 0]; // Şarkı yok: tür katmanı yok, cihaz düzeltmesi (Harman hedefi) tek başına
 let isBypassed = false;
 let currentGains = [0, 0, 0, 0, 0];
@@ -187,7 +187,7 @@ function hashStr(s) {
 }
 
 // temp: linkten / son durumdan gelen cihaz yalnızca bu oturumda listede durur, kaydedilmez
-// (açan kişinin kayıtlı cihazları başkasının linkiyle değişmesin). Profil kaydedilince kalıcı olur.
+// (açan kişinin kayıtlı cihazları başkasının linkiyle değişmesin). Kullanıcı kendisi eklerse kalıcıdır.
 function addCustomDevice(dev, { select = true, temp = false } = {}) {
   const existing = customDevices.find(x => x.id === dev.id);
   if (existing) { if (!temp) existing.temp = false; }
@@ -511,33 +511,12 @@ function dnaLabel() {
   return dnaState.genres.length > 1 ? t('dna.mixed', { g: top }) : t('dna.single', { g: top });
 }
 
-function renderDNA() {
-  queueVisuals();
-  const dnaResult = $('dnaResult');
-  if (!dnaState || !dnaState.genres.length) { dnaResult.classList.remove('visible'); return; }
-
-  $('dnaHeadline').textContent = dnaLabel();
-  $('dnaMatchCount').textContent = t('dna.count', { n: dnaState.total });
-
-  $('dnaBars').innerHTML = dnaState.genres.map(g =>
-    `<div style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color};" title="${escapeHtml(genreName(g.key))} ${g.pct}%"></div>`
-  ).join('');
-
-  $('dnaTags').innerHTML = dnaState.genres.map(g => {
-    const c = GENRE_OFFSETS[g.key].color;
-    return `<span class="dna-tag" style="border-color:${c}55;color:${c};">${escapeHtml(genreName(g.key))} ${g.pct}%</span>`;
-  }).join('');
-
-  dnaResult.classList.add('visible');
-}
-
 // quiet: durumu kaydetmeden hesapla (restoreState kendi kaydını yapar)
 function updateDNAFromSelected({ quiet = false } = {}) {
   if (!selectedSongs.length) {
     dnaState = null;
     userDnaOffsets = [0, 0, 0, 0, 0];
-    renderDNA();
-    recalculateEQ();
+      recalculateEQ();
     if (!quiet) onStateChanged();
     return;
   }
@@ -560,9 +539,8 @@ function updateDNAFromSelected({ quiet = false } = {}) {
 
   genres.sort((a, b) => b.pct - a.pct);
   userDnaOffsets = weighted;
-  dnaState = { genres, total };
+  dnaState = { genres };
 
-  renderDNA();
   recalculateEQ();
   if (!quiet) onStateChanged();
 }
@@ -921,42 +899,6 @@ function bindEqCurve() {
   window.addEventListener('resize', queueVisuals);
 }
 
-// Paylaşım kartı ve canlı kart için alt bilgi adresi
-function shareHost() {
-  return location.protocol === 'file:' ? 'VibEQ' : (location.host + location.pathname).replace(/\/$/, '');
-}
-
-// Sağdaki canlı kart: mevcut durumun küçük bir kopyası
-function renderLiveCard() {
-  // Marka küçük üst satırda, model başlıkta: uzun adlar başlığı kötü kırmasın
-  $('lcBrand').textContent = pick(selectedDevice, 'brand');
-  $('lcDevice').textContent = pick(selectedDevice, 'model');
-  $('lcDna').textContent = dnaLabel();
-  const genres = dnaState ? dnaState.genres : [];
-  $('lcBars').innerHTML = genres.map(g =>
-    `<span style="width:${g.pct}%;background:${GENRE_OFFSETS[g.key].color}"></span>`).join('');
-  $('lcTags').innerHTML = genres.map(g =>
-    `<span><i style="background:${GENRE_OFFSETS[g.key].color}"></i>${escapeHtml(genreName(g.key))} ${g.pct}%</span>`).join('');
-
-  const svg = $('lcCurve');
-  const W = 300, top = 14, bottom = 96;
-  const pts = curvePoints(currentGains, 0, W, top, bottom);
-  svg.innerHTML = `<line class="lc-zero" x1="0" x2="${W}" y1="55" y2="55"/>`
-    + `<path class="lc-line" d="${curveLineD(pts, 0, W)}"/>`
-    + pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"/>`).join('');
-  svg.classList.toggle('bypassed', isBypassed);
-  $('lcPlatform').textContent = platformName(currentPlatform);
-
-  const list = $('lcSongs');
-  if (!selectedSongs.length) {
-    list.innerHTML = `<li class="lc-empty">${escapeHtml(t('card.noSongs'))}</li>`;
-  } else {
-    list.innerHTML = selectedSongs.slice(0, 5).map(s =>
-      `<li>${escapeHtml(s.artist ? `${s.title}, ${s.artist}` : s.title)}</li>`).join('');
-  }
-  $('lcFoot').textContent = shareHost();
-}
-
 let visualsQueued = false;
 function queueVisuals() {
   if (visualsQueued) return;
@@ -964,8 +906,6 @@ function queueVisuals() {
   requestAnimationFrame(() => {
     visualsQueued = false;
     renderEqCurve();
-    renderLiveCard();
-    renderMatch();
     renderWizard();
     renderApplyGuide();
     renderBandGuide();
@@ -1342,7 +1282,7 @@ function captureState() {
     k: activePresetKey
   };
   if (activePresetKey === '') st.g = [...currentGains];
-  // Kulakla ince ayar: link/profil açıldığında aynı EQ çıksın
+  // Kulakla ince ayar: link açıldığında aynı EQ çıksın
   const c = calibToArr();
   if (c) st.c = c;
   if (isVenueMode()) st.v = Object.assign({}, venueSettings);
@@ -1356,7 +1296,7 @@ function isTrustedArtwork(u) {
     && /^https:\/\/(?:[a-z0-9-]+\.mzstatic\.com|cdn-images\.dzcdn\.net)\//i.test(u);
 }
 
-// source: 'link' (paylaşım linki), 'own' (son durum), boş = kayıtlı profil
+// source: 'link' (ayar linki) ya da 'own' (bu tarayıcıdaki son durum)
 function restoreState(st, source) {
   if (!st || typeof st !== 'object') return false;
 
@@ -1375,13 +1315,12 @@ function restoreState(st, source) {
   }
   applyHwMode();
 
-  // Kulakla ince ayar (v1 linklerinde yoksa: profil/linkte "ayar yok" demektir).
-  // Link: yalnızca bu oturumda görünür, açan kişinin kayıtlı ince ayarı silinmez / ezilmez.
-  // Son durum: ince ayar zaten kendi kaydında duruyor, dokunulmaz.
   // Mekân ayarları (yalnızca geçerli seçenekler; eksikler varsayılan)
   if (st.v && typeof st.v === 'object') setVenueSettings(st.v);
 
-  if (source !== 'own') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null, source === 'link');
+  // Kulakla ince ayar (linkte yoksa: "ayar yok" demektir). Link: yalnızca bu oturumda görünür,
+  // açan kişinin kayıtlı ince ayarı silinmez / ezilmez. Son durum: ince ayar zaten kendi kaydında duruyor.
+  if (source === 'link') setCalibFor(selectedDevice && selectedDevice.id, Array.isArray(st.c) ? st.c : null);
 
   // Şarkılar (en fazla 5, türler doğrulanır)
   if (Array.isArray(st.s)) {
@@ -1427,14 +1366,12 @@ function renderAll() {
   refreshProfileText();
   updateSlidersUI();
   renderSelectedSongs();
-  renderDNA();
   renderBypassBtn();
   renderTrackTexts();
   applyMasterVolume();
   updateAbUi();
   const lb = $('langBtn');
   if (lb) lb.textContent = t('lang.switch');
-  renderProfiles();
   renderCalib();
   renderVenue();
   // Dil değişince diğer modüllerin metinlerini de yenile
@@ -1442,7 +1379,6 @@ function renderAll() {
   renderApplyGuide();
   renderShop();
   renderWizard();
-  renderProfileScreen();
   document.querySelectorAll('[data-steps]').forEach(ol => { ol.innerHTML = applySteps('apply.' + ol.dataset.steps); });
 }
 

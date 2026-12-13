@@ -17,7 +17,7 @@ function loadCalibStore() {
 let calibStore = loadCalibStore();
 
 // Paylaşım linkiyle gelen ince ayar, açan kişinin kayıtlı ayarlarının üzerine yazılmaz:
-// kullanıcı ince ayara kendisi dokunana (ya da kendi profilini yükleyene) kadar değişiklikler
+// kullanıcı ince ayara kendisi dokunana kadar değişiklikler
 // yalnızca bellekte kalır. Kayda dönerken diskteki gerçek kayıttan devam edilir.
 let calibSaving = true;
 function resumeCalibSaving() {
@@ -115,22 +115,22 @@ function bindCalib() {
   renderCalib();
 }
 
-// Paylaşım linki / profil için kısa biçim: [bas, vokal, tiz]; hiç ayar yoksa null
+// Ayar linki ve son durum için kısa biçim: [bas, vokal, tiz]; hiç ayar yoksa null
 function calibToArr(c) {
   c = c || getCalib();
   const a = CALIB_ROWS.map(r => c[r] || 0);
   return a.some(v => v) ? a : null;
 }
 
-// Link ya da profilden gelen ince ayarı ilgili cihaz için uygula (değerler doğrulanır).
-// fromLink: paylaşım linki; ayar yalnızca bellekte tutulur (bkz. calibSaving).
-function setCalibFor(devId, arr, fromLink) {
+// Linkten gelen ince ayarı ilgili cihaz için uygula (değerler doğrulanır).
+// Ayar yalnızca bellekte tutulur (bkz. calibSaving).
+function setCalibFor(devId, arr) {
   if (!devId) return;
   const c = {};
   if (Array.isArray(arr)) {
     CALIB_ROWS.forEach((r, i) => { const v = clampCalib(r, arr[i]); if (v) c[r] = v; });
   }
-  if (fromLink) calibSaving = false; else resumeCalibSaving();
+  calibSaving = false;
   if (Object.keys(c).length) calibStore[devId] = c; else delete calibStore[devId];
   saveCalibStore();
   renderCalib();
