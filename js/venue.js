@@ -9,9 +9,6 @@ const VENUE_OPTIONS = {
   time: ['breakfast', 'lunch', 'dinner', 'bar']
 };
 const VENUE_DEFAULT = { size: 'm', ceil: 'normal', surf: 'mixed', space: 'in', time: 'dinner' };
-// Arka plan müziği için hedef ses seviyesi (dBA, müşteri masasında oturarak ölçülür).
-// Bar dahil hepsi, çalışanlar için yasal alt eylem değerinin (8 saatte 80 dBA) altında kalır.
-const VENUE_LEVEL = { breakfast: [55, 60], lunch: [60, 65], dinner: [58, 63], bar: [70, 78] };
 let venueSettings = Object.assign({}, VENUE_DEFAULT);
 
 // Linkten / profilden gelen değerler yalnızca tanımlı seçeneklerden olabilir; geri kalanı varsayılan
