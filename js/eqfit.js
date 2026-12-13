@@ -142,21 +142,30 @@ function calibCurvePoints(c) {
 //  - büyük mekân / yüksek tavan bası toplar ve yankıyı uzatır → bas ve en üst tiz kısılır
 //  - açık alanda (teras) yansıma yok, bas kaybolur → bas artırılır; yüzey ve tavan etkisizdir
 //  - yemek saatlerinde konuşma bandı (1–3 kHz) geri çekilir: müzik sohbeti bastırmaz; bar/gece daha canlı
+//  - loudness telafisi (ISO 226 eşit yükseklik eğrileri): müzik ~80 dB'de dinlenecek gibi karışır; kısık
+//    çalınınca kulak basa (ve biraz en üst tize) duyarlılığını hızla kaybeder. Hedef seviye ne kadar
+//    düşükse o kadar telafi edilir. Kısmi telafi: 63 Hz'te tam telafi ~0,25 dB/dB, burada 0,15 dB/dB.
 const VENUE_TIME = {
-  breakfast: { low: -1, speech: -2.5, high: 0 },
+  breakfast: { low: 0, speech: -2.5, high: 0 },
   lunch: { low: 0, speech: -2, high: 0 },
-  dinner: { low: 0.5, speech: -2, high: 0 },
-  bar: { low: 1.5, speech: 0, high: 1 }
+  dinner: { low: 0, speech: -2, high: 0 },
+  bar: { low: 1, speech: 0, high: 1 }
 };
+// Arka plan müziği için hedef ses seviyesi (dBA, müşteri masasında oturarak ölçülür).
+// Bar dahil hepsi, çalışanlar için yasal alt eylem değerinin (8 saatte 80 dBA) altında kalır.
+const VENUE_LEVEL = { breakfast: [55, 60], lunch: [60, 65], dinner: [58, 63], bar: [70, 78] };
+const LOUDNESS_REF = 80, LOUDNESS_LOW = 0.15, LOUDNESS_HIGH = 0.05;
 function venueCurvePoints(v) {
   const out = v.space === 'out';
   const hard = !out && v.surf === 'hard', soft = !out && v.surf === 'soft';
   const big = v.size === 'l', high = !out && v.ceil === 'high';
-  const tm = VENUE_TIME[v.time] || VENUE_TIME.dinner;
-  const low = (out ? 2 : 0) + (big ? -2 : 0) + (high ? -1 : 0) + tm.low;
-  const lowMid = (out ? 1 : 0) + (hard ? -1.5 : 0) + (big ? -1 : 0);
+  const time = isKey(VENUE_TIME, v.time) ? v.time : 'dinner';
+  const tm = VENUE_TIME[time];
+  const quiet = Math.max(0, LOUDNESS_REF - (VENUE_LEVEL[time][0] + VENUE_LEVEL[time][1]) / 2);
+  const low = (out ? 2 : 0) + (big ? -2 : 0) + (high ? -1 : 0) + tm.low + quiet * LOUDNESS_LOW;
+  const lowMid = (out ? 1 : 0) + (hard ? -1.5 : 0) + (big ? -1 : 0) + quiet * LOUDNESS_LOW * 0.5;
   const pres = (hard ? -1.5 : 0) + (soft ? 1 : 0);
-  const top = (hard ? -2.5 : 0) + (soft ? 1.5 : 0) + (high ? -1 : 0) + tm.high;
+  const top = (hard ? -2.5 : 0) + (soft ? 1.5 : 0) + (high ? -1 : 0) + tm.high + quiet * LOUDNESS_HIGH;
   return [[40, low], [100, low], [250, lowMid], [500, tm.speech * 0.3], [1000, tm.speech * 0.6], [2000, tm.speech],
     [3000, tm.speech * 0.8 + pres * 0.3], [5000, pres], [10000, top], [16000, top]];
 }
@@ -173,8 +182,9 @@ function buildTarget(dev, genre5, calib, venue) {
   let sw = 0, s = 0;
   FIT_GRID.forEach((f, j) => { if (f >= 40 && f <= 12000) { s += raw[j]; sw++; } });
   const shift = Math.max(0, s / sw);
-  // Derin bası çalamayan hoparlörde 90 Hz altı son eğride hiç artırılmaz (yalnızca bozulma getirir)
-  const target = raw.map((v, j) => Math.min(dev && dev.noSub && FIT_GRID[j] < 90 ? 0 : TARGET_MAX_BOOST, v - shift));
+  // Derin bası çalamayan cihazda (data/devices.js › noDeepBass) 90 Hz altı son eğride hiç artırılmaz
+  const noSub = noDeepBass(dev);
+  const target = raw.map((v, j) => Math.min(noSub && FIT_GRID[j] < 90 ? 0 : TARGET_MAX_BOOST, v - shift));
   return { target, shift, raw5: FREQUENCIES.map(f => interpCurve(FIT_GRID.map((x, j) => [x, raw[j]]), f)) };
 }
 

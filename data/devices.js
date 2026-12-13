@@ -137,7 +137,6 @@ d('generic_laptop', 'laptop', 'Genel', 'Diğer laptop / TV', 'İnce hoparlör te
 
 // ---------- İŞLETME (kafe, restoran, bar) ----------
 // Her sistemin kendi kontrolleri (amfi düğmeleri, mikser, uygulama) dosyanın sonundaki VENUE_EQ'de.
-// noSub: küçük tavan hoparlörleri derin bası çalamaz; artırılırsa yalnızca bozulma olur.
 d('venue_ceiling', 'venue', 'TOA / Inter-M / Bosch / Apart', 'Tavan hoparlörü + hat amfisi (100 V)', 'Küçük hoparlör, derin bas yok', 'Small drivers, no deep bass', [-1.0, 1.0, 0.0, 0.5, 1.5]);
 d('venue_wall', 'venue', 'JBL / Bose / Yamaha', 'Duvar hoparlörü (Control, FreeSpace, VXS) + amfi', 'Dengeli, sınırlı alt bas', 'Balanced, limited sub-bass', [0.0, 0.5, 0.0, 0.5, 1.0]);
 d('venue_sonos', 'venue', 'Sonos', 'One / Era / Five / Amp (mekân kurulumu)', 'Dolgun, hafif yumuşak tiz', 'Full, slightly soft treble', [1.0, 0.0, 0.0, 0.5, 0.5]);
@@ -145,7 +144,13 @@ d('venue_pa', 'venue', 'JBL / Yamaha / Behringer', 'Aktif kolon + mikser (EON, D
 d('venue_party', 'venue', 'JBL / Sony / LG', 'Bluetooth parti hoparlörü (PartyBox, XV, XBOOM)', 'Bas ağırlıklı, boğuk orta', 'Bass-heavy, recessed mids', [-1.5, -0.5, 1.0, 1.0, 1.0]);
 d('venue_dsp', 'venue', 'Genel', 'Grafik EQ / DSP işlemci (10 bant)', 'Sistemin kendi karakteri', 'Depends on your speakers', [0.0, 0.0, 0.0, 0.0, 0.0]);
 d('generic_venue', 'venue', 'Genel', 'Diğer işletme ses sistemi', 'Nötr başlangıç noktası', 'Neutral starting point', [0.0, 0.5, 0.0, 0.5, 1.0]);
-DEVICES_DB.find(x => x.id === 'venue_ceiling').noSub = true;
+
+// ---------- Derin bası çalamayan cihazlar ----------
+// Telefon, laptop/TV, küçük taşınabilir hoparlör ve tavan hoparlörü 90 Hz altını fiziksel olarak veremez;
+// orayı artırmak yalnızca bozulma ve boşa harcanan güç getirir (EQ'da çukur doldurulmaz, tepe kısılır).
+const NO_SUB_CATS = ['phone', 'laptop'];
+const NO_SUB_IDS = ['ue_spk', 'anker_spk', 'bose_spk', 'echo_nest', 'xiaomi_spk2', 'generic_bt_spk', 'venue_ceiling'];
+function noDeepBass(dev) { return !!dev && (NO_SUB_CATS.includes(dev.cat) || NO_SUB_IDS.includes(dev.id)); }
 
 // ---------- Müzik türü akustik profilleri ----------
 const GENRE_OFFSETS = {

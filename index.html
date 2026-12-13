@@ -85,6 +85,14 @@
           "@type": "Answer",
           "text": "Yes. Pick Café & Restaurant as the device type, choose your sound system and answer a few questions about the room. You get settings for your amplifier, mixer or Sonos app, a target volume for each time of day, and a staff card to print."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "How do you calculate the EQ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In three layers. First we correct your device toward the Harman target, the tuning most listeners preferred in Harman's listening research; for headphones we use AutoEq measurements. Then we add a light layer from your songs (at most about 2.5 dB). Last comes your own fine-tuning: research shows people differ mostly in how much bass and treble they like. We never boost deep bass on speakers that can't play it, and for venues we compensate for quiet playback using the ISO 226 equal-loudness curves."
+        }
       }
     ]
   }
@@ -93,7 +101,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=b67c5660">
+  <link rel="stylesheet" href="css/style.css?v=480dfd78">
 </head>
 <body data-screen="welcome">
 
@@ -194,6 +202,10 @@
           <details class="fold faq-item">
             <summary data-i18n="faq.q6">Can cafés and restaurants use it?</summary>
             <p data-i18n="faq.q6a">Yes. Pick Café &amp; Restaurant as the device type, choose your sound system and answer a few questions about the room. You get settings for your amplifier, mixer or Sonos app, a target volume for each time of day, and a staff card to print.</p>
+          </details>
+          <details class="fold faq-item">
+            <summary data-i18n="faq.q7">How do you calculate the EQ?</summary>
+            <p data-i18n="faq.q7a">In three layers. First we correct your device toward the Harman target, the tuning most listeners preferred in Harman's listening research; for headphones we use AutoEq measurements. Then we add a light layer from your songs (at most about 2.5 dB). Last comes your own fine-tuning: research shows people differ mostly in how much bass and treble they like. We never boost deep bass on speakers that can't play it, and for venues we compensate for quiet playback using the ISO 226 equal-loudness curves.</p>
           </details>
         </section>
         <!-- İletişim: öneri, şikâyet, hata bildirimi (e-posta) -->
@@ -392,6 +404,8 @@
           <summary data-i18n="calib.title">Fine-tune by ear</summary>
           <div class="calib-body">
             <p class="calib-hint" data-i18n="calib.hint">Play a song with this EQ on, then answer. Each tap adjusts your curve a little. Saved for this device.</p>
+            <p class="calib-sub" data-i18n="calib.presetsTitle">Quick start: pick the sound closest to your taste</p>
+            <div class="calib-presets" id="calibPresets"></div>
             <div id="calibRows"></div>
             <button class="btn-ghost calib-reset" id="calibReset" type="button" hidden data-i18n="calib.reset">Reset fine-tuning</button>
           </div>
@@ -658,12 +672,12 @@
 
   <script src="js/config.js?v=7a615d37"></script>
   <script src="js/analytics.js?v=0d6b0345"></script>
-  <script src="js/i18n.js?v=aa715efb"></script>
-  <script src="data/devices.js?v=19b378a8"></script>
+  <script src="js/i18n.js?v=b2ff1ce0"></script>
+  <script src="data/devices.js?v=98df6d46"></script>
   <script src="data/measured.js?v=793a9b0c"></script>
-  <script src="js/eqfit.js?v=94108179"></script>
-  <script src="js/calib.js?v=00dcd98e"></script>
-  <script src="js/app.js?v=b8256bd5"></script>
+  <script src="js/eqfit.js?v=7103b8e9"></script>
+  <script src="js/calib.js?v=49d0d9b8"></script>
+  <script src="js/app.js?v=9e84879f"></script>
   <script src="js/storage.js?v=7389ebd7"></script>
   <script src="js/share.js?v=e12950f0"></script>
   <script src="js/qr.js?v=a695afbc"></script>
@@ -672,7 +686,7 @@
   <script src="js/story.js?v=b88d2fd8"></script>
   <script src="js/apply.js?v=8e1624b9"></script>
   <script src="js/bands.js?v=6aa97c80"></script>
-  <script src="js/venue.js?v=b72edd61"></script>
+  <script src="js/venue.js?v=2f5a78b5"></script>
   <script src="js/shop.js?v=1ec51ce6"></script>
   <script src="js/wizard.js?v=7828c90a"></script>
   <script src="js/boot.js?v=f0dbb708"></script>

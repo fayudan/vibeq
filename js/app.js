@@ -52,7 +52,7 @@ let selectedDevice = DEVICES_DB[0];
 let currentCat = 'all';
 let selectedSongs = [];            // { id, title, artist, artwork, genreKey }
 let dnaState = null;               // { genres: [{key, pct}], total }
-let userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5]; // Başlangıç dengeli profil
+let userDnaOffsets = [0, 0, 0, 0, 0]; // Şarkı yok: tür katmanı yok, cihaz düzeltmesi (Harman hedefi) tek başına
 let isBypassed = false;
 let currentGains = [0, 0, 0, 0, 0];
 let currentPlatform = 'spotify';
@@ -532,7 +532,7 @@ function renderDNA() {
 function updateDNAFromSelected({ quiet = false } = {}) {
   if (!selectedSongs.length) {
     dnaState = null;
-    userDnaOffsets = [1.0, 0.5, 1.0, 1.5, 1.5];
+    userDnaOffsets = [0, 0, 0, 0, 0];
     renderDNA();
     recalculateEQ();
     if (!quiet) onStateChanged();
