@@ -94,7 +94,9 @@ const brandSearchEl = $('brandSearch');
 function renderDevices() {
   const q = brandSearchEl.value.toLowerCase().trim();
   const filtered = getAllDevices().filter(d => {
-    const matchCat = currentCat === 'all' || d.cat === currentCat;
+    // İşletme yolunda yalnızca işletme sistemleri, kişisel yolda yalnızca kişisel cihazlar
+    const venue = isVenueMode();
+    const matchCat = (d.cat === 'venue') === venue && (venue || currentCat === 'all' || d.cat === currentCat);
     const hay = `${d.brand} ${d.brandEn || ''} ${d.model} ${d.modelEn || ''} ${d.char || ''} ${d.charEn || ''}`.toLowerCase();
     return matchCat && (!q || hay.includes(q));
   });
@@ -145,6 +147,7 @@ function renderDevices() {
 
 function selectDevice(d) {
   selectedDevice = d;
+  rememberFlowDevice(d);
   applyHwMode();
   renderDevices();
   recalculateEQ();
@@ -161,7 +164,7 @@ function removeCustomDevice(id) {
 }
 
 // --- Özel cihaz: kullanıcı "şu bölgeyi fazla/az veriyor" der, biz tersini hesaplarız ---
-const GENERIC_BY_CAT = { headphone: 'generic_hp', car: 'generic_car', phone: 'generic_phone', speaker: 'generic_bt_spk', laptop: 'generic_laptop', venue: 'generic_venue' };
+const GENERIC_BY_CAT = { headphone: 'generic_hp', car: 'generic_car', phone: 'generic_phone', speaker: 'generic_bt_spk', laptop: 'generic_laptop' };
 
 function buildCustomDevice(name, cat, bass, mid, treble) {
   const base = (DEVICES_DB.find(x => x.id === GENERIC_BY_CAT[cat]) || DEVICES_DB[0]).offsets;
@@ -1025,7 +1028,9 @@ function recalculateEQ() {
   // Ortalaması artıdaysa aşağı kaydırılır: biçim aynı kalır, ses seviyesi yükselmez.
   // Kaydırıcılar, bantların örtüşmesi hesaba katılarak hedefe en yakın duyulan eğriyi
   // verecek şekilde hesaplanır (js/eqfit.js).
-  const { target, shift, raw5 } = buildTarget(selectedDevice, userDnaOffsets, getCalib(), isVenueMode() ? venueSettings : null);
+  // İşletme yolunda şarkı yerine mekân konseptinin tipik müziği; oda ve saat de hesaba girer
+  const venue = isVenueMode();
+  const { target, shift, raw5 } = buildTarget(selectedDevice, venue ? venueGenreOffsets() : userDnaOffsets, getCalib(), venue ? venueSettings : null);
   lastShift = shift;
   currentGains = fitBandsToTarget(target, PLATFORMS[currentPlatform].bands);
   refreshProfileText();
@@ -1039,7 +1044,7 @@ function refreshProfileText() {
   const dev = deviceName(selectedDevice);
   let title, note;
   if (activePresetKey === 'auto') {
-    title = `${dev} + ${dnaLabel()}`;
+    title = `${dev} + ${isVenueMode() ? venueConceptName() : dnaLabel()}`;
     note = t('eq.noteAuto', { c: deviceChar(selectedDevice) });
     if (lastShift >= 0.5) note += t('eq.noteShift', { n: round05(lastShift) });
     if (isVenueMode()) note += t('eq.noteVenue');
