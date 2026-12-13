@@ -1372,6 +1372,7 @@ function renderAll() {
   updateAbUi();
   const lb = $('langBtn');
   if (lb) lb.textContent = t('lang.switch');
+  $('devPagesLink').href = getLang() === 'tr' ? '/eq/' : '/en/eq/';
   renderCalib();
   renderVenue();
   // Dil değişince diğer modüllerin metinlerini de yenile
