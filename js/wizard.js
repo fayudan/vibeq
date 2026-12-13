@@ -1,15 +1,45 @@
-// VibEQ — adım adım akış: Hoş geldin → Cihaz → Müzik → Profil → EQ → Dinle → Paylaş.
+// VibEQ — adım adım akış. İki ayrı yol var:
+//  - kişisel: Hoş geldin → Cihaz → Müzik → Profil → EQ → Dinle → Paylaş
+//  - işletme (kafe, restoran, bar): Hoş geldin → Ses sistemi → Mekân → EQ + personel kartı
+// Hangi yolda olunduğu seçili cihazdan anlaşılır (isVenueMode). Her yolun son cihazı ayrı hatırlanır,
+// böylece iki yol birbirinin cihazını ezmez; şarkılar işletme yolunda kullanılmaz ama silinmez.
 // Ekranlar [data-screen] ile seçilir; tarayıcının geri tuşu bir önceki adıma döner.
 // Eşleşme ekranı (#m= / #v= linkleri) adımların dışında ayrı bir ekrandır.
 
-const WIZ_STEPS = ['device', 'music', 'profile', 'eq', 'listen', 'share'];
+const PERSONAL_STEPS = ['device', 'music', 'profile', 'eq', 'listen', 'share'];
+const VENUE_STEPS = ['device', 'venue', 'eq'];
+const FLOW_KEY = 'vibeeq.flowDev';
 let wizScreen = 'welcome';
 let wizMax = -1; // ulaşılan en ileri adım (üstteki adımlara yalnızca buraya kadar atlanır)
 
-function wizIndex(name) { return WIZ_STEPS.indexOf(name); }
+function wizSteps() { return isVenueMode() ? VENUE_STEPS : PERSONAL_STEPS; }
+function wizIndex(name) { return wizSteps().indexOf(name); }
+
+// Seçilen cihazı kendi yolu için hatırla (kişisel / işletme)
+function rememberFlowDevice(d) {
+  const m = lsGet(FLOW_KEY, {});
+  const map = m && typeof m === 'object' ? m : {};
+  map[d.cat === 'venue' ? 'venue' : 'personal'] = d.id;
+  lsSet(FLOW_KEY, map);
+}
+
+// Diğer yola geçerken o yolun son cihazına (yoksa varsayılanına) dön; ilerleme o yol için baştan sayılır
+function switchFlow(flow) {
+  const venue = flow === 'venue';
+  if (isVenueMode() === venue) return;
+  const m = lsGet(FLOW_KEY, {}) || {};
+  const fits = d => (d.cat === 'venue') === venue;
+  const all = getAllDevices();
+  const dev = all.find(d => d.id === m[flow] && fits(d)) || (venue ? DEVICES_DB.find(d => d.id === 'generic_venue') : DEVICES_DB[0]);
+  selectDevice(dev);
+  wizMax = 0;
+}
 
 function wizGo(name, opts = {}) {
   if (name === 'match' && !matchMode) name = 'device';
+  // Diğer yolun adımı istendiyse (ör. eşleşmeden "şarkılarımı düzenle") o yola geç
+  if (name === 'venue') switchFlow('venue');
+  else if (PERSONAL_STEPS.includes(name) && !VENUE_STEPS.includes(name)) switchFlow('personal');
   const idx = wizIndex(name);
   if (idx > wizMax) wizMax = idx;
   // Aynı ekranı tekrar saymamak için yalnızca ekran değişince
@@ -38,13 +68,14 @@ function wizNext() {
     $('wizSkip').hidden = false;
     return;
   }
-  if (idx === WIZ_STEPS.length - 1) { wizGo('device'); return; } // Paylaş → baştan başla (veriler kalır)
-  wizGo(WIZ_STEPS[idx + 1]);
+  const steps = wizSteps();
+  if (idx === steps.length - 1) { wizGo('device'); return; } // son adım → baştan başla (veriler kalır)
+  wizGo(steps[idx + 1]);
 }
 
 function wizBack() {
   const idx = wizIndex(wizScreen);
-  wizGo(idx <= 0 ? 'welcome' : WIZ_STEPS[idx - 1]);
+  wizGo(idx <= 0 ? 'welcome' : wizSteps()[idx - 1]);
 }
 
 function renderProfileScreen() {
@@ -56,8 +87,11 @@ function renderProfileScreen() {
 // Her durum değişikliğinde (queueVisuals) çağrılır; ucuz tutuldu
 function renderWizard() {
   const idx = wizIndex(wizScreen);
+  const steps = wizSteps();
   document.querySelectorAll('#wizSteps [data-step]').forEach(b => {
     const i = wizIndex(b.dataset.step);
+    b.hidden = i < 0; // diğer yolun adımı
+    b.querySelector('b').textContent = i + 1;
     b.classList.toggle('current', i === idx);
     b.classList.toggle('done', i <= wizMax && i !== idx);
     b.disabled = i > wizMax;
@@ -67,8 +101,8 @@ function renderWizard() {
   const inSteps = idx >= 0;
   $('wizNav').hidden = !inSteps;
   if (inSteps) {
-    $('wizCount').textContent = t('wiz.count', { i: idx + 1, n: WIZ_STEPS.length });
-    $('wizNext').textContent = idx === WIZ_STEPS.length - 1 ? t('wiz.restart') : t('wiz.next');
+    $('wizCount').textContent = t('wiz.count', { i: idx + 1, n: steps.length });
+    $('wizNext').textContent = idx === steps.length - 1 ? t('wiz.restart') : t('wiz.next');
     if (wizScreen !== 'music' || selectedSongs.length) $('wizSkip').hidden = true;
   }
 
@@ -85,7 +119,11 @@ function renderWizard() {
 function initWizard(start) {
   document.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]');
-    if (go) { e.preventDefault(); wizGo(go.dataset.go); }
+    if (!go) return;
+    e.preventDefault();
+    // Karşılama ekranındaki iki giriş: kişisel ya da işletme yolu
+    if (go.dataset.flow === 'personal' || go.dataset.flow === 'venue') switchFlow(go.dataset.flow);
+    wizGo(go.dataset.go);
   });
   document.querySelectorAll('#wizSteps [data-step]').forEach(b =>
     b.addEventListener('click', () => wizGo(b.dataset.step)));
@@ -93,7 +131,7 @@ function initWizard(start) {
   $('wizNext').addEventListener('click', wizNext);
   $('wizBack').addEventListener('click', wizBack);
   $('wizSkip').addEventListener('click', () => wizGo('profile'));
-  $('matchCloseBtn').addEventListener('click', () => wizGo(wizMax >= 0 ? WIZ_STEPS[Math.max(0, wizMax)] : 'welcome'));
+  $('matchCloseBtn').addEventListener('click', () => wizGo(wizMax >= 0 ? wizSteps()[Math.max(0, wizMax)] : 'welcome'));
 
   window.addEventListener('popstate', (e) => {
     const name = e.state && e.state.wiz;

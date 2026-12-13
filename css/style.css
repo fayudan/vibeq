@@ -982,11 +982,23 @@ body.hw-mode #platformTabs, body.hw-mode #advFold { display: none !important; }
 }
 
 /* ---------- İşletme modu (js/venue.js) ---------- */
-body:not(.venue-mode) #venueFold { display: none; }
-.venue-fold { margin-bottom: 16px; }
-.venue-body { display: flex; flex-direction: column; gap: 14px; }
+/* İki yol: kişisel / işletme (js/wizard.js). Cihaz ekranında başlık ve araçlar yola göre değişir. */
+.for-venue { display: none; }
+body.venue-mode .for-venue { display: inline; }
+body.venue-mode .for-personal, body.venue-mode #catTabs, body.venue-mode #customDevice { display: none; }
+body:not(.venue-mode) #venueEqBox { display: none; }
+.venue-eq-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.venue-sub { font-size: 1rem; margin: 0 0 10px; }
+.venue-concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.venue-concept {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; cursor: pointer;
+  background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-control); font: inherit;
+}
+.venue-concept span { font-size: 0.875rem; color: var(--text-2); }
+.venue-concept.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .venue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .venue-q { display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; color: var(--text-2); }
+.venue-grid { margin-bottom: 16px; }
 .venue-level { font-size: 0.9375rem; line-height: 1.5; background: var(--raised); border-radius: var(--r-control); padding: 12px 16px; }
 .venue-card { display: none; }
 
